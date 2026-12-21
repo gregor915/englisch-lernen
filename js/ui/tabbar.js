@@ -1,4 +1,4 @@
-import { h, icon, clear } from "./dom.js";
+import { h, icon } from "./dom.js";
 
 const TABS = [
   { id: "heute", label: "Heute", icon: "home" },
@@ -10,10 +10,11 @@ const TABS = [
 const TAB_OF_ROUTE = { heute: "heute", runde: "heute", anruf: "heute", merken: "heute", fortschritt: "heute", einstufung: "heute", sprechen: "sprechen", chat: "sprechen", vokabeln: "vokabeln", grammatik: "grammatik" };
 
 export function renderTabbar(nav, routeName) {
-  clear(nav);
-  const active = TAB_OF_ROUTE[routeName];
+  // Die Leiste bleibt stehen, nur der farbige Fleck gleitet zum nächsten Bereich.
+  if (!nav.childElementCount) for (const tab of TABS) nav.append(h("a", { href: "#" + tab.id }, icon(tab.icon), h("span", {}, tab.label)));
+  const active = TABS.findIndex((tab) => tab.id === TAB_OF_ROUTE[routeName]);
   nav.hidden = routeName === "start";
-  for (const tab of TABS) {
-    nav.append(h("a", { href: "#" + tab.id, "aria-current": tab.id === active ? "page" : null }, icon(tab.icon), h("span", {}, tab.label)));
-  }
+  nav.classList.toggle("none", active < 0);
+  nav.style.setProperty("--tab", Math.max(0, active));
+  [...nav.children].forEach((a, i) => (i === active ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
 }

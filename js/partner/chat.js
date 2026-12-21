@@ -1,6 +1,7 @@
 // Gespräch mit einer Figur (Claude): Rollenspiel oder freies Plaudern.
 import { h, icon, setChildren } from "../ui/dom.js";
 import { callStage } from "../ui/stage.js";
+import { wave } from "../ui/art.js";
 import { enText } from "../ui/follow.js";
 import { burst, buzz } from "../ui/motion.js";
 import { chatTurn, suggestReplies, aiErrorMessage } from "./ask.js";
@@ -30,7 +31,8 @@ export function openChat(view, ctx, { personaId, roleplayId, level = 1 }) {
   const voice = { rate: RATE, pitch: persona.pitch };
   const log = h("div", { class: "chat", role: "log", "aria-label": "Gespräch" });
   const line = h("div", { class: "note", role: "status" });
-  const controls = h("div", { class: "chat-controls" });
+  const inner = h("div", { class: "lake-body" });
+  const controls = h("div", { class: "chat-controls lake" }, wave("w-back"), wave("w-front"), inner);
   const ghost = h("div", { class: "bubble me ghost", hidden: true, "aria-hidden": "true" }, h("p")); // was gerade gehört wird
   const add = (node) => { log.append(node); scrollDown(); return node; };
   const scrollDown = () => window.scrollTo(0, document.documentElement.scrollHeight);
@@ -91,10 +93,10 @@ export function openChat(view, ctx, { personaId, roleplayId, level = 1 }) {
   function end() {
     ended = true;
     stage.set("idle", "Tschüss, bis bald!");
-    burst(stage.el.querySelector(".portrait"), 24);
+    burst(stage.el.querySelector(".figure"), 30);
     buzz(30);
     quit.remove();
-    setChildren(controls, h("div", { class: "feedback ok" }, h("p", { class: "praise" }, "Gut gemacht!"), h("p", {}, "Das war ein ganzes Gespräch auf Englisch.")),
+    setChildren(inner, h("div", { class: "feedback ok" }, h("p", { class: "praise" }, "Gut gemacht!"), h("p", {}, "Das war ein ganzes Gespräch auf Englisch.")),
       ctx.backButton("Zurück zur App"),
       h("a", { class: "btn quiet", href: "#start-l1" }, "Noch ein Gespräch"));
     scrollDown();
@@ -121,7 +123,7 @@ export function openChat(view, ctx, { personaId, roleplayId, level = 1 }) {
   } }, icon("help"), "Hilfe");
 
   const quit = h("button", { class: "link-btn", type: "button", onClick: () => { if (turns) end(); else location.hash = "#start-l1"; } }, "Gespräch beenden");
-  setChildren(controls, line, voiceIn.form, h("div", { class: "talk-bar" }, help, voiceIn.mic, voiceIn.toggle));
+  setChildren(inner, line, voiceIn.form, h("div", { class: "talk-bar" }, help, voiceIn.mic, voiceIn.toggle));
   setChildren(view,
     stage.el,
     h("p", { class: "muted center" }, roleplay ? `${roleplay.titleDe}: ${roleplay.goalDe}` : `${persona.name}, ${persona.roleDe}. Erzähl einfach drauflos.`, " ", quit),

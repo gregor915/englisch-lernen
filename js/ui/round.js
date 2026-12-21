@@ -7,7 +7,8 @@ import { lessonExplanation } from "./grammar.js";
 import { showPartner } from "./partner.js";
 import { missionCard } from "./mission.js";
 import { motif } from "./art.js";
-import { burst, buzz } from "./motion.js";
+import { finale } from "./finale.js";
+import { burst, buzz, focusMode } from "./motion.js";
 import { weekScene, weekText } from "./week.js";
 import { lessonById, roleplayById } from "../content.js";
 import { markPracticed, spokenOn, suggestedLesson, markSuggested } from "../progress.js";
@@ -16,6 +17,7 @@ import { go } from "../router.js";
 const TITLE = "Heutige Runde";
 const stepArt = (step) => (step.type === "grammar" ? "grammar" : step.type === "roleplay" ? "roleplay" : step.area === "vocab" ? "little-words" : "phrases");
 export const stepName = (step, short = false) => (step.type === "grammar" ? "Grammatik" : step.type === "roleplay" ? (short ? "Gespräch" : "Ein kleines Gespräch") : step.area === "vocab" ? (short ? "Wörter" : "Vokabeln") : short ? "Sätze" : "Sätze sprechen");
+const AREA = (step) => (step.type === "grammar" ? "grammar" : step.area === "vocab" ? "vocab" : "speak");
 export const stepIcon = (step) => (step.type === "grammar" ? "layers" : step.type === "roleplay" ? "video" : step.area === "vocab" ? "book" : "chat");
 
 export function startRound(view, ctx) {
@@ -46,7 +48,9 @@ export function startRound(view, ctx) {
   // Kurze Verschnaufpause vor jedem weiteren Schritt.
   const intro = (index) => {
     if (index >= steps.length) { finish(); return; }
-    setChildren(view, h("div", { class: "summary center" }, motif(stepArt(steps[index])),
+    focusMode(true);
+    document.body.dataset.area = AREA(steps[index]);
+    setChildren(view, h("div", { class: "summary pause" }, motif(stepArt(steps[index]), { plate: false }),
       h("div", { class: "path-dots", "aria-hidden": "true" }, steps.map((_, i) => h("i", { class: i < index ? "done" : i === index ? "now" : "" }))),
       h("p", { class: "muted" }, `Schritt ${index + 1} von ${steps.length}`),
       h("h2", { class: "display" }, stepName(steps[index])),
@@ -61,7 +65,7 @@ export function startRound(view, ctx) {
     if (lesson) markSuggested(state, lesson.id, ctx.today());
     ctx.save();
     setChildren(view,
-      h("div", { class: "light-up" }, weekScene(ctx)),
+      h("div", { class: "light-up" }, weekScene(ctx, { mood: "happy" })),
       h("h2", { class: "display" }, "Geschafft!"),
       h("p", { class: "big-line" }, n ? `Heute hast du ${n} ${n === 1 ? "Satz" : "Sätze"} laut gesagt!` : "Schön, dass du heute geübt hast!"),
       h("p", {}, weekText(ctx)),
@@ -69,7 +73,7 @@ export function startRound(view, ctx) {
       missionCard(ctx),
       h("a", { class: "btn primary big", href: "#heute" }, "Fertig"));
     window.scrollTo(0, 0);
-    setTimeout(() => burst(view.querySelector(".glow.today"), 22), 700); // wenn die Laterne aufleuchtet
+    setTimeout(() => burst(view.querySelector(".buoy.today"), 26), 700); // wenn die Boje aufleuchtet
     buzz(30);
   };
 

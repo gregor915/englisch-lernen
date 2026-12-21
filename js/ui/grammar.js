@@ -1,7 +1,7 @@
 // Bereich „Grammatik“: Lektionen in fester Reihenfolge.
 import { h, icon, setChildren } from "./dom.js";
-import { navRow, listenRow } from "./rows.js";
-import { lantern } from "./art.js";
+import { listenRow, areaBand } from "./rows.js";
+import { swimmingLou } from "./art.js";
 import { runExercises } from "./exercise.js";
 import { takeExercises, recordExercise, restartLesson, toItems } from "../lessons.js";
 import { claudeButton } from "./partner.js";
@@ -21,13 +21,15 @@ function renderList(view, ctx) {
   const next = nextLesson(state, content.lessons);
   const done = content.lessons.filter((l) => state.grammar[l.id]?.done).length;
   setChildren(view,
-    next && h("a", { class: "next-lesson", href: `#grammatik/lektion/${next.id}` }, lantern(false),
-      h("span", { class: "nav-text" }, h("span", { class: "small" }, done ? `Als Nächstes, ${done} von ${content.lessons.length} Lektionen geschafft` : "Hier geht es los"), h("strong", {}, next.title)), icon("next")),
+    areaBand(done ? `${done} von ${content.lessons.length} Lektionen hast du geschafft.` : `${content.lessons.length} kurze Lektionen, eine nach der anderen.`, "thinking"),
     [[1, "Basis"], [2, "Aufbau"]].map(([level, title]) => [
     h("h2", {}, title),
-    h("div", { class: "nav-list path" }, content.lessons.filter((l) => l.level === level).map((l) => {
-      const done = !!state.grammar[l.id]?.done;
-      return navRow({ href: `#grammatik/lektion/${l.id}`, title: l.title, sub: l.short, art: lantern(done), now: l === next, status: done ? "Geschafft" : l === next ? "Als Nächstes" : null, done });
+    h("div", { class: "path" }, content.lessons.filter((l) => l.level === level).map((l) => {
+      const done = !!state.grammar[l.id]?.done, now = l === next;
+      return h("a", { class: `lesson${done ? " done" : ""}${now ? " now" : ""}`, href: `#grammatik/lektion/${l.id}` },
+        h("span", { class: "stone" }, done ? icon("check") : String(content.lessons.indexOf(l) + 1), done && h("span", { class: "sr" }, "Geschafft")),
+        h("span", { class: "nav-text" }, now && h("span", { class: "tag" }, "Als Nächstes"), h("strong", {}, l.title), h("span", { class: "muted small" }, l.short)),
+        now && swimmingLou());
     }))]));
 }
 

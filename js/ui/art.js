@@ -1,13 +1,34 @@
-// Gemalte Bilder der App als SVG: Seeszene, Porträts, kleine Motive. Nur eigene, feste Inhalte.
+// Gezeichnete Bilder der App als SVG: See, Wasser, Figuren, Motive. Nur eigene, feste Inhalte.
 import { WORD_MOTIFS, SHARED } from "./motifs.js";
+import { lou } from "./lou.js";
+import { h } from "./dom.js";
 
-const svgEl = (markup, viewBox, label, cls) => {
+const svgEl = (markup, viewBox, label, cls, attrs = "") => {
   const box = document.createElement("div");
-  box.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'} class="${cls}">${markup}</svg>`;
+  box.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'} class="${cls}" ${attrs}>${markup}</svg>`;
   return box.firstElementChild;
 };
 
 let clipCount = 0; // eindeutige Ids für Ausschnitte
+
+/* ---------- Wasser ---------- */
+
+// Welle, die endlos nach links läuft: acht gleiche Bögen, verschoben um genau einen.
+export function wave(cls = "") {
+  const d = "M0 14" + "q30-16 60 0t60 0".repeat(8) + "V60H0z";
+  return svgEl(`<path d="${d}"/>`, "0 0 960 60", null, `wave ${cls}`, 'preserveAspectRatio="none"');
+}
+export const bubbles = (n = 9) => h("div", { class: "bubbles", "aria-hidden": "true" }, Array.from({ length: n }, (_, i) =>
+  h("i", { style: `left:${(i * 37 + 9) % 97}%;--s:${6 + ((i * 7) % 5) * 4}px;--d:${7 + ((i * 5) % 6)}s;--w:-${(i * 2.3).toFixed(1)}s` })));
+
+// Fischschwarm, der durchs Bild zieht.
+export const fishes = (cls = "") => svgEl([[0, 12, 1], [34, 2, 0.8], [40, 26, 0.9], [74, 13, 0.7]].map(([x, y, s]) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M4 8q9-10 22-1l8-6v14l-8-6Q13 18 4 8z"/><circle cx="11" cy="7" r="1.500" fill="#0d2127"/></g>`).join(""), "0 0 108 44", null, `fishes ${cls}`);
+
+// Seegrund: Pflanzen wiegen sich, dazwischen Petoskey-Steine, wie man sie am Ufer in Michigan findet.
+const weed = (x, hgt, c, i) => `<path class="weed" style="--w:-${i * 0.7}s;transform-origin:${x}px 150px" d="M${x} 150q-14-${hgt * 0.3} 0-${hgt * 0.5}t0-${hgt * 0.5}q9 ${hgt * 0.25} 5 ${hgt * 0.5}t3 ${hgt * 0.5}z" fill="${c}"/>`;
+const stone = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-30 14q-6-26 22-30 34-3 38 18 1 14-20 15h-24q-14 0-16-3z" fill="#7d9a99"/><g fill="none" stroke="#c9dad5" stroke-width="2"><path d="M-14-8l8-4 8 4v8l-8 4-8-4zM2-8l8-4 8 4v8l-8 4-8-4zM-6 4v8M10 4v8M-22-4l8-4M26-2l-8-6"/></g><g fill="#3d5b5c"><circle cx="-6" cy="-4" r="2"/><circle cx="10" cy="-4" r="2"/></g></g>`;
+export const seabed = () => svgEl(`${[[24, 90, "#1f9d74"], [44, 60, "#157a5d"], [330, 110, "#1f9d74"], [352, 74, "#2bb48a"], [372, 92, "#157a5d"], [210, 54, "#157a5d"]].map(([x, y, c], i) => weed(x, y, c, i)).join("")}
+  <path d="M0 132q60-22 130-8t140-4 130 4v40H0z" fill="#d8b878"/><path d="M0 146q90-14 200-4t200-2v24H0z" fill="#c39c58"/>${stone(96, 130, 0.9)}${stone(146, 140, 0.6)}${stone(286, 136, 0.75)}`, "0 0 400 160", null, "seabed");
 
 /* ---------- Szene am See ---------- */
 
@@ -27,112 +48,94 @@ export function skyNow(now = new Date()) {
   const season = seasonOf(now.getMonth() + 1);
   return { season, phase: phaseOf(now.getHours(), season) };
 }
-const GLOW = { dawn: ["#d3e4f3", "#ffd2b8"], dusk: ["#a9b9e2", "#ffb48a"] };
 
 const LAND = {
-  winter: { sky: "#bcdcec", glow: "#e6f2f6", dune: "#f4f8f9", dune2: "#dfeaf0", tree: "#2d6656", tree2: "#3f7d69", cap: "#ffffff", lake: "#3f87ad", wave: "#7db4cf" },
-  spring: { sky: "#a9dbea", glow: "#fbe9d7", dune: "#a7cb83", dune2: "#8abb70", tree: "#3b8a5f", tree2: "#f0a9b8", cap: null, lake: "#2f8bb5", wave: "#79bfd8" },
-  summer: { sky: "#8fd0ea", glow: "#fff0c2", dune: "#eed9a4", dune2: "#7db66b", tree: "#2c7a55", tree2: "#3f9566", cap: null, lake: "#1f7fae", wave: "#69b8d8" },
-  fall: { sky: "#b9d6df", glow: "#fde2b8", dune: "#d9b777", dune2: "#c08a45", tree: "#c9542f", tree2: "#e39a35", cap: null, lake: "#2f7596", wave: "#74a9c0" },
+  winter: { far: "#cfe9ec", near: "#ffffff", tree: "#17705c", tree2: "#1f8a70", cap: "#ffffff" },
+  spring: { far: "#a5dfa0", near: "#7fcf83", tree: "#1f9d74", tree2: "#ff9fb0" },
+  summer: { far: "#74cf9b", near: "#3fb981", tree: "#12805f", tree2: "#1f9d74" },
+  fall: { far: "#ffc773", near: "#ff9d4d", tree: "#e2512f", tree2: "#ffb92e" },
 };
-const NIGHT = {
-  winter: { sky: "#16304a", glow: "#27506f", dune: "#a9c3d4", dune2: "#7f9fb6", tree: "#173f3b", tree2: "#1f5049", cap: "#dbe8f0", lake: "#173f5c", wave: "#35688a" },
-  spring: { sky: "#182f4d", glow: "#3a5478", dune: "#47704f", dune2: "#375d47", tree: "#1d4a3c", tree2: "#8a5a70", cap: null, lake: "#164262", wave: "#356a8c" },
-  summer: { sky: "#1a3353", glow: "#46608a", dune: "#7d7a63", dune2: "#345c47", tree: "#184437", tree2: "#215544", cap: null, lake: "#154465", wave: "#34708f" },
-  fall: { sky: "#1c2f4b", glow: "#4b5576", dune: "#76633f", dune2: "#5f4a33", tree: "#6b3226", tree2: "#7d5326", cap: null, lake: "#173d59", wave: "#37637f" },
-};
+const pine = (x, y, s, c, cap) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-3 0h6v10h-6z" fill="#6b3f2a"/><path d="M0-58-20-24h9L-24 0h48L11-24h9z" fill="${c}"/>${cap ? `<path d="M0-58-10-41q5 5 10 0t10 0zM-14-17q7 6 14 0t14 0l-4-7h-20z" fill="${cap}"/>` : ""}</g>`;
+const roundTree = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-3-20h6v30h-6z" fill="#6b3f2a"/><circle cy="-36" r="23" fill="${c}"/><path d="M-10-42a14 14 0 0 1 14-8" stroke="#fff" stroke-opacity=".45" stroke-width="4" fill="none" stroke-linecap="round"/></g>`;
+const cloud = (cls, w) => svgEl(`<path d="M22 44a15 15 0 0 1-2-30 22 22 0 0 1 42-4 17 17 0 0 1 24 12 12 12 0 0 1 2 22z" fill="#fff"/>`, "0 0 104 46", null, `cloud ${cls}`, `style="width:${w}px"`);
 
-const pine = (x, y, s, c, cap) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-2 0h4v8h-4z" fill="#5d4332"/><path d="M0-42-13-20h6L-16-6h8L-18 4h36L8-6h8L7-20h6z" fill="${c}"/>${cap ? `<path d="M0-42-7-30q3 3 7 0t7 0zM-13-7q6 4 12 0t13 0l-4-6q-8 5-16 0z" fill="${cap}"/>` : ""}</g>`;
-const leafTree = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-2-8h4V8h-4z" fill="#5d4332"/><path d="M0-40c12 0 18 9 16 17 6 5 3 17-8 17H-9c-11 0-14-11-8-17-2-9 5-17 17-17z" fill="${c}"/></g>`;
-const cloud = (x, y, s, c) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 0c-8 0-11-10-3-13 0-10 14-13 18-5 7-5 16 0 14 8 8 1 7 10 0 10z" fill="${c}"/>`;
+function shore(season, goalReached) {
+  const p = LAND[season], tree = season === "winter" || season === "summer" ? pine : roundTree;
+  return svgEl(`
+    <path d="M0 74q70-44 160-20t240-22v90H0z" fill="${p.far}"/>
+    <path d="M0 92q50-40 118-22 44 12 74 44H0z" fill="${p.near}"/>
+    ${tree(22, 74, 0.8, p.tree, p.cap)}${tree(56, 66, 1.05, p.tree2, p.cap)}${tree(96, 72, 0.78, p.tree, p.cap)}${tree(128, 82, 0.55, p.tree2, p.cap)}
+    <path d="M296 114q16-28 56-28t60 28z" fill="${p.near}"/>
+    ${goalReached ? '<path class="beam" d="M350 6-60-70v150z" fill="#ffe27a"/>' : ""}
+    <path d="M336 92l6-76h18l6 76z" fill="#fff"/><path d="M340.500 35h21l1.500 18h-24zM337.500 72h27l1.500 20h-30z" fill="#e3243b"/>
+    <path d="M334 12h34v6h-34z" fill="#0d2127"/><path d="M342-6h18v18h-18z" fill="${goalReached ? "#ffc531" : "#e8f3f1"}" stroke="#0d2127" stroke-width="3"/><path d="M338-6q13-16 26 0z" fill="#e3243b"/>`, "0 -30 400 146", null, "shore");
+}
+
+// Boje: leuchtet, wenn etwas geschafft ist.
+export const buoy = (lit, cls = "") => svgEl(`
+  ${lit ? '<circle class="halo" cx="22" cy="11" r="11" fill="#ffe27a"/>' : ""}
+  <path d="M13 18h18l5 24H8z" fill="${lit ? "#e3243b" : "#8fa9aa"}"/><path d="M11 28h22l2 7H9z" fill="#fff"/>
+  <path d="M4 40h36q-3 12-18 12T4 40z" fill="#0d2127"/><path d="M19.500 13h5v6h-5z" fill="#0d2127"/><circle class="lamp" cx="22" cy="10" r="6.500" fill="${lit ? "#ffc531" : "#dfe9e7"}" stroke="#0d2127" stroke-width="2.600"/>`, "0 0 44 54", null, `buoy${lit ? " lit" : ""} ${cls}`);
 
 const DAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+const SPOTS = [[8, 34], [20, 60], [34, 40], [47, 66], [58, 42], [70, 58], [86, 46], [92, 70], [14, 84], [40, 88]];
 
-export function lakeScene({ season = "winter", phase = "day", days = [], today = -1, goalReached = false, people = null, deep = false, label }) {
+// Die Oberfläche des Sees: Himmel wie draußen, Ufer, Wasser. Davor schwimmt Lou oder ein Kanu.
+export function lakeScene({ season = "winter", phase = "day", days = null, today = -1, goalReached = false, swimmer, label }) {
   const night = phase === "night";
-  const p = (night ? NIGHT : LAND)[season];
-  const id = `s-${clipCount++}`;
-  const tree = season === "winter" || season === "summer" ? pine : leafTree;
-  const stars = [[22, 104], [58, 122], [128, 102], [166, 118], [204, 106], [240, 124], [284, 104], [378, 112], [150, 130]];
-  const sky = night
-    ? stars.map(([x, y], i) => `<circle class="star" style="animation-delay:-${i * 0.7}s" cx="${x}" cy="${y}" r="${i % 3 ? 1.3 : 2}" fill="#fdf3cf"/>`).join("") + `<path d="M84 78a20 20 0 1 0 17 27 16 16 0 0 1-17-27z" fill="#fbeebf"/>`
-    : `<circle class="sun" cx="86" cy="${phase === "day" ? 98 : 112}" r="22" fill="${season === "winter" ? "#fff6d8" : "#ffd766"}"/>` + `<g class="drift">${cloud(150, 92, 1, "#ffffff")}</g><g class="drift slow">${cloud(222, 118, 0.7, "#ffffff")}</g>`;
-  const flakes = season === "winter" ? [[30, 130], [70, 150], [118, 128], [168, 146], [212, 78], [256, 134], [300, 112], [36, 84], [272, 84], [382, 134], [140, 160]].map(([x, y], i) => `<circle class="flake" style="animation-delay:-${(i * 1.9).toFixed(1)}s;animation-duration:${7 + (i % 4) * 1.5}s" cx="${x}" cy="${104 + (y % 5) * 5}" r="${1.4 + (i % 3) * 0.5}" fill="#fff" opacity=".9"/>`).join("") : "";
-  const extra = {
-    winter: `<g transform="translate(47.5 182) scale(.92)"><circle cy="6" r="13" fill="#fff"/><circle cy="-12" r="9" fill="#fff"/><path d="M-1-12l10 2-10 2z" fill="#e8792f"/><circle cx="-3" cy="-15" r="1.3" fill="#23323d"/><circle cx="3" cy="-15" r="1.3" fill="#23323d"/><path d="M-9-6h18v4H-9z" fill="#c8323c"/><path d="M6-4h4v11H6z" fill="#c8323c"/></g>`,
-    spring: [[30, 182], [44, 188], [62, 180], [84, 188], [98, 182]].map(([x, y], i) => `<path d="M${x} ${y}v8" stroke="#3b8a5f" stroke-width="2"/><circle cx="${x}" cy="${y}" r="3.6" fill="${["#e9546b", "#ffd766", "#fff"][i % 3]}"/>`).join(""),
-    summer: `<g transform="translate(219 176)"><g class="bob"><path d="M-22 0h44l-8 10h-28z" fill="#c8323c"/><path d="M-1-42v40h3v-40z" fill="#6b4a35"/><path d="M4-40 26-6H4z" fill="#fff"/><path d="M-3-34-18-6h15z" fill="#ffe9b0"/></g></g>`,
-    fall: `<g transform="translate(47.5 190) scale(.9)"><ellipse rx="15" ry="11" fill="#e27b2c"/><ellipse rx="7" ry="11" fill="#ef9445"/><path d="M-2-10q0-7 5-8l1 3q-3 1-2 5z" fill="#4d6b3a"/></g>` + [[130, 120], [176, 150], [240, 132], [108, 150]].map(([x, y]) => `<path d="M${x} ${y}q6-6 10 0q-5 6-10 0z" fill="#e39a35"/>`).join(""),
-  }[season];
-  const beam = goalReached ? `<path class="beam" d="M352 104 200 74v44zM352 104l60-18v36z" fill="#ffe9a3" opacity="${night ? 0.45 : 0.6}"/>` : "";
-  const lantern = (i) => {
-    const x = 26 + i * 43, on = !!days[i];
-    return `<g transform="translate(${x} 222)">
-      ${on ? `<circle class="glow${i === today ? " today" : ""}" cy="-36" r="19" fill="#ffd766" opacity="${night ? 0.35 : 0.4}"/>` : ""}
-      <path d="M-1.7-28h3.4V4h-3.4z" fill="#3a2b22"/>
-      <path d="M-8-46h16l-2.5 18h-11z" fill="${on ? "#ffcf3f" : night ? "#51677a" : "#dfe6e6"}" stroke="#3a2b22" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M-9-46 0-53l9 7z" fill="#3a2b22"/>
-      <text y="25" text-anchor="middle" font-size="13" font-weight="${i === today ? 700 : 400}" fill="#fff"${i === today ? ' text-decoration="underline"' : ""}>${DAYS[i]}</text></g>`;
-  };
-  // Figuren schauen über den Steg, dann ohne Laternen und Jahreszeiten-Deko.
-  const crowd = people && people.map((id, i) => `<g transform="translate(${8 + i * (318 / people.length)} 134) scale(.86)"><g class="alive" style="--wait:-${i * 1.3}s">${PORTRAITS[id].art}</g></g>`).join("");
-  return svgEl(`
-    <rect width="400" height="260" fill="${p.sky}"/>
-    <path d="M0 132q100-26 200-8t200-6v60H0z" fill="${p.glow}"/>
-    ${GLOW[phase] ? `<defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${GLOW[phase][0]}"/><stop offset="1" stop-color="${GLOW[phase][1]}"/></linearGradient></defs><rect width="400" height="164" fill="url(#${id})"/>` : ""}
-    ${sky}
-    <path d="M0 150q34-34 78-26 40 6 74 30l20 14H0z" fill="${p.dune}"/>
-    ${tree(28, 138, 0.9, p.tree, p.cap)}${tree(56, 134, 1.15, p.tree2, p.cap)}${tree(92, 142, 0.95, p.tree, p.cap)}${tree(122, 152, 0.72, p.tree2, p.cap)}
-    <path d="M0 160h400v100H0z" fill="${p.lake}"/>
-    <g class="waves" fill="none" stroke="${p.wave}" stroke-width="2.4" stroke-linecap="round"><path d="M176 172q8-5 16 0t16 0M262 182q8-5 16 0t16 0M210 194q8-5 16 0t16 0M150 190q6-4 12 0"/></g>
-    <path d="M0 164q60-10 122 8 26 10 8 20-60 16-130 12z" fill="${p.dune2}"/>
-    ${people ? "" : extra}
-    ${beam}
-    <g>
-      <path d="M336 210l5-88h22l5 88z" fill="#c8323c"/><path d="M338.600 166h26.800l1.400 22h-29.600z" fill="#fff6ea"/>
-      <path d="M334 118h36v6h-36z" fill="#23323d"/><path d="M342 98h20v20h-20z" fill="${goalReached ? "#ffd766" : night ? "#8fa3b0" : "#fff6ea"}" stroke="#23323d" stroke-width="2.400"/>
-      <path d="M338 98q14-16 28 0z" fill="#a32630"/><path d="M349 196h6v14h-6z" fill="#23323d"/><circle cx="352" cy="140" r="3.600" fill="#23323d"/>
-    </g>
-    ${flakes}
-    ${crowd ?? ""}
-    <path d="M0 214h400v12H0z" fill="${night ? "#6b4c39" : "#a8744c"}"/><path d="M0 226h400v70H0z" fill="${night ? "#4b3528" : "#8a5b39"}"/>
-    ${p.cap ? `<path d="M0 211q50-5 100 0t100 0 100 0 100 0v5H0z" fill="${p.cap}"/>` : `<path d="M0 214h400v3H0z" fill="#fff" opacity=".22"/>`}
-    ${people ? "" : DAYS.map((_, i) => lantern(i)).join("")}`, people ? `0 22 400 ${deep ? 236 : 212}` : `0 0 400 ${deep ? 288 : 260}`, label, "scene");
+  const spots = (cls, n) => h("div", { class: cls }, SPOTS.slice(0, n).map(([x, y], i) => h("i", { style: `left:${x}%;top:${y}%;--w:-${(i * 1.7).toFixed(1)}s` })));
+  return h("div", { class: `surface ${phase} ${season}`, role: label ? "img" : null, "aria-label": label },
+    h("div", { class: "orb" }), night && spots("stars", 10),
+    !night && [cloud("c1", 92), cloud("c2", 58)],
+    shore(season, goalReached),
+    season === "winter" ? spots("snow", 10) : season === "fall" ? spots("leaves", 5) : null,
+    wave("w-back"), swimmer, wave("w-front"),
+    days && h("div", { class: "week", "aria-hidden": "true" }, DAYS.map((d, i) => h("span", { class: i === today ? "today" : "", style: `--i:${i}` }, buoy(!!days[i], i === today ? "today" : ""), d))));
 }
 
-/* ---------- Porträts ---------- */
+/* ---------- Figuren ---------- */
 
-// Augen blinzeln, der Mund bewegt sich beim Sprechen (siehe „alive“ und „speaking“ im CSS).
-const mouthOf = (d, color = "#a5453f") => `<path class="mouth" d="${d}" stroke="${color}" stroke-width="2.4" fill="none" stroke-linecap="round"/><path class="mouth-open" d="M38.500 61.500q9.500 2.500 19 0-1 12-9.500 12t-9.500-12z" fill="#7d2f2c"/>`;
-const face = ({ skin, cheek, brow = "#5a3a28", glasses = "", mouth = "M38 63q10 9 20 0" }) => `
-  <path d="M41 66h14v14H41z" fill="${skin}"/><ellipse cx="48" cy="50" rx="19" ry="22" fill="${skin}"/>
-  <circle cx="35" cy="58" r="4" fill="${cheek}"/><circle cx="61" cy="58" r="4" fill="${cheek}"/>
-  <g class="eyes"><circle cx="41" cy="49" r="2.4" fill="#23323d"/><circle cx="55" cy="49" r="2.4" fill="#23323d"/></g>
-  <path d="M36.500 42.500q4-3 8 0M51.500 42.500q4-3 8 0" stroke="${brow}" stroke-width="1.800" fill="none" stroke-linecap="round"/>
-  ${mouth ? mouthOf(mouth) : ""}${glasses}`;
-const body = (c, extra = "") => `<path d="M14 100q2-24 34-24t34 24z" fill="${c}"/>${extra}`;
+// Augen blinzeln, der Mund bewegt sich beim Sprechen (siehe „alive“ und „talking“ im CSS).
+const mouthOf = (y = 60, dark = "#7a1f2b") => `<path class="mouth" d="M39 ${y}q9 2.500 18 0-1 9-9 9t-9-9z" fill="${dark}"/><path class="mouth" d="M41 ${y + 0.7}q7 1.700 14 0l-.6 2.300q-6.500 1.300-12.800 0z" fill="#fff"/><g class="mouth-open"><path d="M38.500 ${y - 1}q9.500 2 19 0 0 14-9.500 14t-9.500-14z" fill="${dark}"/><path d="M42 ${y + 8}q6-4 12 0-2 4.500-6 4.500t-6-4.500z" fill="#ff8c7a"/></g>`;
+const face = ({ skin, shade, brow = "#5a2f1c", glasses = "", mouth = mouthOf() }) => `
+  <path d="M39 62h18v20q-9 9-18 0z" fill="${shade}"/><circle cx="26.500" cy="49" r="5" fill="${skin}"/><circle cx="69.500" cy="49" r="5" fill="${skin}"/>
+  <path d="M27 42q0-21 21-21t21 21v8q0 22-21 22T27 50z" fill="${skin}"/>
+  <circle cx="34.500" cy="57" r="4.600" fill="#ff7052" opacity=".45"/><circle cx="61.500" cy="57" r="4.600" fill="#ff7052" opacity=".45"/>
+  <g class="eyes"><ellipse cx="39.500" cy="47.500" rx="3" ry="3.700" fill="#0d2127"/><ellipse cx="56.500" cy="47.500" rx="3" ry="3.700" fill="#0d2127"/><circle cx="40.600" cy="46" r="1.100" fill="#fff"/><circle cx="57.600" cy="46" r="1.100" fill="#fff"/></g>
+  <path d="M35 39.500q4.500-3.500 9 0M52 39.500q4.500-3.500 9 0" stroke="${brow}" stroke-width="2.800" fill="none" stroke-linecap="round"/>
+  <path d="M46.500 54q1.500 1.500 3 0" stroke="${shade}" stroke-width="2.400" fill="none" stroke-linecap="round"/>${mouth}${glasses}`;
+const body = (c, extra = "") => `<path d="M6 110q0-34 42-34t42 34z" fill="${c}"/>${extra}`;
+const stripes = (c) => `<g stroke="${c}" stroke-width="4.500" fill="none"><path d="M17 88q31-9 62 0M10 97q38-9 76 0M7 106q41-9 82 0"/></g>`;
 
-const PORTRAITS = {
-  lily: { bg: "#ffd98a", art: `<path d="M20 44q-12 6-8 26 8 4 12-4zM76 44q12 6 8 26-8 4-12-4z" fill="#7a4a2b"/>${body("#e9546b")}${face({ skin: "#f7cfae", cheek: "#f2a08c", mouth: "M39 61q9 11 18 0z" })}<path d="M28 50q-2-28 20-28t20 28q-6-14-20-15-14 1-20 15z" fill="#7a4a2b"/><circle cx="22" cy="45" r="4.500" fill="#c8323c"/><circle cx="74" cy="45" r="4.500" fill="#c8323c"/>` },
-  ben: { bg: "#bfe3c4", art: `${body("#2f8f63", `<path d="M40 90l4-6 4 6 4-6 4 6z" fill="#bfe3c4"/>`)}${face({ skin: "#f9d6b6", cheek: "#f2a08c", brow: "#a87433", mouth: "M38 61q10 10 20 0" })}<path d="M28 46q-1-24 20-24 22 0 20 25-3-9-8-11-3 4-8 3-10-1-15-2-6 2-9 9z" fill="#d99a45"/><path d="M44 23q2-8 9-7-3 3-2 7z" fill="#d99a45"/>` },
-  emily: { bg: "#c9def0", art: `<path d="M26 46q-2-28 22-28t22 28q2 22 6 34H20q5-12 6-34z" fill="#a4502c"/>${body("#1f5f8b")}${face({ skin: "#f7cfae", cheek: "#ee9d8b" })}<path d="M29 50q-2-26 19-28 21 2 19 28-3-14-13-17-6 7-25 17z" fill="#a4502c"/>` },
-  waitress: { bg: "#f7c9c4", art: `<circle cx="48" cy="17" r="9" fill="#33241f"/>${body("#c8323c", `<path d="M36 78h24l4 22H32z" fill="#fff"/>`)}${face({ skin: "#e9b98d", cheek: "#db8d72", brow: "#33241f" })}<path d="M28 48q-1-26 20-26t20 26q-8-13-20-13t-20 13z" fill="#33241f"/>` },
-  cashier: { bg: "#d8d3ee", art: `${body("#e0a02a", `<path d="M40 78h16v22H40z" fill="#23323d"/>`)}${face({ skin: "#8f5d3e", cheek: "#a5694a", brow: "#1f1512", mouth: "" })}<path d="M29 46q-1-22 19-22t19 22q-4-9-19-10-15 1-19 10z" fill="#1f1512"/><path d="M30 56q3 18 18 18t18-18q-4 6-10 4-8-3-16 0-6 2-10-4z" fill="#1f1512"/>${mouthOf("M41 65q7 5 14 0", "#e8b3a0")}` },
-  doctor: { bg: "#c4e6e2", art: `<path d="M27 48q-2-28 21-28t21 28q1 16-3 26H30q-4-10-3-26z" fill="#1d1a22"/>${body("#ffffff", `<path d="M40 78l8 12 8-12z" fill="#4aa3a0"/><path d="M34 80q0 14 8 14M62 80q0 9-5 12" stroke="#23323d" stroke-width="2.200" fill="none"/><circle cx="44" cy="94" r="3" fill="#23323d"/>`)}${face({ skin: "#c48a5e", cheek: "#b87350", brow: "#1d1a22" })}<path d="M29 48q0-26 19-26t19 26q-5-12-19-15-14 3-19 15z" fill="#1d1a22"/>` },
-  neighbor: { bg: "#e4e8b8", art: `<g fill="#d9dde0"><circle cx="28" cy="46" r="9"/><circle cx="68" cy="46" r="9"/><circle cx="29" cy="58" r="7"/><circle cx="67" cy="58" r="7"/></g>${body("#8a6fb0")}${face({ skin: "#f7d3b8", cheek: "#f0a08f", brow: "#9aa3a8", glasses: `<g fill="none" stroke="#23323d" stroke-width="1.800"><circle cx="41" cy="49" r="6.500"/><circle cx="55" cy="49" r="6.500"/></g>` })}<path d="M14 34q34-9 68 0-4 6-34 6T14 34z" fill="#e8c066"/><path d="M28 33q0-20 20-20t20 20q-20-5-40 0z" fill="#e8c066"/><path d="M28 32q20-5 40 0v4q-20-5-40 0z" fill="#3b8a5f"/>` },
+const PEOPLE = {
+  lily: { bg: "#ffc531", art: `<path d="M22 42q-18-2-17 18 1 12 9 15 9-4 10-16zM74 42q18-2 17 18-1 12-9 15-9-4-10-16z" fill="#7b3b1f"/>${body("#ff7052", '<g fill="#fff"><circle cx="24" cy="94" r="3"/><circle cx="38" cy="86" r="3"/><circle cx="58" cy="86" r="3"/><circle cx="72" cy="94" r="3"/><circle cx="48" cy="97" r="3"/></g>')}${face({ skin: "#ffd3b0", shade: "#f2b48c" })}<path d="M24 47Q20 15 48 15t24 32q-4-12-13-16-3 6-15 6-9 0-13-2-5 4-7 12z" fill="#7b3b1f"/><circle cx="22" cy="43" r="5.500" fill="#2bb3c0"/><circle cx="74" cy="43" r="5.500" fill="#2bb3c0"/>` },
+  ben: { bg: "#6fd9aa", art: `${body("#fff", stripes("#0b6875"))}${face({ skin: "#ffd9b8", shade: "#f4bd93", brow: "#b06d1f" })}<path d="M24 46q-4-32 25-31 29 0 23 31-3-9-8-13-6 5-12 2-6 4-12 1-5 4-9 0-5 4-7 10z" fill="#ff9d2e"/><path d="M42 17q0-11 12-10-5 4-3 10z" fill="#ff9d2e"/>` },
+  emily: { bg: "#9fe0e6", art: `<path d="M22 46q-2-32 26-32t26 32q1 24 9 36-10 7-35 7t-35-7q8-12 9-36z" fill="#c4491d"/>${body("#0b6875")}${face({ skin: "#ffd3b0", shade: "#f2b48c", brow: "#8f3010" })}<path d="M24 50q-4-34 24-35 28 1 24 35-3-15-15-20-8 11-33 20z" fill="#c4491d"/>` },
+  waitress: { bg: "#ffb09c", art: `<circle cx="48" cy="11" r="11" fill="#1d1a22"/>${body("#e3243b", '<path d="M34 78h28l5 32H29z" fill="#fff"/>')}${face({ skin: "#eebc8d", shade: "#d79b69", brow: "#1d1a22" })}<path d="M24 48q-3-33 24-33t24 33q-6-16-24-16t-24 16z" fill="#1d1a22"/><path d="M25 38q23-13 46 0l1 6q-24-13-48 0z" fill="#e3243b"/>` },
+  cashier: { bg: "#b49cff", art: `${body("#ffc531", '<path d="M38 80h20v30H38z" fill="#0d2127"/>')}${face({ skin: "#94593a", shade: "#764229", brow: "#1a100c", mouth: "" })}<path d="M25 44q-2-28 23-28t23 28q-4-11-9-13-14-4-28 0-5 2-9 13z" fill="#1a100c"/><path d="M26 50q1 23 22 23t22-23q-3 9-9 8-13-4-26 0-6 1-9-8z" fill="#1a100c"/>${mouthOf(60, "#3a0d10")}` },
+  doctor: { bg: "#6fd9aa", art: `<path d="M22 48q-2-33 26-33t26 33q1 22-4 34H26q-5-12-4-34z" fill="#1d1a22"/>${body("#fff", '<path d="M38 79l10 16 10-16z" fill="#2bb3c0"/><path d="M31 82q-1 18 9 18M65 82q1 12-5 15" stroke="#0d2127" stroke-width="3" fill="none"/><circle cx="42" cy="100" r="3.600" fill="#0d2127"/>')}${face({ skin: "#cf9262", shade: "#ae7244", brow: "#1d1a22" })}<path d="M24 49q-2-33 24-33t24 33q-4-15-19-20-6 10-29 20z" fill="#1d1a22"/>` },
+  neighbor: { bg: "#ffd873", art: `<g fill="#e4e8e6"><circle cx="24" cy="46" r="10"/><circle cx="72" cy="46" r="10"/><circle cx="25" cy="60" r="8"/><circle cx="71" cy="60" r="8"/></g>${body("#8a6bf0", '<path d="M36 78q12 10 24 0l3 5q-15 13-30 0z" fill="#fff"/>')}${face({ skin: "#ffd8bd", shade: "#f0b896", brow: "#a9b3b3", glasses: '<g fill="none" stroke="#e3243b" stroke-width="2.800"><circle cx="39.500" cy="48" r="8"/><circle cx="56.500" cy="48" r="8"/></g>' })}<path d="M8 33q40-12 80 0-3 8-40 8T8 33z" fill="#ffc531"/><path d="M26 32Q26 8 48 8t22 24q-22-7-44 0z" fill="#ffc531"/><path d="M26 27q22-6 44 0v6q-22-6-44 0z" fill="#e3243b"/>` },
 };
-
-export const personaColor = (id) => (PORTRAITS[id] ?? PORTRAITS.lily).bg;
+const person = (id) => PEOPLE[id] ?? PEOPLE.lily;
+export const personaColor = (id) => person(id).bg;
 
 export function portrait(id, label) {
-  const p = PORTRAITS[id] ?? PORTRAITS.lily;
-  const clip = `c-${id}-${clipCount++}`;
+  const p = person(id), clip = `c-${id}-${clipCount++}`;
   return svgEl(`<clipPath id="${clip}"><circle cx="48" cy="48" r="48"/></clipPath><g clip-path="url(#${clip})"><rect width="96" height="96" fill="${p.bg}"/><g class="alive">${p.art}</g></g>`, "0 0 96 96", label, "portrait");
 }
+// Dieselbe Figur ohne Rahmen, für die Bühne und das Kanu.
+export const figure = (id) => svgEl(`<g class="alive">${person(id).art}</g>`, "0 -4 96 108", null, "figure");
+
+// Alle zusammen im Kanu.
+export function canoe(ids = ["lily", "ben", "emily", "neighbor"]) {
+  return svgEl(`${ids.map((id, i) => `<g transform="translate(${26 + i * 60} ${id === "lily" || id === "ben" ? 14 : 2}) scale(.78)"><g class="alive" style="--w:-${i * 1.3}s">${person(id).art}</g></g>`).join("")}
+    <path d="M4 58q20 16 146 16t146-16q0 46-34 50H38Q4 104 4 58z" fill="#e3243b"/><path d="M4 58q20 16 146 16t146-16q0 8-1 13-22 14-145 14T5 71z" fill="#ff7052"/><path d="M60 92h180" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 12"/>`, "0 -8 300 118", null, "canoe");
+}
+export const canoeScene = () => lakeScene({ ...skyNow(), swimmer: h("div", { class: "swimmer wide" }, canoe()) });
 
 /* ---------- Kleine Motive ---------- */
 
-const small = (id, x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${PORTRAITS[id].art}</g>`;
+const small = (id, x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${PEOPLE[id].art}</g>`;
 const MOTIFS = {
   ...WORD_MOTIFS,
   family: ["#c9def0", small("emily", 22, -4, 0.62) + small("neighbor", 44, 6, 0.6) + small("lily", -4, 34, 0.62) + small("ben", 34, 38, 0.6)],
@@ -145,7 +148,7 @@ const MOTIFS = {
   pronunciation: ["#f7c5cf", `<path d="M10 48q18-26 30-18 8 5 16 0 12-8 30 18-14 28-38 28T10 48z" fill="#c8323c"/><path d="M20 49q28-14 56 0-10 16-28 16T20 49z" fill="#6d1620"/><path d="M27 47q21-10 42 0l-3 5q-18-7-36 0z" fill="#fff"/><path d="M35 62q13-10 26 0-13 6-26 0z" fill="#f08a96"/>`],
   mine: ["#cdebd3", `<rect x="22" y="14" width="54" height="68" rx="6" fill="#2e7d5b"/><rect x="30" y="14" width="46" height="68" rx="4" fill="#fff"/><path d="M53 58q-16-10-16-19 0-7 7-7 6 0 9 6 3-6 9-6 7 0 7 7 0 9-16 19z" fill="#c8323c"/><path d="M40 70h26" stroke="#b9cfc2" stroke-width="4" stroke-linecap="round"/>`],
   // Startseite
-  call: ["#cfe6f3", `<rect x="24" y="6" width="48" height="84" rx="9" fill="#23323d"/><rect x="28" y="14" width="40" height="64" rx="3" fill="#ffd98a"/><g transform="translate(28 34) scale(.417)">${PORTRAITS.lily.art}</g><path d="M28 74h40v4H28z" fill="#ffd98a"/><circle cx="48" cy="84" r="3" fill="#5d7180"/>`],
+  call: ["#cfe6f3", `<rect x="24" y="6" width="48" height="84" rx="9" fill="#23323d"/><rect x="28" y="14" width="40" height="64" rx="3" fill="#ffd98a"/><g transform="translate(28 34) scale(.417)">${PEOPLE.lily.art}</g><path d="M28 74h40v4H28z" fill="#ffd98a"/><circle cx="48" cy="84" r="3" fill="#5d7180"/>`],
   howto: ["#ffe2a1", `<path d="M18 16h60a8 8 0 0 1 8 8v36a8 8 0 0 1-8 8H46L30 82V68H18a8 8 0 0 1-8-8V24a8 8 0 0 1 8-8z" fill="#fff"/><path d="M39 34q1-9 10-9 9 1 9 9 0 5-6 8-3 2-3 6" fill="none" stroke="#1f5f8b" stroke-width="6" stroke-linecap="round"/><circle cx="49" cy="57" r="3.800" fill="#1f5f8b"/>`],
   stats: ["#cdebd3", `<path d="M0 74q24-8 48 0t48 0v22H0z" fill="#2f8bb5"/><path d="M36 78l4-46h16l4 46z" fill="#c8323c"/><path d="M38 52h20l1 12H37z" fill="#fff6ea"/><path d="M34 28h28v5H34z" fill="#23323d"/><path d="M40 14h16v14H40z" fill="#ffd766" stroke="#23323d" stroke-width="2.200"/><path d="M37 14q11-13 22 0z" fill="#a32630"/><path d="M37 21 4 12v18zM59 21l33-9v18z" fill="#ffe08a"/>`],
   // Geschichten
@@ -163,19 +166,24 @@ const MOTIFS = {
   s12: ["#cdebd3", `<path d="M12 58h72v10a10 10 0 0 1-10 10H22a10 10 0 0 1-10-10z" fill="#e0a45a"/><path d="M12 58q0-16 36-16t36 16z" fill="#f4d08d"/><g fill="#c8323c"><path d="M26 52q6-8 12 0zM42 49q6-8 12 0zM58 52q6-8 12 0z"/></g><path d="M48 32q-11-2-10-12 4-6 10-2 6-4 10 2 1 10-10 12z" fill="#c8323c"/><path d="M48 18q0-7 5-9" stroke="#5d4332" stroke-width="2.600" fill="none"/>`],
 };
 
-export function motif(id) {
+// Eine Farbwelt für alle Motive: ältere Zeichnungen werden beim Zeichnen umgefärbt.
+const RECOLOR = Object.fromEntries(Object.entries({
+  "#a5e6ea": "#cfe6f3 #bfdff0 #a9d8ea #bfe3f0 #dcebf4 #c4e6e2 #c9def0", "#a4ecc9": "#cdebd3 #bfe3c4", "#ffd873": "#ffe2a1 #fff0cf #fbd9a5 #e6d6b2",
+  "#ffb09c": "#f9d2cc #f7c5cf", "#cdbdff": "#d5cdee", "#0d2127": "#23323d", "#e3243b": "#c8323c", "#b3172b": "#9f2630 #a32630", "#0b6875": "#1f5f8b", "#084e59": "#184d72",
+  "#2bb3c0": "#2f8bb5 #3f87ad", "#8fdde4": "#79bfd8 #bcdcec", "#ffc531": "#ffcf5c #ffd766 #ffcf3f #ffd34d", "#1f9d74": "#3b8a5f #3b9a68 #2e7d5b", "#7fcf83": "#8abb70", "#a5623a": "#8a5b39", "#8a6bf0": "#8a6fb0 #6b56a8",
+}).flatMap(([to, from]) => from.split(" ").map((f) => [f, to])));
+const recolor = (t) => t.replace(/#[0-9a-f]{6}/g, (c) => RECOLOR[c] ?? c);
+
+export const motifColor = (id) => recolor((MOTIFS[id] ?? MOTIFS[SHARED[id]])[0]);
+// Mit Grund (`plate`) steht ein Motiv für sich, ohne liegt es direkt auf einer farbigen Kachel.
+export function motif(id, { plate = true } = {}) {
   const [color, art] = MOTIFS[id] ?? MOTIFS[SHARED[id]];
   const clip = `m-${id}-${clipCount++}`;
-  return svgEl(`<clipPath id="${clip}"><rect width="96" height="96" rx="16"/></clipPath><g clip-path="url(#${clip})"><rect width="96" height="96" fill="${color}"/>${art}</g>`, "0 0 96 96", null, "motif");
+  return svgEl(`<clipPath id="${clip}"><rect width="96" height="96" rx="${plate ? 26 : 0}"/></clipPath><g clip-path="url(#${clip})">${plate ? `<rect width="96" height="96" fill="${recolor(color)}"/>` : ""}${recolor(art)}</g>`, "0 0 96 96", null, "motif");
 }
 
-// Laterne vom Steg: leuchtet, wenn etwas geschafft ist.
-export const lantern = (lit) => svgEl(`
-  ${lit ? `<circle cx="22" cy="22" r="20" fill="#ffd766" opacity=".4"/>` : ""}
-  <path class="glass" d="M11 14h22l-3.500 21h-15z"/>
-  <path class="frame" d="M9 14 22 5l13 9zM14 35h16v3.500H14z"/>`, "0 0 44 44", null, `lantern${lit ? " lit" : ""}`);
+// Flaschenpost für die Mission der Woche.
+export const bottle = () => svgEl(`<path d="M30 6h20v18q14 8 14 26v48q0 12-12 12H28q-12 0-12-12V50q0-18 14-26z" fill="#8fdde4" opacity=".55"/><path d="M30 6h20v18q14 8 14 26v48q0 12-12 12H28q-12 0-12-12V50q0-18 14-26z" fill="none" stroke="#0d2127" stroke-width="4"/><path d="M31 0h18v10H31z" fill="#a5623a" stroke="#0d2127" stroke-width="3"/><path d="M27 52h26v44H27z" fill="#fff"/><path d="M32 62h16M32 71h16M32 80h10" stroke="#0d2127" stroke-width="3" stroke-linecap="round"/><path d="M24 56v28" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`, "0 -2 80 114", null, "bottle");
 
-// Alle Gesprächspartner auf dem Steg, für die Startseite der Gespräche.
-export function crowdScene({ deep } = {}) {
-  return lakeScene({ ...skyNow(), deep, people: ["lily", "ben", "emily", "neighbor"] });
-}
+// Lou auf dem Wasser, bereit für Kopfbereiche und Szenen.
+export const swimmingLou = (opts) => h("div", { class: "swimmer" }, lou(opts));

@@ -4,7 +4,7 @@ import { listen, stopListening, stopSpeaking } from "../speech.js";
 // Der große Mikrofon-Knopf. Ruft onResult(alternativen) oder onError(code).
 export function micButton({ onResult, onError, onPartial, onListening, lang = "en-US", label = "Sprechen" }) {
   const text = h("span", { class: "mic-label" }, label);
-  const btn = h("button", { type: "button", class: "mic", "aria-pressed": "false" }, h("span", { class: "mic-circle" }, icon("mic"), h("span", { class: "mic-wave", "aria-hidden": "true" }, [0, 1, 2, 3, 4].map(() => h("i")))), text);
+  const btn = h("button", { type: "button", class: "mic", "aria-pressed": "false" }, h("span", { class: "mic-circle" }, h("span", { class: "mic-ring", "aria-hidden": "true" }), icon("mic"), h("span", { class: "mic-wave", "aria-hidden": "true" }, [0, 1, 2, 3, 4].map(() => h("i")))), text);
   let listening = false;
   const show = (on) => {
     listening = on;
@@ -14,7 +14,7 @@ export function micButton({ onResult, onError, onPartial, onListening, lang = "e
     onListening?.(on);
   };
   // Jedes neu erkannte Wort lässt den Knopf kurz aufleuchten: „Ich habe dich gehört.“
-  const pulse = () => btn.firstChild.animate?.([{ filter: "brightness(1.35)" }, { filter: "none" }], 350);
+  const pulse = () => btn.firstChild.animate?.([{ filter: "brightness(1.35)", scale: 1.12 }, { filter: "none", scale: 1 }], 380);
   btn.addEventListener("click", async () => {
     if (listening) { stopListening(); return; } // zweiter Tipp: fertig gesprochen
     stopSpeaking();

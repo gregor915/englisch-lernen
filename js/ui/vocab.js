@@ -1,9 +1,8 @@
 // Bereich „Vokabeln“: Wortgruppen mit Fortschritt.
-import { h, icon, setChildren } from "./dom.js";
-import { listenRow, deleteCustom, groupHead } from "./rows.js";
+import { h, setChildren } from "./dom.js";
+import { listenRow, deleteCustom, groupHead, pictureTile, areaBand } from "./rows.js";
 import { runExercises } from "./exercise.js";
 import { pickPractice } from "./speak.js";
-import { motif } from "./art.js";
 import { isKnown } from "../srs.js";
 import { levelOf } from "../level.js";
 
@@ -17,12 +16,13 @@ export function renderVocab(view, ctx, params) {
   const group = params[0] === "gruppe" && groups.find((g) => g.id === params[1]);
   if (!group) {
     ctx.setHeader("Vokabeln");
-    setChildren(view, h("div", { class: "tiles three words" }, groups.map((g) => {
-      const words = wordsOf(g);
-      const k = known(words);
-      return h("a", { class: "picture-tile", href: `#vokabeln/gruppe/${g.id}` }, motif(g.id), h("strong", {}, g.title),
-        h("span", { class: "nav-status" + (k === words.length ? " done" : "") }, k === words.length && icon("check"), `${k} von ${words.length}`));
-    })));
+    const all = groups.flatMap(wordsOf);
+    setChildren(view,
+      areaBand(`${known(all)} von ${all.length} Wörtern kannst du schon. Jede Kachel füllt sich beim Üben.`),
+      h("div", { class: "tiles" }, groups.map((g, index) => {
+        const words = wordsOf(g);
+        return pictureTile({ href: `#vokabeln/gruppe/${g.id}`, title: g.title, art: g.id, known: known(words), total: words.length, index });
+      })));
     return;
   }
 

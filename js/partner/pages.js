@@ -1,6 +1,6 @@
 // Die kleinen Seiten neben dem Gespräch: Übersicht, „Wie sag ich …?“, neue Sätze, einfachere Erklärung, neue Übungen.
 import { h, icon, setChildren } from "../ui/dom.js";
-import { portrait, crowdScene, skyNow } from "../ui/art.js";
+import { portrait, canoeScene } from "../ui/art.js";
 import { navRow } from "../ui/rows.js";
 import { enText } from "../ui/follow.js";
 import { voiceInput } from "./voice.js";
@@ -16,10 +16,9 @@ const row = ({ en, de }) => h("li", { class: "listen-row" }, listen(en), h("span
 
 export function renderStart(view, ctx, { level }) {
   ctx.setHeader("Sprich mit Claude");
-  document.body.classList.toggle("night", skyNow().phase === "night");
   setChildren(view,
-    h("div", { class: "scene-wrap" }, crowdScene({ deep: true })),
-    h("div", { class: "sheet" }, h("h2", {}, "Mit wem möchtest du heute reden?"),
+    canoeScene(),
+    h("div", { class: "deep" }, h("h2", {}, "Mit wem möchtest du heute reden?"),
     h("div", { class: "nav-list" }, Object.values(ctx.content.personas).map((p) => navRow({ href: partnerHash("plaudern", p.id, level), title: p.name, sub: p.roleDe, art: portrait(p.id) }))),
     h("a", { class: "btn big", href: partnerHash("sagen", "", level) }, "Wie sag ich …?"),
     h("p", { class: "muted small" }, "Die Gespräche laufen über dein eigenes Claude-Konto. Ein kostenloses reicht. Alle Rollenspiele findest du in der App.")));

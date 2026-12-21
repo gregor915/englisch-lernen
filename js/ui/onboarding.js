@@ -1,8 +1,9 @@
 import { h, setChildren } from "./dom.js";
-import { lakeScene, seasonOf, crowdScene } from "./art.js";
+import { lakeScene, skyNow, swimmingLou, canoeScene } from "./art.js";
 import { focusEditor } from "./focus.js";
 import { claudeButton } from "./partner.js";
 import { micButton } from "./mic.js";
+import { lake } from "./lake.js";
 import { placementIntro, runPlacement } from "./placement.js";
 import { speechErrorMessage } from "../speech.js";
 import { go } from "../router.js";
@@ -16,26 +17,25 @@ export function renderOnboarding(view, ctx) {
 
   const steps = [
     () => [
-      h("div", { class: "scene-card" }, lakeScene({ season: seasonOf(new Date().getMonth() + 1), days: [true, true, true, false, false, false, false] })),
-      h("h2", { class: "display" }, "Jeden Tag ein bisschen Englisch"),
-      h("p", {}, "Hier übst du Englisch vor allem laut: Sätze für die Enkel, für die Familie und für den Alltag in Amerika."),
-      h("p", {}, "Jeden Tag gibt es eine kurze Runde mit etwa 10 Minuten. Du entscheidest, was dir wichtig ist."),
-      h("p", {}, "Für jeden Tag, an dem du übst, geht eine Laterne am Steg an. Schaffst du dein Wochenziel, leuchtet auch der Leuchtturm."),
+      h("div", { class: "scene-card" }, lakeScene({ ...skyNow(), days: [true, true, true, false, false, false, false], swimmer: swimmingLou() })),
+      h("h2", { class: "display" }, "Hallo, ich bin Lou!"),
+      h("p", {}, "Ich bin ein Eistaucher. Wir leben auf den Seen in Michigan und sind berühmt für unsere Stimme. Hier geht es um deine: Du übst Englisch vor allem laut, für die Enkel, für die Familie und für den Alltag in Amerika."),
+      h("p", {}, "Eine Runde dauert etwa 10 Minuten. Für jeden Tag, an dem du übst, leuchtet eine Boje. Schaffst du dein Wochenziel, geht der Leuchtturm an."),
       h("button", { class: "btn primary big", type: "button", onClick: next }, "Weiter"),
     ],
     () => {
       const result = h("p", { class: "feedback", role: "status" });
       const mic = micButton({
-        onResult: (alts) => { result.className = "feedback ok"; result.textContent = `Super, das hat geklappt! Ich habe „${alts[0]}“ gehört.`; },
+        onListening: (on) => sea.mood(on ? "listening" : "idle"),
+        onResult: (alts) => { sea.mood("happy", 3000); result.className = "feedback ok"; result.textContent = `Super, das hat geklappt! Ich habe „${alts[0]}“ gehört.`; },
         onError: (code) => { result.className = "feedback info"; result.textContent = speechErrorMessage(code); },
       });
+      const sea = lake({}, result, h("div", { class: "lake-acts" }, mic), h("button", { class: "btn primary big", type: "button", onClick: next }, "Weiter"));
       return [
         h("h2", {}, "Kurzer Mikrofon-Test"),
         h("p", {}, "Tippe auf den roten Knopf und sag:"),
-        h("p", { class: "en big center" }, "Hello!"),
-        h("div", { class: "center" }, mic),
-        result,
-        h("button", { class: "btn primary big", type: "button", onClick: next }, "Weiter"),
+        h("p", { class: "en poster" }, "Hello!"),
+        sea.el,
       ];
     },
     () => [placementIntro({
@@ -50,7 +50,7 @@ export function renderOnboarding(view, ctx) {
       h("button", { class: "btn primary big", type: "button", onClick: next }, "Weiter"),
     ],
     () => [
-      h("div", { class: "scene-card" }, crowdScene()),
+      h("div", { class: "scene-card" }, canoeScene()),
       h("h2", {}, "Gespräche mit Claude"),
       h("p", {}, "Mit Lily, Ben, Emily und anderen kannst du frei reden. Claude spielt die Figuren. Dafür brauchst du ein Claude-Konto, ein kostenloses reicht."),
       h("p", {}, "Melde dich am besten gleich einmal an. Danach kommst du hierher zurück."),

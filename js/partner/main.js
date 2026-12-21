@@ -3,7 +3,7 @@ import { h, icon } from "../ui/dom.js";
 import { CONTENT } from "../content.js";
 import { parsePartnerHash, emptyParcel, isEmptyParcel, parcelLink, APP_URL } from "../bridge.js";
 import { abortListening, stopSpeaking } from "../speech.js";
-import { changePage } from "../ui/motion.js";
+import { changePage, setTitle } from "../ui/motion.js";
 import "../ui/follow.js";
 import { openChat } from "./chat.js";
 import { renderStart, renderHowTo, renderPhrases, renderExplain, renderExercises } from "./pages.js";
@@ -21,7 +21,7 @@ const ctx = {
   content: CONTENT,
   parcel: emptyParcel(),
   onLeave: (fn) => leaveHandlers.push(fn),
-  setHeader: (title) => { titleEl.textContent = title; },
+  setHeader: (title) => { const top = document.body.dataset.route === "start"; setTitle(titleEl, title, top); document.body.dataset.depth = top ? "top" : "sub"; },
   // Nach jeder Änderung: alle Rückwege tragen das aktuelle Päckchen.
   changed() {
     const { phrases, words } = ctx.parcel;
@@ -59,6 +59,7 @@ function render() {
   abortListening();
   stopSpeaking();
   document.body.dataset.route = route.kind;
+  document.body.dataset.area = { erklaeren: "grammar", uebungen: "grammar", start: "heute" }[route.kind] ?? "speak";
   backEl.hidden = route.kind === "start";
   view.replaceChildren();
   VIEWS[route.kind](view, ctx, route);

@@ -19,7 +19,7 @@ import { renderCallPrep } from "./ui/callprep.js";
 import { startRound } from "./ui/round.js";
 import { renderStats } from "./ui/stats.js";
 import { renderPlacement } from "./ui/placement.js";
-import { changePage } from "./ui/motion.js";
+import { changePage, setTitle } from "./ui/motion.js";
 import "./ui/follow.js";
 
 const state = loadState();
@@ -62,7 +62,8 @@ const ctx = {
   render: () => render(),
   onLeave: (fn) => leaveHandlers.push(fn),
   setHeader(title, backHash = null) {
-    titleEl.textContent = title;
+    setTitle(titleEl, title, !backHash);
+    document.body.dataset.depth = backHash ? "sub" : "top";
     document.title = title === "Englisch sprechen" ? title : `${title} – Englisch sprechen`;
     backEl.hidden = !backHash;
     if (backHash) backEl.setAttribute("href", backHash);
@@ -89,12 +90,16 @@ const VIEWS = {
   einstufung: renderPlacement,
 };
 
+// Jeder Bereich hat seine Farbe.
+const AREA_OF_ROUTE = { sprechen: "speak", chat: "speak", anruf: "speak", vokabeln: "vocab", grammatik: "grammar", fortschritt: "done", merken: "done", einstufung: "done" };
+
 function render() {
   const route = parseRoute(location.hash);
   if (!state.settings.onboarded && route.name !== "start") { location.replace("#start"); return; }
   startDay();
   save();
   document.body.dataset.route = route.name;
+  document.body.dataset.area = AREA_OF_ROUTE[route.name] ?? "heute";
   for (const fn of leaveHandlers) { try { fn(); } catch { /* weiter */ } }
   leaveHandlers = [];
   abortListening();
@@ -105,6 +110,9 @@ function render() {
   VIEWS[route.name](view, ctx, route.params);
   window.scrollTo(0, 0);
 }
+
+// Jede Seite beginnt oben, auch nach dem Neuladen.
+history.scrollRestoration = "manual";
 
 // Neue Woche → neue Mission. Die App kann tagelang offen bleiben, darum nicht nur beim Start.
 let day = null;

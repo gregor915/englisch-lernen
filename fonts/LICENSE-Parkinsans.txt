@@ -1,7 +1,4 @@
-Hinweis: Diese Dateien sind verändert (nur lateinische Zeichen; die Null ohne Schrägstrich).
-Note: these files are modified (Latin subset; zero drawn without the slash).
-
-Copyright 2020 Braille Institute of America, Inc. AtkinsonHyperlegible-Italic.ttf: Copyright 2020 Braille Institute of America, Inc. AtkinsonHyperlegible-Bold.ttf: Copyright 2020 Braille Institute of America, Inc. AtkinsonHyperlegible-BoldItalic.ttf: Copyright 2020 Braille Institute of America, Inc.
+Copyright 2024 The Parkinsans Project Authors (https://github.com/redstonedesign/parkinsans)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

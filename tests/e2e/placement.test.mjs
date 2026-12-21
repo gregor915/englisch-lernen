@@ -11,7 +11,7 @@ const unknown = (page) => page.getByRole("button", { name: "Weiß ich nicht" }).
 
 // Sucht zur sichtbaren Aufgabe die richtige Antwort heraus.
 async function answerRight(page) {
-  const area = await page.locator("[data-area]").getAttribute("data-area");
+  const area = await page.locator("[data-task]").getAttribute("data-task");
   if (area === "speak") {
     const de = await page.locator(".prompt").innerText();
     const task = TASKS.find((t) => t.de === de && !t.options);

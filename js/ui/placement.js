@@ -2,7 +2,9 @@
 import { h, icon, setChildren } from "./dom.js";
 import { micButton } from "./mic.js";
 import { typeBox } from "./typing.js";
-import { portrait, lantern } from "./art.js";
+import { buoy } from "./art.js";
+import { lake } from "./lake.js";
+import { fit, enText } from "./follow.js";
 import { burst, buzz, focusMode } from "./motion.js";
 import { confirmDialog } from "./modal.js";
 import { focusSummary } from "./focus.js";
@@ -38,8 +40,8 @@ export function renderPlacement(view, ctx) {
   setChildren(view, placementIntro({ onStart: () => runPlacement(view, ctx, { onDone: () => go("#heute") }), later: h("a", { class: "btn quiet big", href: "#heute" }, "Später") }));
 }
 
-export const placementIntro = ({ onStart, later }) => h("div", { class: "center intro" },
-  h("div", { class: "lantern-row", "aria-hidden": "true" }, lantern(true), lantern(true), lantern(false)),
+export const placementIntro = ({ onStart, later }) => h("div", { class: "intro" },
+  h("div", { class: "buoy-row", "aria-hidden": "true" }, buoy(true), buoy(true), buoy(false)),
   h("h2", { class: "display" }, "Wo stehst du gerade?"),
   h("p", {}, "16 kurze Aufgaben, etwa 4 Minuten. Danach übst du genau das, was zu dir passt."),
   h("p", { class: "muted" }, "Das ist keine Prüfung. Wenn du etwas nicht weißt, tippe einfach auf „Weiß ich nicht“."),
@@ -52,6 +54,7 @@ export function runPlacement(view, ctx, { onDone }) {
   const weak = [];
   const used = new Set();
   let alive = true;
+  const areaBefore = document.body.dataset.area;
   focusMode(true);
   ctx.onLeave(() => { alive = false; focusMode(false); });
 
@@ -75,7 +78,8 @@ export function runPlacement(view, ctx, { onDone }) {
       buzz(10);
       el?.classList.add("picked");
       root.classList.add("leaving");
-      setTimeout(() => { if (alive) show(); }, 320);
+      sea.mood("listening");
+      setTimeout(() => { if (alive) show(); }, 340);
     };
 
     const options = task.options && h("div", { class: "options" }, task.options.map((opt) => {
@@ -83,13 +87,15 @@ export function runPlacement(view, ctx, { onDone }) {
       return b;
     }));
 
+    const dock = [];
+    let extra = null;
     const body = {
       listen: () => {
         const play = () => speak(task.en, { rate: 1 });
-        return [h("button", { class: "listen-big", type: "button", "aria-label": "Noch einmal anhören", onClick: play }, portrait("emily"), h("span", { class: "listen-badge" }, icon("speaker"))), options];
+        return [h("button", { class: "listen-big", type: "button", "aria-label": "Noch einmal anhören", onClick: play }, icon("speaker")), options];
       },
       vocab: () => [h("p", { class: "big prompt" }, task.de), options],
-      grammar: () => [h("p", { class: "en big" }, task.question), options],
+      grammar: () => [enText(task.question, "big", "p"), options],
       speak: () => {
         const note = h("p", { class: "note", role: "status" });
         const heard = h("p", { class: "heard", "aria-hidden": "true" });
@@ -102,20 +108,24 @@ export function runPlacement(view, ctx, { onDone }) {
           if (ok || ++tries >= 2) settle(ok); else note.textContent = "Sag es ruhig noch einmal.";
         };
         const typing = typeBox({ id: "placement-answer", label: "Oder tippen:", onSubmit: (text) => check([text], true) });
-        const mic = micButton({ onResult: (alts) => check(alts), onPartial: (t) => { heard.textContent = `„${t}“`; },
+        const mic = micButton({ onListening: (on) => sea.mood(on ? "listening" : "idle"), onResult: (alts) => check(alts), onPartial: (t) => { heard.textContent = `„${t}“`; },
           onError: (code) => { note.textContent = speechErrorMessage(code); if (code === "not-allowed" || code === "unsupported") typing.show(); } });
-        return [h("p", { class: "big prompt" }, task.de), h("div", { class: "ex-mic" }, heard, mic), note, h("div", { class: "row centered" }, typing.toggle), typing.form];
+        dock.push(heard, note, h("div", { class: "lake-acts" }, mic), typing.form);
+        extra = typing.toggle;
+        return [h("p", { class: "big prompt" }, task.de)];
       },
     }[area]();
 
+    document.body.dataset.area = { listen: "done", vocab: "vocab", grammar: "grammar", speak: "speak" }[area];
+    const sea = lake({}, dock, h("div", { class: "row centered" }, extra, h("button", { class: "btn quiet", type: "button", onClick: () => settle(false) }, "Weiß ich nicht")));
     const root = h("div", { class: "ex placement" },
       h("div", { class: "ex-top" },
         h("div", { class: "quarters", role: "progressbar", "aria-label": "Fortschritt", "aria-valuemin": "1", "aria-valuemax": "16", "aria-valuenow": number },
           LEVEL_AREAS.map((a) => h("span", {}, h("i", { style: `width:${(answers[a].length / TASKS_PER_AREA) * 100}%` })))),
         h("button", { class: "icon-btn", type: "button", "aria-label": "Einstufung beenden", onClick: leave }, icon("close"))),
       h("p", { class: "ex-label" }, `${AREA_TITLES[area]}, Aufgabe ${number} von 16`),
-      h("section", { class: "ex-task", "data-area": area }, h("p", { class: "task" }, TASK_TEXT[area]), body),
-      h("div", { class: "ex-foot" }, h("button", { class: "btn quiet big", type: "button", onClick: () => settle(false) }, "Weiß ich nicht")));
+      h("section", { class: "ex-task", "data-task": area, style: fit(area === "grammar" ? task.question : task.de ?? "") }, h("p", { class: "task" }, TASK_TEXT[area]), body),
+      sea.el);
     setChildren(view, root);
     window.scrollTo(0, 0);
     if (area === "listen") speak(task.en, { rate: 1 });
@@ -127,6 +137,7 @@ export function runPlacement(view, ctx, { onDone }) {
     const easy = new Set([1, 2, 3].filter((d) => d < levels.grammar).flatMap((d) => PLACEMENT.grammar[d]));
     applyPlacement(state, { levels, weak: weak.filter((id) => easy.has(id)) }, ctx.today());
     ctx.save();
+    document.body.dataset.area = areaBefore;
     setChildren(view, placementResult(ctx), h("button", { class: "btn primary big", type: "button", onClick: () => { focusMode(false); onDone(); } }, "So möchte ich üben"));
     window.scrollTo(0, 0);
     burst(view.querySelector("h2"), 24);
@@ -139,12 +150,12 @@ function placementResult({ state, content }) {
   const { voiceRate } = recommend(state.level);
   const lesson = nextLesson(state, content.lessons);
   return h("div", { class: "result" },
-    h("h2", { class: "display center" }, "Hier stehst du"),
+    h("h2", { class: "display" }, "Hier stehst du"),
     h("ul", { class: "plain levels" }, LEVEL_AREAS.map((area, i) => {
       const level = levelOf(state, area);
       return h("li", { class: "level-row", style: `--i:${i}` },
         h("span", { class: "nav-text" }, h("strong", {}, AREA_TITLES[area]), h("span", { class: "muted small" }, MEANS[area][level])),
-        h("span", { class: "level-lights", role: "img", "aria-label": `Stufe ${LEVEL_NAMES[level]}` }, [1, 2, 3].map((n) => lantern(n <= level))));
+        h("span", { class: "level-lights", role: "img", "aria-label": `Stufe ${LEVEL_NAMES[level]}` }, [1, 2, 3].map((n) => buoy(n <= level))));
     })),
     h("h2", {}, "So geht es weiter"),
     h("ul", { class: "ticks" },

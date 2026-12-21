@@ -1,8 +1,9 @@
 # Englisch sprechen
 
 Eine Web-App zum Englisch-Sprechen für Android (Chrome): amerikanisches Englisch für Gespräche mit
-Enkeln, Familie und im Alltag. Fast alles wird laut gesprochen. Jeder Übungstag lässt eine Laterne am
-Steg leuchten, das Wochenziel den Leuchtturm.
+Enkeln, Familie und im Alltag. Fast alles wird laut gesprochen. Durch die App
+schwimmt Lou, ein Eistaucher aus Michigan. Jeder Übungstag lässt eine Boje auf Lous See leuchten, das
+Wochenziel den Leuchtturm.
 
 - **Sprechen:** 388 Sätze nach Thema, 34 Rollenspiele, freies Plaudern, 12 Geschichten zum Vorlesen, Aussprache-Training
 - **Vokabeln:** 697 Wörter in 24 Gruppen
@@ -48,7 +49,10 @@ python3 -m http.server # lokal ausprobieren: http://localhost:8000
 | Wo | Was |
 |---|---|
 | `js/level.js`, `data/placement.js` | Einstufung, Auswahl nach Niveau, Nachregeln |
-| `js/ui/motion.js` | Seitenwechsel, Lichtfunken, ruhiger Übungsbildschirm |
+| `js/ui/lou.js`, `js/ui/lake.js` | Lou und der See unter jeder Aufgabe |
+| `js/ui/art.js`, `js/ui/motifs.js` | Seeszene, Personen, Bilder der Themen |
+| `js/ui/finale.js` | Abschluss einer Übung |
+| `js/ui/motion.js` | Seitenwechsel, Konfetti, ruhiger Übungsbildschirm |
 | `js/ui/follow.js` | Wörter leuchten beim Vorlesen mit |
 | `js/ui/stage.js` | Gesprächsbühne auf der Claude-Seite |
 
@@ -64,6 +68,6 @@ Die Claude-Seite (`js/partner`) wird als Artifact auf claude.ai veröffentlicht,
 ## Verwendete Werke
 
 - Stimme: [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), Apache-2.0, erzeugt mit [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)
-- Schriften: Averia Serif Libre (SIL OFL) und Atkinson Hyperlegible (Lizenzen in `fonts/`)
+- Schrift: Parkinsans (SIL OFL, Lizenz in `fonts/`)
 - Gestaltungsregeln angeregt durch [unslop](https://github.com/heydamir/unslop) von Damir Sokolovsky (CC BY 4.0)
   und [unslop-ui](https://github.com/felipebasurto/unslop-ui) (MIT)

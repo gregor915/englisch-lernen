@@ -10,8 +10,8 @@ test("Lektionsliste mit Basis und Aufbau", async () => {
   const { browser, page } = await openApp({ state: onboarded(), hash: "#grammatik" });
   try {
     await page.getByRole("heading", { name: "Aufbau" }).waitFor();
-    assert.equal(await page.locator(".nav-row").count(), 26);
-    const first = page.locator(".nav-row").first();
+    assert.equal(await page.locator(".lesson").count(), 26);
+    const first = page.locator(".lesson").first();
     assert.match(await first.innerText(), /to be – I am, you are/); assert.match(await first.innerText(), /Als Nächstes/);
   } finally { await browser.close(); }
 });
@@ -32,7 +32,7 @@ test("Lektion üben und abschließen", async () => {
     await page.getByRole("button", { name: "Fertig" }).click();
     await page.getByText("Geschafft").first().waitFor();
     assert.deepEqual((await readState(page)).grammar.g01, { done: true, best: 1, last: today() });
-    const rows = page.locator(".nav-row");
+    const rows = page.locator(".lesson");
     assert.match(await rows.nth(0).innerText(), /Geschafft/); assert.match(await rows.nth(1).innerText(), /Als Nächstes/);
   } finally { await browser.close(); }
 });

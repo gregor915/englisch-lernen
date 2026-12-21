@@ -1,7 +1,7 @@
 // „Gleich Videoanruf“: fünf Sätze zum Aufwärmen.
 import { h, setChildren } from "./dom.js";
 import { runExercises } from "./exercise.js";
-import { motif } from "./art.js";
+import { finale } from "./finale.js";
 import { missionCard } from "./mission.js";
 import { daysBetween } from "../dates.js";
 import { go } from "../router.js";
@@ -15,8 +15,7 @@ export function renderCallPrep(view, ctx) {
   runExercises(view, picked.map((p) => ({ kind: "repeat", area: "speak", cardId: p.id, en: p.en, alt: p.alt, de: p.de })), {
     ctx, title: "Gleich Videoanruf", showSummary: false, onQuit: () => go("#heute"),
     onFinish: () => setChildren(view,
-      h("div", { class: "cover" }, motif("call"), h("h2", { class: "display" }, "Du bist bereit!")),
-      h("p", {}, "Viel Spaß beim Anruf. Vielleicht passt ja auch deine Mission:"),
+      finale("Du bist bereit!", h("p", {}, "Viel Spaß beim Anruf. Vielleicht passt ja auch deine Mission:")),
       missionCard(ctx),
       h("a", { class: "btn primary big", href: "#heute" }, "Fertig")),
   });

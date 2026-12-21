@@ -1,8 +1,9 @@
 // Ablauf aller Übungen: Aufgabe → sprechen → Rückmeldung → Weiter.
 import { h, icon, setChildren } from "./dom.js";
-import { portrait } from "./art.js";
-import { enText } from "./follow.js";
-import { burst, buzz, focusMode, countUp } from "./motion.js";
+import { lake } from "./lake.js";
+import { finale } from "./finale.js";
+import { enText, fit } from "./follow.js";
+import { burst, buzz, focusMode } from "./motion.js";
 import { micButton } from "./mic.js";
 import { typeBox } from "./typing.js";
 import { confirmDialog } from "./modal.js";
@@ -31,14 +32,6 @@ export function itemsForCards(cardIds, newIds, ctx) {
   });
 }
 
-// Ring, der sich füllt: Anteil als Licht, Zahl in der Mitte.
-export function ring(share, inside) {
-  const el = h("div", { class: "ring", style: `--share:${Math.max(0, Math.min(1, share || 0))}` });
-  el.innerHTML = '<svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-track" cx="60" cy="60" r="52"/><circle class="ring-fill" cx="60" cy="60" r="52" pathLength="100"/></svg>';
-  el.append(h("strong", {}, inside));
-  return el;
-}
-
 const THRESHOLDS = { speak: THRESHOLD, vocab: THRESHOLD, grammar: 0.9 }; // Bei Grammatik kommt es auf jedes Wort an.
 
 const AREA_NAMES = { speak: "Sprechen", vocab: "Vokabeln", grammar: "Grammatik" };
@@ -52,6 +45,7 @@ export function runExercises(view, items, { ctx, title, label = title, back = "#
   let alive = true;
   let inARow = 0;
   let shownWidth = 0;
+  let wasRight = false;
   focusMode(true);
   ctx.onLeave(() => { alive = false; focusMode(false); });
   if (title) ctx.setHeader(title, back);
@@ -71,12 +65,10 @@ export function runExercises(view, items, { ctx, title, label = title, back = "#
   function finish() {
     ctx.save();
     if (!showSummary) { onFinish?.(summary); return; }
-    view.replaceChildren(h("div", { class: "summary center" },
-      ring(summary.correct / summary.total, countUp(summary.correct)),
-      h("h2", { class: "display" }, "Geschafft!"),
-      h("p", {}, `${summary.correct} von ${summary.total} richtig`),
+    view.replaceChildren(finale("Geschafft!",
+      h("p", { class: "big-line" }, `${summary.correct} von ${summary.total} richtig`),
       h("button", { class: "btn primary big", type: "button", onClick: () => onFinish?.(summary) }, "Fertig")));
-    burst(view.querySelector(".ring"), 24);
+    burst(view.querySelector(".lou"), 30);
   }
 
   function show(index) {
@@ -87,12 +79,11 @@ export function runExercises(view, items, { ctx, title, label = title, back = "#
     let done = false;
 
     const feedback = h("div", { class: "feedback", role: "status" });
-    const foot = h("div", { class: "ex-foot" });
     const heardLine = h("p", { class: "heard", "aria-hidden": "true" });
     const nextBtn = h("button", { class: "btn primary big next", type: "button", hidden: true, onClick: () => { stopSpeaking(); show(index + 1); } }, "Weiter");
     const say = (text, r = rate) => speak(text, { rate: r });
 
-    const setFeedback = (kind, ...children) => { feedback.className = `feedback ${kind}`; setChildren(feedback, ...children); requestAnimationFrame(() => (nextBtn.hidden ? feedback : nextBtn).scrollIntoView({ block: "nearest" })); };
+    const setFeedback = (kind, ...children) => { feedback.className = `feedback ${kind}`; setChildren(feedback, ...children); if (kind === "almost") sea.mood("oops", 1100); requestAnimationFrame(() => sea.el.scrollIntoView({ block: "nearest" })); };
     const complete = (correct) => {
       done = true;
       if (correct) summary.correct++;
@@ -101,12 +92,13 @@ export function runExercises(view, items, { ctx, title, label = title, back = "#
       inARow = correct ? inARow + 1 : 0;
       // Nur freie Antworten im ersten Versuch sagen etwas über das Niveau aus.
       const moved = item.kind === "repeat" || item.kind === "answer" ? 0 : recordOutcome(state, item.area, correct && attempts === 0);
-      if (correct) { burst(mic?.querySelector(".mic-circle") ?? feedback); buzz(); }
+      if (correct) { sea.mood("happy", 2200); burst(sea.bird, 20); buzz(); }
       if (moved || (correct && inARow >= 3)) feedback.append(h("p", { class: "streak" }, moved
         ? `${AREA_NAMES[item.area]}: ${moved > 0 ? "Du bist jetzt auf Stufe" : "Wir üben erst einmal auf Stufe"} „${LEVEL_NAMES[levelOf(state, item.area)]}“${moved > 0 ? "!" : "."}`
         : `${inARow} hintereinander!`));
       root.classList.add("done");
-      foot.classList.add(correct ? "good" : "learn");
+      sea.flood(correct ? "good" : "learn");
+      wasRight = correct;
       ctx.save();
       help.hidden = true;
       typing.form.hidden = true;
@@ -159,7 +151,7 @@ export function runExercises(view, items, { ctx, title, label = title, back = "#
 
     const mic = item.kind === "choice" ? null : micButton({
       onResult: (alts) => handle(alts),
-      onListening: (on) => { root.classList.toggle("listening", on); if (on) light(""); },
+      onListening: (on) => { root.classList.toggle("listening", on); if (on) { light(""); sea.mood("listening"); } else sea.mood("idle"); },
       onPartial: light,
       onError: (code) => {
         if (!alive) return;
@@ -176,12 +168,10 @@ export function runExercises(view, items, { ctx, title, label = title, back = "#
       root.querySelectorAll(".ex-task .big .w").forEach((w, i) => w.classList.toggle("hit", !!hits[i]?.ok));
     }
 
-    // Emily sagt es vor: Porträt mit Sprechblase, Antippen spricht noch einmal.
-    const says = (text) => h("div", { class: "coach" },
-      h("button", { class: "coach-face", type: "button", tabindex: "-1", "aria-hidden": "true", onClick: () => say(text) }, portrait("emily")),
-      h("div", { class: "coach-bubble" }, enText(text, "big", "p")));
+    // Lou sagt es vor. Der Satz steht groß wie auf einem Plakat, Antippen spricht noch einmal.
+    const says = (text) => { const p = enText(text, "big", "p"); p.addEventListener("click", () => say(text)); return p; };
 
-    const listenButtons = (text) => h("div", { class: "row centered" },
+    const listenButtons = (text) => h("div", { class: "row" },
       h("button", { class: "btn", type: "button", onClick: () => say(text) }, icon("speaker"), "Anhören"),
       h("button", { class: "btn", type: "button", onClick: () => say(text, 0.5) }, icon("slow"), "Langsam"));
 
@@ -211,19 +201,18 @@ export function runExercises(view, items, { ctx, title, label = title, back = "#
     const width = (index / items.length) * 100;
     const fill = h("span", { style: `width:${shownWidth}%` });
     shownWidth = width;
-    setChildren(foot, feedback, nextBtn);
-    const root = h("div", { class: `ex kind-${item.kind}${(item.en ?? "").length > 42 ? " long" : ""}` },
+    document.body.dataset.area = item.area ?? "speak";
+    const sea = lake({ drain: wasRight, onLou: () => { if (done || item.kind === "repeat") say(item.en); } },
+      mic && heardLine, feedback, h("div", { class: "lake-acts" }, mic, nextBtn), mic && help, mic && typing.form);
+    wasRight = false;
+    const root = h("div", { class: `ex kind-${item.kind}` },
       h("div", { class: "ex-top" },
         h("div", { class: "bar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": items.length, "aria-valuenow": index, "aria-label": "Fortschritt" }, fill),
         h("span", { class: "count" }, `${index + 1} / ${items.length}`),
         h("button", { class: "icon-btn", type: "button", "aria-label": "Übung beenden", onClick: leave }, icon("close"))),
       label && h("p", { class: "ex-label" }, label),
-      h("section", { class: "ex-task", "data-target-en": item.en ?? "" }, task),
-      mic && h("div", { class: "ex-mic" }, heardLine, mic),
-      foot,
-      mic && help,
-      mic && typing.form,
-    );
+      h("section", { class: "ex-task", "data-target-en": item.en ?? "", style: fit({ repeat: item.en, transform: item.from, answer: item.questionEn, choice: item.question }[item.kind] ?? item.de) }, task),
+      sea.el);
     setChildren(view, root);
     requestAnimationFrame(() => { fill.style.width = `${width}%`; });
     window.scrollTo(0, 0);

@@ -1,23 +1,22 @@
-// Erzeugt die App-Symbole: der Leuchtturm vom See vor einer leuchtenden Sprechblase.
+// Erzeugt die App-Symbole: Lou auf dem Wasser.
 import { createRequire } from "node:module";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 const { chromium } = createRequire(import.meta.url)("playwright");
 
-const svg = ({ radius, scale }) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
-  <rect width="512" height="512" rx="${radius}" fill="#1f5f8b"/>
-  <g transform="translate(256 256) scale(${scale}) translate(-256 -256)">
-    <path d="M256 62c116 0 196 74 196 172s-80 172-196 172c-22 0-43-3-62-8l-92 52 22-90C84 328 60 284 60 234 60 136 140 62 256 62z" fill="#ffd766"/>
-    <path d="M196 396l18-206h84l18 206z" fill="#c8323c"/><path d="M206 280h100l5 58H201z" fill="#fff6ea"/>
-    <path d="M190 176h132v24H190z" fill="#1b2a35"/><path d="M216 122h80v54h-80z" fill="#fff6ea" stroke="#1b2a35" stroke-width="14"/>
-    <path d="M200 122q56-66 112 0z" fill="#a32630"/>
-    <path d="M168 390h176a14 14 0 0 1 14 14v16H154v-16a14 14 0 0 1 14-14z" fill="#1b2a35"/>
-  </g></svg>`;
-
+const louSource = readFileSync(new URL("../js/ui/lou.js", import.meta.url), "utf8").replace("export function", "function");
 mkdirSync("icons", { recursive: true });
 const browser = await chromium.launch();
-for (const [file, size, opts] of [["icon-192", 192, { radius: 96, scale: 0.95 }], ["icon-512", 512, { radius: 96, scale: 0.95 }], ["icon-maskable-512", 512, { radius: 0, scale: 0.72 }]]) {
+for (const [file, size, radius, zoom] of [["icon-192", 192, 0.24, 0.9], ["icon-512", 512, 0.24, 0.9], ["icon-maskable-512", 512, 0, 0.76]]) {
   const page = await browser.newPage({ viewport: { width: size, height: size } });
-  await page.setContent(`<body style="margin:0;background:transparent">${svg(opts)}</body>`);
+  await page.setContent(`<style>
+    body { margin: 0; background: transparent; }
+    main { position: relative; width: 100vw; height: 100vw; overflow: hidden; border-radius: ${radius * 100}vw; background: #ffc531; }
+    .lou { position: absolute; width: ${238 * zoom}vw; left: ${50 - 189 * zoom}vw; top: ${50 - 54 * zoom}vw; }
+    .lou-smile { opacity: 0; }
+    .lou-all > :not(.lou-neck) { display: none; }
+    svg.sea { position: absolute; inset: auto 0 0; width: 100%; }
+  </style><main></main>`);
+  await page.addScriptTag({ content: `${louSource}; const main = document.querySelector("main"); main.append(lou()); main.insertAdjacentHTML("beforeend", '<svg class="sea" viewBox="0 0 100 24"><path d="M0 7q12.500-8 25 0t25 0 25 0 25 0v22H0z" fill="#2bb3c0"/><path d="M0 14q12.500-7 25 0t25 0 25 0 25 0v14H0z" fill="#0b4450"/></svg>')` });
   await page.screenshot({ path: `icons/${file}.png`, omitBackground: true });
   await page.close();
 }

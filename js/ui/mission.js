@@ -3,6 +3,7 @@ import { currentMission, completeMission } from "../progress.js";
 import { speak, rateFor } from "../speech.js";
 import { enText } from "./follow.js";
 import { burst, buzz } from "./motion.js";
+import { bottle } from "./art.js";
 
 // Karte „Mission der Woche“ – aktualisiert sich beim Abhaken selbst.
 export function missionCard(ctx, { celebrate = false } = {}) {
@@ -10,6 +11,7 @@ export function missionCard(ctx, { celebrate = false } = {}) {
   if (!current) return null;
   const { mission, done } = current;
   const card = h("section", { class: `card mission${celebrate ? " celebrate" : ""}` },
+    bottle(),
     h("h2", {}, "Mission der Woche"),
     h("p", { class: "mission-line" }, enText(mission.en, "big"),
       h("button", { class: "icon-btn inline", type: "button", "aria-label": "Mission anhören", onClick: () => speak(mission.en, { rate: rateFor(ctx.state.settings) }) }, icon("speaker"))),

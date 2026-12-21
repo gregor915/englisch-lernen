@@ -1,7 +1,6 @@
-// „Mein Fortschritt“: Ringe, Lichterkalender, Wochenbalken, Meilensteine.
+// „Mein Fortschritt“: Bullaugen, Federkleid, Wochenbalken, Meilensteine.
 import { h, setChildren } from "./dom.js";
-import { lantern } from "./art.js";
-import { ring } from "./exercise.js";
+import { buoy, wave, swimmingLou } from "./art.js";
 import { countUp } from "./motion.js";
 import { AREA_TITLES } from "./placement.js";
 import { weeklySpoken, areaCounts, milestones } from "../progress.js";
@@ -11,15 +10,15 @@ import { LEVEL_AREAS, LEVEL_NAMES, levelOf } from "../level.js";
 const WEEKS = 12;
 const weekLabel = (ago) => (ago === 0 ? "Diese Woche" : ago === 1 ? "Letzte Woche" : `Vor ${ago} Wochen`);
 
-// Zwölf Wochen als Lichter: jede Spalte eine Woche, jeder Punkt ein Tag.
-function lights(ctx) {
+// Zwölf Wochen als Lous Federkleid: jede Spalte eine Woche, jeder weiße Fleck ein Übungstag.
+function feathers(ctx) {
   const today = ctx.today(), done = new Set(ctx.state.practiceDays);
   const weeks = Array.from({ length: WEEKS }, (_, i) => weekDays(addDays(today, -7 * (WEEKS - 1 - i))));
   const n = weeks.flat().filter((d) => done.has(d)).length;
-  return h("section", { class: "panel" }, h("h2", {}, "Deine Lichter"),
-    h("div", { class: "lights", role: "img", "aria-label": `In den letzten ${WEEKS} Wochen an ${n} ${n === 1 ? "Tag" : "Tagen"} geübt` },
+  return h("section", { class: "panel ink" }, h("h2", {}, "Dein Federkleid"),
+    h("div", { class: "feathers", role: "img", "aria-label": `In den letzten ${WEEKS} Wochen an ${n} ${n === 1 ? "Tag" : "Tagen"} geübt` },
       weeks.map((days, w) => days.map((d) => h("i", { class: (done.has(d) ? "on" : "") + (d === today ? " today" : "") + (d > today ? " later" : ""), style: `--i:${w}` })))),
-    h("p", { class: "muted small" }, n ? `${n} ${n === 1 ? "Tag" : "Tage"} in den letzten ${WEEKS} Wochen. Jeder leuchtet.` : "Jeder Tag, an dem du übst, wird hier zu einem Licht."));
+    h("p", { class: "small" }, n ? `${n} ${n === 1 ? "Tag" : "Tage"} in den letzten ${WEEKS} Wochen. Jeder ist ein weißer Fleck in Lous Federn.` : "Jeder Tag, an dem du übst, wird hier zu einem weißen Fleck in Lous Federn."));
 }
 
 export function renderStats(view, ctx) {
@@ -31,15 +30,17 @@ export function renderStats(view, ctx) {
   const weeks = first < 0 ? [] : all.slice(first);
   const max = Math.max(1, ...weeks.map((w) => w.count));
   const c = areaCounts(state, ctx.content);
-  const count = (label, known, total) => h("div", { class: "count" }, ring(known / total, countUp(known)), h("span", {}, label), h("span", { class: "muted small" }, `von ${total}`));
+  const count = (label, known, total) => h("div", { class: "count" }, h("div", { class: "porthole", style: `--level:${(known / total) * 100}%` }, h("span", { class: "level", "aria-hidden": "true" }, wave()), h("strong", {}, countUp(known))), h("span", {}, label), h("span", { class: "muted small" }, `von ${total}`));
+  const total = state.stats.spokenTotal;
   setChildren(view,
+    h("div", { class: "band" }, h("p", { class: "huge" }, countUp(total)), h("p", {}, `${total === 1 ? "Satz" : "Sätze"} laut gesagt`), wave("w-back"), swimmingLou({ mood: total ? "happy" : "idle" }), wave("w-front")),
     h("section", { class: "panel" }, h("h2", {}, "Das kannst du schon"),
       h("div", { class: "counts" }, count("Sätze", c.phrasesKnown, c.phrasesTotal), count("Wörter", c.wordsKnown, c.wordsTotal), count("Lektionen", c.grammarDone, c.grammarTotal)),
       h("p", { class: "muted small" }, "Ein Satz oder Wort zählt, wenn du es an mehreren Tagen richtig gesagt hast.")),
-    lights(ctx),
+    feathers(ctx),
     h("section", { class: "panel" }, h("h2", {}, "Dein Niveau"),
       state.level.date
-        ? LEVEL_AREAS.map((a) => h("div", { class: "level-row" }, h("strong", { class: "grow" }, AREA_TITLES[a]), h("span", { class: "level-lights", role: "img", "aria-label": `Stufe ${LEVEL_NAMES[levelOf(state, a)]}` }, [1, 2, 3].map((n) => lantern(n <= levelOf(state, a))))))
+        ? LEVEL_AREAS.map((a) => h("div", { class: "level-row" }, h("strong", { class: "grow" }, AREA_TITLES[a]), h("span", { class: "level-lights", role: "img", "aria-label": `Stufe ${LEVEL_NAMES[levelOf(state, a)]}` }, [1, 2, 3].map((n) => buoy(n <= levelOf(state, a))))))
         : h("p", { class: "muted" }, "Mach die Einstufung, dann siehst du hier, wo du stehst."),
       h("a", { class: "btn", href: "#einstufung" }, state.level.date ? "Einstufung wiederholen" : "Einstufung starten")),
     h("section", { class: "panel" }, h("h2", {}, "Gesprochene Sätze pro Woche"),
@@ -48,5 +49,5 @@ export function renderStats(view, ctx) {
         h("span", {}, weekLabel(weeks.length - 1 - i)), h("strong", {}, String(w.count)),
         h("span", { class: "track", "aria-hidden": "true" }, h("span", { style: `width:${(w.count / max) * 100}%;--i:${i}` }))))),
     h("section", { class: "panel" }, h("h2", {}, "Meilensteine"),
-      h("ul", { class: "steps-list" }, milestones(state, ctx.content).map((m) => h("li", { class: "milestone" + (m.reached ? " reached" : "") }, lantern(m.reached), m.titleDe, m.reached && h("span", { class: "sr" }, " – erreicht"))))));
+      h("ul", { class: "steps-list" }, milestones(state, ctx.content).map((m) => h("li", { class: "milestone" + (m.reached ? " reached" : "") }, buoy(m.reached), m.titleDe, m.reached && h("span", { class: "sr" }, " – erreicht"))))));
 }

@@ -1,12 +1,12 @@
 // Bereich „Sprechen“: Themen, eigene Sätze, Geschichten, Aussprache.
 import { h, setChildren } from "./dom.js";
-import { navRow, listenRow, groupHead } from "./rows.js";
+import { navRow, listenRow, groupHead, pictureTile, areaBand } from "./rows.js";
 import { enText } from "./follow.js";
 import { sortForLevel, levelOf } from "../level.js";
 import { itemsForCards, runExercises } from "./exercise.js";
 import { dueIds, unseenIds, isKnown } from "../srs.js";
 import { deleteCustom } from "./rows.js";
-import { motif, portrait, crowdScene } from "./art.js";
+import { motif, portrait, figure, wave, canoeScene } from "./art.js";
 import { claudeButton } from "./partner.js";
 import { speak, stopSpeaking, rateFor } from "../speech.js";
 import { topicById } from "../content.js";
@@ -45,24 +45,26 @@ function renderOverview(view, ctx) {
   const storiesDone = content.stories.filter((s) => state.stories[s.id]?.done).length;
   const unitsDone = content.pronunciation.filter((u) => state.pronunciation[u.id]?.done).length;
   const all = [...content.phrases, ...state.custom];
-  const tile = (href, art, title, sub) => h("a", { class: "picture-tile", href }, motif(art), h("strong", {}, title), h("span", { class: "muted small" }, sub));
-  const wide = h("a", { class: "wide-tile", href: "#sprechen/plaudern" }, crowdScene(), h("span", { class: "nav-text" }, h("strong", {}, "Plaudern"), h("span", { class: "muted small" }, "Ein Gespräch wie beim Videoanruf, mit Lily, Ben, Emily und anderen")));
-  setChildren(view, wide, h("div", { class: "tiles" },
-    tile("#sprechen/themen", "phrases", "Sätze nach Thema", `${knownIn(ctx, all)} von ${all.length} gelernt`),
-    tile("#sprechen/rollenspiele", "roleplay", "Rollenspiele", `${content.roleplays.length} Situationen`),
-    tile("#sprechen/geschichten", "stories", "Geschichten zum Vorlesen", `${storiesDone} von ${content.stories.length} geübt`),
-    tile("#sprechen/aussprache", "pronunciation", "Aussprache", `${unitsDone} von ${content.pronunciation.length} geübt`),
-    tile("#sprechen/meine", "mine", "Meine Sätze", `${state.custom.length} gemerkt`)));
+  const total = state.stats.spokenTotal;
+  const slab = (href, tone, title, sub, art) => h("a", { class: "slab", href, "data-tone": tone }, h("span", { class: "nav-text" }, h("strong", {}, title), h("span", {}, sub)), art);
+  setChildren(view,
+    areaBand(total ? `${total} ${total === 1 ? "Satz" : "Sätze"} hast du schon laut gesagt.` : "Such dir etwas aus und leg los.", "idle"),
+    h("div", { class: "slabs" },
+      slab("#sprechen/plaudern", "ink", "Plaudern", "Ein Gespräch wie beim Videoanruf, mit Lily, Ben, Emily und anderen", h("span", { class: "crowd", "aria-hidden": "true" }, ["lily", "ben", "emily", "neighbor"].map((id, i) => h("i", { style: `--i:${i}` }, figure(id))))),
+      slab("#sprechen/themen", "lilac", "Sätze nach Thema", `${knownIn(ctx, all)} von ${all.length} gelernt`, motif("phrases", { plate: false })),
+      slab("#sprechen/rollenspiele", "sun", "Rollenspiele", `${content.roleplays.length} Situationen`, motif("roleplay", { plate: false })),
+      slab("#sprechen/geschichten", "mint", "Geschichten zum Vorlesen", `${storiesDone} von ${content.stories.length} geübt`, motif("stories", { plate: false })),
+      slab("#sprechen/aussprache", "sky", "Aussprache", `${unitsDone} von ${content.pronunciation.length} geübt`, motif("pronunciation", { plate: false })),
+      slab("#sprechen/meine", "white", "Meine Sätze", `${state.custom.length} gemerkt`, motif("mine", { plate: false }))));
 }
 
 function renderTopics(view, ctx) {
   ctx.setHeader("Sätze nach Thema", "#sprechen");
   setChildren(view, ctx.content.topicGroups.map((group) => [
     h("h2", {}, group.title),
-    h("div", { class: "nav-list" }, ctx.content.topics.filter((t) => t.group === group.id).map((t) => {
+    h("div", { class: "tiles" }, ctx.content.topics.filter((t) => t.group === group.id).map((t, index) => {
       const cards = topicCards(ctx, t.id);
-      const known = knownIn(ctx, cards);
-      return navRow({ href: `#sprechen/thema/${t.id}`, title: t.title, art: motif(t.id), status: `${known} von ${cards.length}`, share: known / cards.length, done: known === cards.length });
+      return pictureTile({ href: `#sprechen/thema/${t.id}`, title: t.title, art: t.id, known: knownIn(ctx, cards), total: cards.length, index });
     }))]));
 }
 
@@ -97,7 +99,7 @@ function renderRoleplays(view, ctx) {
 
 function renderPersonas(view, ctx) {
   ctx.setHeader("Plaudern", "#sprechen");
-  setChildren(view, h("div", { class: "scene-card" }, crowdScene()), h("div", { class: "nav-list" }, Object.values(ctx.content.personas).map((p) =>
+  setChildren(view, h("div", { class: "scene-card" }, canoeScene()), h("div", { class: "nav-list" }, Object.values(ctx.content.personas).map((p) =>
     navRow({ href: `#chat/${p.id}`, title: p.name, sub: p.roleDe, art: portrait(p.id) }))));
 }
 
@@ -147,7 +149,7 @@ function renderStory(view, ctx, story) {
     readBtn.textContent = "Ganze Geschichte anhören";
   } }, "Ganze Geschichte anhören");
   setChildren(view,
-    h("div", { class: "cover" }, h("div", { "data-hero": "1" }, motif(story.id)), h("h2", { class: "display" }, story.titleEn)),
+    h("div", { class: "band group-head" }, h("div", { class: "hero", "data-hero": "1" }, motif(story.id)), h("div", { class: "nav-text" }, h("h2", { class: "en display" }, story.titleEn)), wave("w-front")),
     h("div", { class: "row" },
       h("button", { class: "btn primary grow", type: "button", onClick: () => {
         reading = false;

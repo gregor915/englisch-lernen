@@ -1,41 +1,57 @@
-# Gestaltung: Bilderbuch vom See
+# Gestaltung: Lous See
 
 **Versprechen:** Jeden Tag zehn Minuten, und du hast Englisch laut gesprochen.
 
-**Leitbild:** Licht am See. Licht wandert beim Vorlesen durch den Satz, leuchtet bei jedem getroffenen Wort auf und bleibt als Laterne stehen, wenn etwas geschafft ist. Jeder Übungstag zündet eine Laterne an, das Wochenziel den Leuchtturm.
+**Leitbild:** Alles spielt an einem See in Michigan. Oben ist Luft mit großen Sätzen, unten ist Wasser mit dem Mikrofon. Dazwischen schwimmt **Lou, ein Eistaucher**. Eistaucher leben auf diesen Seen und sind berühmt für ihre Stimme.
+
+| Zeichen | Bedeutung |
+|---|---|
+| Wasserstand | Fortschritt: Kacheln und Bullaugen füllen sich |
+| Boje | ein Übungstag, leuchtet rot |
+| Leuchtturm | das Wochenziel |
+| Welle vom Finger aus | Antippen und Seitenwechsel |
+| Flaschenpost | die Mission der Woche |
+
+## Lou
+
+Gezeichnet in `js/ui/lou.js`, bewegt im CSS unter „Lou“. Stimmungen: `idle`, `talking`, `listening`, `thinking`, `happy`, `oops`. Lou zeigt immer, was gerade passiert, und erklärt nie mehr als einen Satz. Bei einem Fehler legt Lou nur den Kopf schief.
 
 ## Farben
 
-Kontrast nach WCAG, Text mindestens 4,5, Flächen und Symbole mindestens 3. Karten liegen auf dem Hintergrund (`--bg` `#eef4f8` / `#0d1820`, `--card` `#ffffff` / `#172631`).
+Jeder Bereich hat eine Farbe. Kopf, Leiste, Übungsbildschirm und die Statusleiste des Handys nehmen sie an.
 
-| Farbe | Hell | Dunkel | Aufgabe | Kontrast zum Hintergrund (hell / dunkel) |
+| Bereich | Hell | Welle | Dunkler Übungsbildschirm | Tinte darauf (hell / dunkel) |
 |---|---|---|---|---|
-| Seeblau | `#1f5f8b` | `#8cc3e6` | alles zum Antippen | 6,2 / 9,5 |
-| Kirschrot | `#c8323c` | `#d9434d` | Bedienung: nur das Mikrofon | 4,8 / 4,2 (nur Fläche) |
-| Tanne | `#256a4d` | `#7fd0a5` | geschafft, richtig | 5,8 / 9,8 |
-| Tinte | `#1b2a35` | `#e9eff2` | Text | 13,2 / 15,5 |
-| Laternengelb | `#ffcf3f` | `#ffcf3f` | leuchtet, nie Textfarbe | Rand trägt die Form |
-| Wortlicht | `#ffe08a` | `#6e5a22` | Fläche hinter dem gesprochenen Wort | Tinte darauf 11,4 / 5,7 |
+| Heute | `#9fe0e6` | `#2bb3c0` | `#0f5262` | 11,3 / 7,8 |
+| Sprechen | `#ff7f63` | `#e2492b` | `#7d2415` | 6,7 / 8,8 |
+| Vokabeln | `#ffc531` | `#f2951c` | `#8a4600` | 10,5 / 6,4 |
+| Grammatik | `#b9a3ff` | `#8264ec` | `#3d2a86` | 7,7 / 10,1 |
+| Geschafft, Einstufung | `#6fd9aa` | `#21a377` | `#0f5a42` | 9,6 / 7,4 |
 
-## Bewegung
-
-Bewegung zeigt immer, was gerade passiert. Reiner Schmuck bewegt sich nur in der Seeszene.
-
-| Wann | Was sich bewegt |
-|---|---|
-| Seitenwechsel | Das angetippte Bild wächst in die neue Seite, zurück geht es denselben Weg |
-| Vorlesen | Wort für Wort leuchtet auf, die Figur bewegt den Mund |
-| Sprechen | Erkannte Wörter leuchten sofort auf |
-| Richtig | Lichtfunken und ein kurzes Vibrieren |
-| Gespräch | Die Bühne zeigt: hört zu, überlegt, spricht, du bist dran |
-
-- Beim Üben sind Kopf und Leiste weg, es gibt nur die Aufgabe.
-- Mit „Animationen entfernen“ auf dem Handy bewegt sich nichts, alles andere bleibt gleich.
+- **Rot** `#e3243b` gehört in der Bedienung nur dem Mikrofon (Weiß darauf 4,6).
+- **Tinte** `#0d2127` ist Lous Gefieder und der Text. **See** `#0b4450`, **Tiefe** `#07252d`.
+- Auf Farbflächen steht Text immer in Tinte, nie in Grau. Kontrast nach WCAG: Text mindestens 4,5, große Schrift und Symbole mindestens 3.
 
 ## Schrift
 
-- **Averia Serif Libre** (SIL OFL): Überschriften und alles Englische.
-- **Atkinson Hyperlegible** (SIL OFL, Null ohne Schrägstrich): alles Deutsche.
+**Parkinsans** (SIL OFL), eine Familie für alles. Englisch steht fett und groß, Deutsch normal. Der englische Satz ist immer das Größte auf dem Bildschirm.
+
+## Bewegung
+
+| Wann | Was sich bewegt |
+|---|---|
+| Antippen | Ein Ring läuft vom Finger weg |
+| Seitenwechsel | Die neue Seite öffnet sich als Kreis vom Finger aus, das angetippte Bild wandert mit |
+| Vorlesen | Wort für Wort leuchtet auf, Lou bewegt den Schnabel |
+| Zuhören | Lou reckt den Hals, das Mikrofon zeigt Balken |
+| Richtig | Der See steigt grün an, Lou tanzt, Konfetti, kurzes Vibrieren |
+| Nächste Aufgabe | Das Wasser läuft wieder ab |
+| „Heute“ nach unten | Lou taucht mit bis zum Grund |
+| Gespräch | Die Person zeigt: hört zu, überlegt, spricht, du bist dran |
+
+- Endlos bewegt sich nur, was zum See gehört: Wellen, Bojen, Blasen, Fische, Wetter.
+- Bewegt werden nur Position, Drehung, Größe und Deckkraft, damit es auf dem Handy flüssig bleibt.
+- Mit „Animationen entfernen“ auf dem Handy steht alles still, alles andere bleibt gleich.
 
 ## Ton
 
@@ -43,11 +59,11 @@ Bewegung zeigt immer, was gerade passiert. Reiner Schmuck bewegt sich nur in der
 |---|---|---|
 | ermutigend | „Fast! Hör nochmal.“ | „Falsch.“ |
 | klar | „Noch 3, dann geht der Leuchtturm an.“ | „0 von 4 Tagen geschafft“ |
-| ruhig | „13 Tage in den letzten 12 Wochen. Jeder leuchtet.“ | „Du verlierst deine Serie!“ |
+| ruhig | „13 Tage in den letzten 12 Wochen.“ | „Du verlierst deine Serie!“ |
 
 ## App-Symbol
 
-Leuchtturm vor einer leuchtenden Sprechblase, ohne Schrift, erkennbar ab 32 Pixeln. Erzeugt mit `node tools/make-icons.mjs`.
+Lous Kopf über dem Wasser auf Gelb, ohne Schrift. Erzeugt mit `node tools/make-icons.mjs` aus derselben Zeichnung wie in der App.
 
 ## Neue Bereiche
 

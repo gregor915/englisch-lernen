@@ -1,13 +1,14 @@
 // Bühne wie beim Videoanruf: eine Figur, groß, mit Mimik. Zeigt immer, wer gerade dran ist.
 import { h } from "./dom.js";
-import { portrait, personaColor } from "./art.js";
+import { figure, wave, personaColor } from "./art.js";
 import { voice } from "../speech.js";
 
 export function callStage(persona, { onLeave, sub }) {
   const status = h("p", { class: "stage-status", role: "status" }, sub);
   const el = h("section", { class: "stage", "data-hero": "1", "data-mood": "idle", style: `--person:${personaColor(persona.id)}` },
     h("div", { class: "stage-light", "aria-hidden": "true" }),
-    portrait(persona.id),
+    figure(persona.id),
+    wave("w-front"),
     h("div", { class: "dots", "aria-hidden": "true" }, h("i"), h("i"), h("i")),
     status);
   let base = "idle";

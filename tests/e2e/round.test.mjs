@@ -17,7 +17,7 @@ test("kurze Runde nur Sprechen ohne KI", async () => {
     for (let i = 0; i < 4; i++) { await mic(page).click(); await page.getByText("Super!").waitFor(); await next(page).click(); }
     await page.getByText("Heute hast du 4 Sätze laut gesagt!").waitFor();
     await page.getByRole("link", { name: "Fertig" }).click();
-    await page.getByText("1 von 4 Laternen leuchtet. Noch 3").waitFor();
+    await page.getByText("1 von 4 Bojen leuchtet. Noch 3").waitFor();
     await page.getByText("Für heute geschafft").waitFor();
   } finally { await browser.close(); }
 });

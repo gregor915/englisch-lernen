@@ -1,4 +1,4 @@
-// Bewegung: Seitenwechsel, Lichtfunken, hochzählende Zahlen. Wer weniger Bewegung eingestellt hat, bekommt keine.
+// Bewegung: Seitenwechsel, Wellenringe, Tropfen, hochzählende Zahlen. Wer weniger Bewegung eingestellt hat, bekommt keine.
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const TABS = ["heute", "sprechen", "vokabeln", "grammatik"];
@@ -18,7 +18,39 @@ const ART = ".motif, .portrait";
 const linkTo = (hash) => (hash ? [...document.querySelectorAll("#view a[href]")].find((a) => a.getAttribute("href") === hash) : null);
 const hero = () => document.querySelector("#view [data-hero]");
 
-// Wechselt die Ansicht. Das angetippte Bild wächst dabei in die neue Seite hinein (und beim Zurückgehen wieder in seine Kachel).
+// Wo zuletzt getippt wurde: Von dort breitet sich die nächste Seite aus, und dort entsteht ein Wellenring.
+document.addEventListener("pointerdown", (e) => {
+  document.documentElement.style.setProperty("--tap-x", `${e.clientX}px`);
+  document.documentElement.style.setProperty("--tap-y", `${e.clientY}px`);
+  if (reduced() || !e.target.closest?.("a, button, summary")) return;
+  const ring = document.createElement("i");
+  ring.className = "tap-ring";
+  ring.setAttribute("aria-hidden", "true");
+  ring.style.left = `${e.clientX}px`;
+  ring.style.top = `${e.clientY}px`;
+  document.body.append(ring);
+  ring.addEventListener("animationend", () => ring.remove());
+}, { passive: true });
+
+// Überschrift, deren Buchstaben nacheinander auftauchen.
+export function setTitle(el, title, lively = false) {
+  if (!lively || reduced()) { el.removeAttribute("aria-label"); el.textContent = title; return; }
+  let i = 0;
+  el.setAttribute("aria-label", title);
+  el.replaceChildren(...title.split(" ").flatMap((word, n) => {
+    const box = document.createElement("span");
+    box.className = "word";
+    for (const c of word) {
+      const s = document.createElement("span");
+      s.textContent = c;
+      s.style.setProperty("--i", i++);
+      box.append(s);
+    }
+    return n ? [" ", box] : [box];
+  }));
+}
+
+// Wechselt die Ansicht: Die neue Seite breitet sich vom Finger aus, das angetippte Bild wandert mit.
 export function changePage(render, from, to) {
   if (!document.startViewTransition || reduced() || document.visibilityState === "hidden") { render(); return; }
   const root = document.documentElement;
@@ -39,9 +71,9 @@ export function changePage(render, from, to) {
 // Beim Üben zählt nur die Aufgabe: Kopf und Leiste treten zurück.
 export const focusMode = (on) => document.body.classList.toggle("focus", on);
 
-const COLORS = ["#ffcf3f", "#ffe9a3", "#ffd766", "#fff6d8"];
+const COLORS = ["#ffc531", "#ffffff", "#0d2127", "#ff7052", "#2bb3c0", "#ffffff", "#b49cff", "#0d2127"];
 
-// Lichtfunken steigen aus einem Element auf.
+// Es spritzt: Tropfen und weiße Federflecken fliegen aus einem Element.
 export function burst(el, count = 16) {
   if (reduced() || !el?.animate) return;
   const r = el.getBoundingClientRect();
@@ -53,15 +85,15 @@ export function burst(el, count = 16) {
   document.body.append(layer);
   const runs = Array.from({ length: count }, (_, i) => {
     const s = document.createElement("i");
-    const angle = (i / count) * Math.PI * 2 + Math.random() * 0.5, reach = 60 + Math.random() * 80, size = 6 + Math.random() * 8;
-    s.style.cssText = `width:${size}px;height:${size}px;background:${COLORS[i % COLORS.length]}`;
+    const angle = (i / count) * Math.PI * 2 + Math.random() * 0.5, reach = 80 + Math.random() * 110, size = 7 + Math.random() * 9, square = i % 2, spin = Math.random() * 540 - 270;
+    s.style.cssText = `width:${size * (square ? 1.4 : 1)}px;height:${size}px;border-radius:${square ? "3px" : "50%"};background:${COLORS[i % COLORS.length]}`;
     layer.append(s);
-    const x = Math.cos(angle) * reach, y = Math.sin(angle) * reach;
+    const x = Math.cos(angle) * reach, y = Math.sin(angle) * reach - 50;
     return s.animate([
       { transform: "translate(-50%,-50%) scale(.2)", opacity: 1 },
-      { transform: `translate(${x}px,${y}px) scale(1)`, opacity: 1, offset: 0.55 },
-      { transform: `translate(${x * 1.15}px,${y - 50}px) scale(0)`, opacity: 0 },
-    ], { duration: 750 + Math.random() * 350, easing: "cubic-bezier(.16,.84,.44,1)" }).finished;
+      { transform: `translate(${x}px,${y}px) scale(1) rotate(${spin / 2}deg)`, opacity: 1, offset: 0.45 },
+      { transform: `translate(${x * 1.15}px,${y + 150}px) scale(.6) rotate(${spin}deg)`, opacity: 0 },
+    ], { duration: 900 + Math.random() * 500, easing: "cubic-bezier(.2,.7,.5,1)" }).finished;
   });
   Promise.allSettled(runs).then(() => layer.remove());
 }
@@ -83,3 +115,17 @@ export function countUp(n) {
   requestAnimationFrame(step);
   return el;
 }
+
+// Die Statusleiste des Handys nimmt die Farbe der Seite an.
+const SKY = { dawn: "#ffb48f", day: "#7fd8e4", dusk: "#a48cf5", night: "#0a2430" };
+function tintStatusBar() {
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (!meta) return;
+  const scene = document.querySelector("#view > .surface, #view > .light-up > .surface");
+  const css = getComputedStyle(document.body);
+  const night = document.body.classList.contains("focus") && matchMedia("(prefers-color-scheme: dark)").matches;
+  const color = scene ? SKY[Object.keys(SKY).find((k) => scene.classList.contains(k))] : css.getPropertyValue(night ? "--area-3" : "--area").trim();
+  if (color && meta.content !== color) meta.content = color;
+}
+new MutationObserver(tintStatusBar).observe(document.body, { attributes: true, attributeFilter: ["class", "style", "data-area", "data-route"] });
+new MutationObserver(tintStatusBar).observe(document.getElementById("view"), { childList: true });
