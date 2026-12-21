@@ -121,7 +121,7 @@ label { display: block; margin: 12px 0 4px; font-weight: 700; }
 input[type="password"], input[type="text"], textarea { width: 100%; padding: 12px; border: 1px solid var(--muted); border-radius: 10px; background: var(--bg); color: var(--ink); font: 1rem/1.4 var(--plain); }
 input[type="file"] { width: 100%; font: inherit; }
 input[type="file"]::file-selector-button { min-height: 48px; margin-right: 10px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font: 700 1rem var(--plain); }
-summary { min-height: 44px; padding: 10px 0; cursor: pointer; color: var(--lake); }
+summary { min-height: 44px; padding: 10px 0; cursor: pointer; color: var(--lake); font-weight: 700; }
 fieldset.choices { margin: 16px 0 0; padding: 0; border: 0; }
 legend { font-weight: 700; }
 .choice { display: flex; align-items: center; gap: 10px; min-height: 48px; margin: 0; font-weight: 400; }
@@ -267,7 +267,7 @@ ol.story li.now { background: var(--honey-soft); }
 .step.on { background: var(--lake); }
 .scene-card { margin-bottom: 20px; }
 .scene-card .scene { border-radius: 18px; }
-[data-route="wie-sag-ich"] .card { margin: 20px 0; padding: 16px; border-radius: 16px; background: var(--surface); }
+[data-route="sagen"] .card { margin: 20px 0; padding: 16px; border-radius: 16px; background: var(--surface); }
 .overlay { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 20px; background: rgb(12 26 36 / 0.55); }
 .dialog { width: 100%; max-width: 400px; padding: 24px; border-radius: 20px; background: var(--bg); }
 
@@ -276,3 +276,11 @@ ol.story li.now { background: var(--honey-soft); }
 @keyframes glow { 0% { transform: scale(0); opacity: 0; } 60% { transform: scale(1.7); opacity: 0.9; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 #view ol { padding-left: 1.3em; } #view ol.story { padding: 0; } #view ol li { margin-bottom: 4px; }
+
+/* ---------- Claude-Seite (js/partner) ---------- */
+.partner { --tabs-h: 0px; }
+.partner #view { padding-bottom: 32px; }
+#parcel { position: sticky; top: 60px; z-index: 4; display: block; padding: 12px 20px; background: var(--pine-soft); color: var(--ink); font-weight: 700; text-align: center; }
+details { margin: 24px 0; }
+.listen-row:not(:has(.icon-btn)) { margin-left: 0; }
+.btn.big + p { margin-top: 12px; }

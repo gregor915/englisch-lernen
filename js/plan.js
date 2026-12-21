@@ -68,7 +68,7 @@ function roleplayStep(content, speakStep, state, today) {
 // Selbst Gemerktes ist wichtiger als der Lehrplan.
 const own = (list) => list.map((x) => ({ ...x, level: 0 }));
 
-export function buildRound({ state, content, today, hasAI }) {
+export function buildRound({ state, content, today }) {
   const focus = state.settings.focus;
   const steps = [];
   let speak = null;
@@ -84,7 +84,7 @@ export function buildRound({ state, content, today, hasAI }) {
     const grammar = grammarStep(state, content, AREA_SIZES.grammar[focus.grammar]);
     if (grammar) steps.push(grammar);
   }
-  if (focus.speak >= 2 && hasAI) {
+  if (focus.speak >= 2) {
     const roleplay = roleplayStep(content, speak, state, today);
     if (roleplay) steps.push(roleplay);
   }

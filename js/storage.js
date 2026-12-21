@@ -2,7 +2,6 @@
 
 export const STORAGE_KEY = "englisch-app.v1";
 const BACKUP_PREFIX = "EA1:";
-const MODELS = ["claude-haiku-5-5", "claude-opus-5-5"];
 
 export function defaultState() {
   return {
@@ -10,8 +9,6 @@ export function defaultState() {
     settings: {
       focus: { speak: 3, vocab: 2, grammar: 2 },
       voiceRate: "slow",
-      model: "claude-haiku-5-5",
-      apiKey: "",
       weeklyGoal: 4,
       onboarded: false,
     },
@@ -28,6 +25,7 @@ export function defaultState() {
     stories: {},
     pronunciation: {},
     roleplays: {},
+    parcels: [],
   };
 }
 
@@ -65,7 +63,8 @@ function sanitize(state) {
   if (!Object.keys(base.focus).some((area) => s.focus[area] > 0)) s.focus = base.focus;
   s.weeklyGoal = Number.isFinite(s.weeklyGoal) ? clamp(s.weeklyGoal, 3, 7) : base.weeklyGoal;
   if (!["slow", "normal"].includes(s.voiceRate)) s.voiceRate = base.voiceRate;
-  if (!MODELS.includes(s.model)) s.model = base.model;
+  delete s.apiKey; delete s.model; // aus älteren Fassungen
+  state.parcels = state.parcels.filter((id) => typeof id === "string");
   state.custom = state.custom.filter(isEntry);
   state.customWords = state.customWords.filter(isEntry);
   state.practiceDays = state.practiceDays.filter(isDay);
@@ -95,12 +94,10 @@ export function saveState(state, storage = globalThis.localStorage) {
 }
 
 export function exportBackup(state) {
-  const copy = JSON.parse(JSON.stringify(state));
-  if (copy.settings) copy.settings.apiKey = "";
-  return BACKUP_PREFIX + JSON.stringify(copy);
+  return BACKUP_PREFIX + JSON.stringify(state);
 }
 
-export function importBackup(text, current) {
+export function importBackup(text) {
   const t = String(text ?? "").trim();
   if (!t.startsWith(BACKUP_PREFIX)) throw new Error("invalid_backup");
   let parsed;
@@ -110,7 +107,5 @@ export function importBackup(text, current) {
     throw new Error("invalid_backup");
   }
   if (!isPlainObject(parsed) || !isPlainObject(parsed.settings)) throw new Error("invalid_backup");
-  const state = sanitize(merge(defaultState(), parsed));
-  state.settings.apiKey = current?.settings?.apiKey ?? "";
-  return state;
+  return sanitize(merge(defaultState(), parsed));
 }

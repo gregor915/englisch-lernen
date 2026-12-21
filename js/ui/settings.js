@@ -1,6 +1,6 @@
 import { h, segmented, setChildren } from "./dom.js";
 import { focusEditor } from "./focus.js";
-import { MODEL_CHOICES, testKey, aiErrorMessage } from "../ai.js";
+import { claudeButton } from "./partner.js";
 import { exportBackup, importBackup, defaultState } from "../storage.js";
 import { confirmDialog } from "./modal.js";
 
@@ -18,8 +18,6 @@ export function renderSettings(view, ctx, _params, notice = "") {
   const s = ctx.state.settings;
   const rerender = () => renderSettings(view, ctx);
 
-  const keyInput = h("input", { id: "set-key", type: "password", autocomplete: "off", spellcheck: "false", value: s.apiKey, placeholder: "sk-ant-…" });
-  const keyStatus = h("p", { class: "note", role: "status" });
   const backupArea = h("div");
 
   const section = (title, ...children) => h("section", { class: "card" }, h("h2", {}, title), ...children);
@@ -33,24 +31,11 @@ export function renderSettings(view, ctx, _params, notice = "") {
       h("p", { class: "muted small" }, "An wie vielen Tagen pro Woche möchtest du üben?"),
       segmented({ label: "Tage pro Woche", options: [3, 4, 5, 6, 7].map((n) => ({ value: n, label: String(n) })), value: s.weeklyGoal,
         onChange: (v) => { s.weeklyGoal = v; ctx.save(); rerender(); } })),
-    section("Claude (KI-Gespräche)",
-      h("label", { for: "set-key" }, "Claude-Schlüssel"),
-      keyInput,
-      h("div", { class: "row" },
-        h("button", { class: "btn primary", type: "button", onClick: () => { s.apiKey = keyInput.value.trim(); ctx.save(); keyStatus.textContent = s.apiKey ? "Gespeichert." : "Schlüssel entfernt."; } }, "Speichern"),
-        h("button", { class: "btn", type: "button", onClick: async () => {
-          s.apiKey = keyInput.value.trim(); ctx.save();
-          keyStatus.textContent = "Ich teste den Schlüssel …";
-          try { await testKey(s); keyStatus.textContent = "Der Schlüssel funktioniert."; }
-          catch (err) { keyStatus.textContent = aiErrorMessage(err.code); }
-        } }, "Testen")),
-      keyStatus,
-      h("p", { class: "muted small" }, "Den Schlüssel bekommst du in der Claude Console (platform.claude.com). Setz dort am besten ein monatliches Ausgabenlimit."),
-      h("fieldset", { class: "choices" }, h("legend", {}, "KI-Modell"),
-        ...MODEL_CHOICES.map((m) => h("label", { class: "choice" },
-          h("input", { type: "radio", name: "model", value: m.id, checked: s.model === m.id, onChange: () => { s.model = m.id; ctx.save(); } }), m.label)))),
+    section("Gespräche mit Claude",
+      h("p", {}, "Gespräche, „Wie sag ich …?“ und neue Sätze laufen über dein eigenes Claude-Konto. Ein kostenloses reicht. Es hat ein Limit, das sich nach ein paar Stunden wieder füllt."),
+      claudeButton(ctx, { kind: "start", label: "Claude öffnen und anmelden" })),
     section("Sicherung",
-      h("p", { class: "muted small" }, "Damit du deinen Fortschritt auf ein neues Handy mitnehmen kannst. Der Claude-Schlüssel ist nicht enthalten."),
+      h("p", { class: "muted small" }, "Damit du deinen Fortschritt auf ein neues Handy mitnehmen kannst."),
       h("div", { class: "row" },
         h("button", { class: "btn", type: "button", onClick: () => {
           const name = `englisch-sicherung-${ctx.today()}.txt`;
@@ -61,7 +46,7 @@ export function renderSettings(view, ctx, _params, notice = "") {
           const msg = h("p", { class: "note", role: "status" });
           const restore = (text) => {
             let restored;
-            try { restored = importBackup(text, ctx.state); }
+            try { restored = importBackup(text); }
             catch { msg.textContent = "Diese Sicherung konnte ich nicht lesen."; return; }
             ctx.replaceState(restored);
             renderSettings(view, ctx, [], FILE_NOTE);
@@ -82,7 +67,7 @@ export function renderSettings(view, ctx, _params, notice = "") {
       h("button", { class: "btn quiet", type: "button", onClick: async () => {
         if (!(await confirmDialog("Wirklich den ganzen Fortschritt löschen? Das lässt sich nicht rückgängig machen.", { ok: "Alles löschen" }))) return;
         const fresh = defaultState();
-        fresh.settings = { ...fresh.settings, apiKey: s.apiKey, model: s.model, onboarded: true };
+        fresh.settings = { ...fresh.settings, onboarded: true };
         ctx.replaceState(fresh);
         rerender();
       } }, "Alles zurücksetzen")),

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { openApp, onboarded, withKey, readState } from "./helpers.mjs";
+import { openApp, onboarded, readState } from "./helpers.mjs";
 import { PHRASES } from "../../data/phrases.js";
 import { LESSONS } from "../../data/grammar.js";
 
@@ -34,8 +34,8 @@ test("Runde mit Grammatik: Erklärung, dann ein Häppchen", async () => {
   } finally { await browser.close(); }
 });
 
-test("Zwischenkarte vor dem zweiten Schritt, Gespräch am Ende abbrechbar", async () => {
-  const s = focus(withKey(), 2, 0, 0);
+test("Zwischenkarte vor dem zweiten Schritt, Gespräch am Ende freiwillig", async () => {
+  const s = focus(onboarded(), 2, 0, 0);
   for (const p of PHRASES) s.cards[p.id] = { box: 6, due: "2099-01-01", streak: 6, seen: 6 };
   const { browser, page } = await openApp({ state: s, hash: "#runde" });
   try {
@@ -45,8 +45,8 @@ test("Zwischenkarte vor dem zweiten Schritt, Gespräch am Ende abbrechbar", asyn
       await mic(page).click(); await page.getByText("Super!").waitFor(); await next(page).click();
     }
     await page.getByText("Schritt 2 von 2").waitFor(); await next(page).click();
-    await page.getByRole("log", { name: "Gespräch" }).waitFor();
-    await page.getByRole("button", { name: "Gespräch beenden" }).click();
+    assert.match(await page.getByRole("link", { name: /^Mit .+ sprechen$/ }).getAttribute("href"), /#rolle-[a-z]+-r\d-l3$/);
+    await page.getByRole("button", { name: "Runde abschließen" }).click();
     await page.getByText("Heute hast du 7 Sätze laut gesagt!").waitFor();
   } finally { await browser.close(); }
 });

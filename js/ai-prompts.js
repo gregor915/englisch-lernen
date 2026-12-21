@@ -1,4 +1,4 @@
-// Prompts und JSON-Schemas für Claude. Rein, ohne SDK – gut testbar.
+// Prompts und Antwortformen für Claude. Rein – gut testbar.
 
 export const TEACHER_SYSTEM =
   "You are a warm, patient American English teacher for a German grandmother (about A2 level) " +
@@ -82,20 +82,6 @@ export function howToSayPrompt(germanText) {
 }
 export const HOW_TO_SAY_SCHEMA = obj({ en: str, kid_version: str, note_de: str });
 
-export function checkAnswerPrompt({ de, questionEn, instructionDe, from, expected, heard }) {
-  let task = `She was asked to say this German sentence in English: "${de}"`;
-  if (questionEn) task = `She was asked this question and should answer it freely in English: "${questionEn}". Any sensible answer in correct English counts as correct; the expected answers are only samples.`;
-  else if (instructionDe) task = `Exercise instruction (German): "${instructionDe}" Starting sentence: "${from}"`;
-  return [
-    task,
-    `Expected answers: ${expected.map((e) => `"${e}"`).join(", ")}`,
-    `Speech recognition heard: "${heard}"`,
-    "Is her answer correct and natural for this task? Be generous with likely speech recognition errors (small words, homophones), but not with a wrong meaning.",
-    "correct: true or false. better: the most natural version if hers could be improved, otherwise an empty string. tip_de: a short friendly German tip if it is not correct, otherwise an empty string.",
-  ].join("\n");
-}
-export const CHECK_SCHEMA = obj({ correct: { type: "boolean" }, better: str, tip_de: str });
-
 export function suggestRepliesPrompt({ persona, scenario, history }) {
   const talk = history.slice(-8).map((m) => `${m.role === "user" ? "Grandmother" : persona.name}: ${m.text}`).join("\n");
   return [
@@ -147,5 +133,3 @@ export const GENERATE_EXERCISES_SCHEMA = obj({
     items: obj({ type: { type: "string", enum: ["say", "transform", "answer"] }, de: str, en: str, instructionDe: str, from: str, questionEn: str, questionDe: str }),
   },
 });
-
-export const TEST_SCHEMA = obj({ ok: { type: "boolean" } });

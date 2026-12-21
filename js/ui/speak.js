@@ -3,11 +3,9 @@ import { h, setChildren } from "./dom.js";
 import { navRow, listenRow } from "./rows.js";
 import { itemsForCards, runExercises } from "./exercise.js";
 import { dueIds, unseenIds, isKnown } from "../srs.js";
-import { chatLevel } from "../progress.js";
-import { addCustomPhrase } from "../custom.js";
 import { deleteCustom } from "./rows.js";
 import { motif, portrait } from "./art.js";
-import { generatePhrases, aiErrorMessage } from "../ai.js";
+import { claudeButton } from "./partner.js";
 import { speak, stopSpeaking, rateFor } from "../speech.js";
 import { topicById } from "../content.js";
 
@@ -70,38 +68,17 @@ function renderTopic(view, ctx, topic) {
   ctx.setHeader(topic.title, back);
   const cards = topicCards(ctx, topic.id);
   const allKnown = cards.every((c) => isKnown(ctx.state.cards[c.id]));
-  const status = h("p", { class: "note", role: "status" });
-  let alive = true;
-  ctx.onLeave(() => { alive = false; });
-  const practice = () => { alive = false; runExercises(view, pickPractice(ctx, cards, { review: 8, fresh: 4 }), { ctx, title: topic.title, back, onFinish: () => ctx.render() }); };
-
-  const more = h("button", { class: "btn", type: "button", onClick: async () => {
-    more.disabled = true;
-    status.textContent = "Ich überlege mir neue Sätze …";
-    try {
-      const level = chatLevel(ctx.state, ctx.content) >= 2 ? 2 : 1;
-      const res = await generatePhrases(ctx.state.settings, { topic, level, existing: cards.map((c) => c.en) });
-      const added = res.phrases.filter((p) => addCustomPhrase(ctx.state, { en: p.en, de: p.de, topic: topic.id, source: "ai" }, ctx.content)).length;
-      ctx.save();
-      if (!alive) return;
-      renderTopic(view, ctx, topic);
-      view.querySelector(".note").textContent = added ? `${added === 1 ? "1 neuer Satz" : `${added} neue Sätze`} dazu, unten in der Liste.` : "Diesmal war nichts Neues dabei. Versuch es noch einmal.";
-    } catch (err) {
-      more.disabled = false;
-      status.textContent = aiErrorMessage(err.code);
-    }
-  } }, "Neue Sätze dazu");
+  const practice = () => runExercises(view, pickPractice(ctx, cards, { review: 8, fresh: 4 }), { ctx, title: topic.title, back, onFinish: () => ctx.render() });
 
   const list = (level, title) => {
     const part = cards.filter((c) => (c.level ?? 3) === level);
     return part.length ? [h("h2", {}, title), h("ul", { class: "plain" }, part.map((c) => listenRow(ctx, { en: c.en, de: c.de, known: isKnown(ctx.state.cards[c.id]) })))] : null;
   };
   setChildren(view,
-    allKnown && h("p", { class: "feedback ok" }, "Du kannst alle Sätze! ", ctx.hasAI() ? "Möchtest du neue?" : ""),
+    allKnown && h("p", { class: "feedback ok" }, "Du kannst alle Sätze! Möchtest du neue?"),
     h("div", { class: "row" },
       h("button", { class: "btn primary grow", type: "button", onClick: practice }, "Üben"),
-      ctx.hasAI() && more),
-    status,
+      claudeButton(ctx, { kind: "saetze", id: topic.id, label: "Neue Sätze dazu" })),
     list(1, "Basis"), list(2, "Aufbau"), list(3, "Von dir und der KI"));
 }
 
@@ -124,7 +101,7 @@ function renderMine(view, ctx) {
   ctx.setHeader("Meine Sätze", "#sprechen");
   const cards = ctx.state.custom;
   if (!cards.length) {
-    setChildren(view, h("p", {}, "Hier sammeln sich Sätze, die du dir merkst – aus Gesprächen und aus „Wie sag ich …?“."), h("a", { class: "btn", href: "#wie-sag-ich" }, "Wie sag ich …? öffnen"));
+    setChildren(view, h("p", {}, "Hier sammeln sich Sätze, die du dir merkst – aus Gesprächen und aus „Wie sag ich …?“."), claudeButton(ctx, { kind: "sagen", label: "Wie sag ich …? öffnen" }));
     return;
   }
   setChildren(view,

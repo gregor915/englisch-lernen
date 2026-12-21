@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { openApp, onboarded, withKey, readState } from "./helpers.mjs";
+import { openApp, onboarded, readState } from "./helpers.mjs";
 import { LESSONS } from "../../data/grammar.js";
 
 const g01 = LESSONS[0];
@@ -49,26 +49,13 @@ test("falsche Auswahl zeigt die richtige Lösung", async () => {
   } finally { await browser.close(); }
 });
 
-test("ohne Schlüssel keine KI-Knöpfe", async () => {
-  const { browser, page } = await openApp({ state: onboarded(), hash: "#grammatik/lektion/g01" });
+test("Claude-Hilfe zur Lektion, mitgebrachte Übungen starten", async () => {
+  const s = onboarded(); s.extraExercises.g01 = [{ type: "say", de: "Ich bin müde heute.", en: "I'm tired today." }];
+  const { browser, page } = await openApp({ state: s, hash: "#grammatik/lektion/g01" });
   try {
-    await page.getByRole("button", { name: "Üben", exact: true }).waitFor();
-    assert.equal(await page.getByRole("button", { name: "Erklär mir das nochmal anders" }).count(), 0);
-    assert.equal(await page.getByRole("button", { name: "Mehr Übungen" }).count(), 0);
-  } finally { await browser.close(); }
-});
-
-test("Erklär nochmal und Mehr Übungen mit KI", async () => {
-  const { browser, page } = await openApp({ state: withKey(), hash: "#grammatik/lektion/g01", ai: [
-    { text_de: "Einfach gesagt: am, is, are.", examples: [{ en: "I am happy.", de: "Ich bin froh." }] },
-    { exercises: [{ type: "say", de: "Ich bin müde heute.", en: "I'm tired today.", instructionDe: "", from: "", questionEn: "", questionDe: "" }, { type: "transform", de: "", en: "", instructionDe: "x", from: "", questionEn: "", questionDe: "" }] }] });
-  try {
-    await page.getByRole("button", { name: "Erklär mir das nochmal anders" }).click();
-    await page.getByText("Einfach gesagt: am, is, are.").waitFor(); await page.getByText("I am happy.").waitFor();
-    await page.getByRole("button", { name: "Mehr Übungen" }).click();
-    await page.getByText("1 neue Übung ist fertig").waitFor();
-    assert.equal((await readState(page)).extraExercises.g01.length, 1); // unvollständige Übung verworfen
-    await page.getByRole("button", { name: "Neue Übungen starten" }).click();
+    assert.match(await page.getByRole("link", { name: "Einfacher erklären" }).getAttribute("href"), /#erklaeren-g01-l1$/);
+    assert.match(await page.getByRole("link", { name: "Mehr Übungen" }).getAttribute("href"), /#uebungen-g01-l1$/);
+    await page.getByRole("button", { name: "Neue Übungen (1)" }).click();
     await page.getByText("Ich bin müde heute.").waitFor();
   } finally { await browser.close(); }
 });

@@ -4,7 +4,7 @@ import { buildRound } from "../plan.js";
 import { itemsForCards, runExercises } from "./exercise.js";
 import { takeExercises, recordExercise, toItems } from "../lessons.js";
 import { lessonExplanation } from "./grammar.js";
-import { openChat } from "./chat.js";
+import { showPartner } from "./partner.js";
 import { missionCard } from "./mission.js";
 import { weekScene, weekText } from "./week.js";
 import { lessonById, roleplayById } from "../content.js";
@@ -16,7 +16,7 @@ const stepName = (step) => (step.type === "grammar" ? "Grammatik" : step.type ==
 
 export function startRound(view, ctx) {
   const { state } = ctx;
-  const steps = buildRound({ state, content: ctx.content, today: ctx.today(), hasAI: ctx.hasAI() });
+  const steps = buildRound({ state, content: ctx.content, today: ctx.today() });
   ctx.setHeader(TITLE, "#heute");
   const opts = { ctx, title: TITLE, showSummary: false, onQuit: () => go("#heute") };
 
@@ -34,7 +34,7 @@ export function startRound(view, ctx) {
       window.scrollTo(0, 0);
     } else {
       const roleplay = roleplayById(step.roleplayId);
-      openChat(view, ctx, { personaId: roleplay.persona, roleplayId: roleplay.id, maxTurns: 5, back: "#heute", onFinish: () => { ctx.setHeader(TITLE, "#heute"); next(); } });
+      showPartner(view, ctx, { roleplay, back: "#heute", after: h("button", { class: "btn big", type: "button", onClick: () => { ctx.setHeader(TITLE, "#heute"); next(); } }, "Runde abschließen") });
     }
   };
 

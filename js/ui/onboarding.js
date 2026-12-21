@@ -1,6 +1,7 @@
 import { h } from "./dom.js";
 import { lakeScene, seasonOf } from "./art.js";
 import { focusEditor } from "./focus.js";
+import { claudeButton } from "./partner.js";
 import { micButton } from "./mic.js";
 import { speechErrorMessage } from "../speech.js";
 import { go } from "../router.js";
@@ -27,19 +28,14 @@ export function renderOnboarding(view, ctx) {
       focusEditor(ctx),
       h("button", { class: "btn primary big", type: "button", onClick: next }, "Weiter"),
     ],
-    () => {
-      const input = h("input", { id: "onb-key", type: "password", autocomplete: "off", spellcheck: "false", placeholder: "sk-ant-…" });
-      return [
-        h("h2", {}, "Claude-Schlüssel für Gespräche"),
-        h("p", {}, "Mit einem Schlüssel kannst du mit Lily, Ben, Emily und anderen frei sprechen. Die App merkt sich den Schlüssel nur auf diesem Handy."),
-        h("label", { for: "onb-key" }, "Schlüssel"),
-        input,
-        h("div", { class: "row" },
-          h("button", { class: "btn primary", type: "button", onClick: () => { ctx.state.settings.apiKey = input.value.trim(); ctx.save(); next(); } }, "Speichern"),
-          h("button", { class: "btn", type: "button", onClick: next }, "Überspringen")),
-        h("p", { class: "muted small" }, "Ohne Schlüssel funktioniert alles außer den Gesprächen mit der KI."),
-      ];
-    },
+    () => [
+      h("h2", {}, "Gespräche mit Claude"),
+      h("p", {}, "Mit Lily, Ben, Emily und anderen kannst du frei reden. Claude spielt die Figuren. Dafür brauchst du ein Claude-Konto, ein kostenloses reicht."),
+      h("p", {}, "Melde dich am besten gleich einmal an. Danach kommst du hierher zurück."),
+      claudeButton(ctx, { kind: "start", label: "Claude öffnen und anmelden", cls: "btn big" }),
+      h("button", { class: "btn primary big", type: "button", onClick: next }, "Weiter"),
+      h("p", { class: "muted small" }, "Alles andere in der App funktioniert auch ohne Konto."),
+    ],
     () => {
       const result = h("p", { class: "feedback", role: "status" });
       const mic = micButton({

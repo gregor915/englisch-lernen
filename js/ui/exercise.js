@@ -9,7 +9,6 @@ import { solvedSentence } from "../clips.js";
 import { review } from "../srs.js";
 import { recordSpoken } from "../progress.js";
 import { speak, stopSpeaking, rateFor, speechErrorMessage } from "../speech.js";
-import { checkAnswer } from "../ai.js";
 import { phraseById, wordById } from "../content.js";
 
 // Neue Karte: erst nachsprechen, dann selbst sagen. Bekannte Karten: abwechselnd.
@@ -66,7 +65,6 @@ export function runExercises(view, items, { ctx, title, back = "#heute", showSum
     const targets = [item.en, ...(item.alt ?? [])].filter(Boolean);
     let attempts = 0;
     let done = false;
-    let checking = false;
 
     const feedback = h("div", { class: "feedback", role: "status" });
     const nextBtn = h("button", { class: "btn primary big next", type: "button", hidden: true, onClick: () => { stopSpeaking(); show(index + 1); } }, "Weiter");
@@ -91,8 +89,8 @@ export function runExercises(view, items, { ctx, title, back = "#heute", showSum
       complete(false);
     };
 
-    async function handle(alternatives, typed = false) {
-      if (checking || !alive) return;
+    function handle(alternatives, typed = false) {
+      if (!alive) return;
       if (!typed) { recordSpoken(state, ctx.today()); summary.spoken++; ctx.save(); }
       const threshold = item.kind === "answer" ? 0.6 : THRESHOLDS[item.area] ?? THRESHOLD;
       const result = bestMatch(alternatives, targets, threshold, { lenient: item.kind === "repeat" });
@@ -106,32 +104,11 @@ export function runExercises(view, items, { ctx, title, back = "#heute", showSum
         complete(true);
         return;
       }
-      let tip = "";
-      if (item.kind !== "repeat") {
-        let judged = null;
-        if (ctx.hasAI()) {
-          checking = true;
-          mic.disabled = true;
-          setFeedback("info", h("p", {}, "Einen Moment, ich prüfe das …"));
-          try {
-            judged = await checkAnswer(state.settings, { de: item.de, questionEn: item.questionEn, instructionDe: item.instructionDe, from: item.from, expected: targets, heard: alternatives[0] });
-          } catch { judged = null; } // KI nicht erreichbar: normal weiter
-          checking = false;
-          mic.disabled = false;
-          if (!alive) return;
-        }
-        if (judged?.correct) {
-          setFeedback("ok", h("p", { class: "praise" }, "Auch richtig!"), judged.better ? h("p", {}, "Noch natürlicher: ", h("strong", {}, judged.better)) : null);
-          complete(true);
-          return;
-        }
-        tip = judged?.tip_de ?? "";
-        if (!judged && item.kind === "answer") { // freie Antwort, die ohne KI niemand bewerten kann
-          setFeedback("info", h("p", {}, `Ich habe gehört: „${alternatives[0]}“`), h("p", {}, "Eine mögliche Antwort ist: ", h("strong", {}, item.en)));
-          say(item.en);
-          complete(true);
-          return;
-        }
+      if (item.kind === "answer") { // eine freie Antwort kann hier niemand bewerten
+        setFeedback("info", h("p", {}, `Ich habe gehört: „${alternatives[0]}“`), h("p", {}, "Eine mögliche Antwort ist: ", h("strong", {}, item.en)));
+        say(item.en);
+        complete(true);
+        return;
       }
       attempts++;
       if (attempts >= 2) { reveal(); return; }
@@ -139,13 +116,13 @@ export function runExercises(view, items, { ctx, title, back = "#heute", showSum
         setFeedback("almost", h("p", { class: "praise" }, "Fast! Hör nochmal."), wordsView(result.words));
         say(item.en);
       } else {
-        setFeedback("almost", h("p", { class: "praise" }, "Fast! Versuch es noch einmal."), h("p", {}, `Ich habe gehört: „${alternatives[0]}“`), tip ? h("p", {}, tip) : null);
+        setFeedback("almost", h("p", { class: "praise" }, "Fast! Versuch es noch einmal."), h("p", {}, `Ich habe gehört: „${alternatives[0]}“`));
       }
     }
 
     const typing = typeBox({ id: "type-answer", label: "Oder tippen:", onSubmit: (text) => handle([text], true) });
 
-    const unknown = ["say", "transform", "answer"].includes(item.kind) && h("button", { class: "btn quiet", type: "button", onClick: () => { if (!checking && !done) reveal(); } }, "Weiß ich nicht");
+    const unknown = ["say", "transform", "answer"].includes(item.kind) && h("button", { class: "btn quiet", type: "button", onClick: () => { if (!done) reveal(); } }, "Weiß ich nicht");
     const help = h("div", { class: "row centered" }, unknown, typing.toggle);
 
     const mic = item.kind === "choice" ? null : micButton({

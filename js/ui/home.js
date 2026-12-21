@@ -3,6 +3,8 @@ import { missionCard } from "./mission.js";
 import { weekScene, weekText } from "./week.js";
 import { focusSummary } from "./focus.js";
 import { motif, isNight } from "./art.js";
+import { claudeLink } from "../bridge.js";
+import { chatLevel } from "../progress.js";
 
 function greeting() {
   const hour = new Date().getHours();
@@ -16,7 +18,7 @@ export function renderHome(view, ctx) {
   const doneToday = state.practiceDays.includes(ctx.today());
   ctx.setHeader(doneToday ? "Für heute geschafft!" : greeting());
   document.body.classList.toggle("night", isNight(new Date().getHours()));
-  const tile = (href, art, title) => h("a", { class: "picture-tile", href }, motif(art), h("strong", {}, title));
+  const tile = (href, art, title, attrs) => h("a", { class: "picture-tile", href, ...attrs }, motif(art), h("strong", {}, title));
   setChildren(view,
     h("div", { class: "scene-wrap" }, weekScene(ctx)),
     h("p", { class: "week-text" }, weekText(ctx)),
@@ -28,6 +30,6 @@ export function renderHome(view, ctx) {
     missionCard(ctx),
     h("div", { class: "tiles three" },
       tile("#anruf", "call", "Gleich Videoanruf"),
-      tile("#wie-sag-ich", "howto", "Wie sag ich\u00a0…?"),
+      tile(claudeLink("sagen", "", chatLevel(state, ctx.content)), "howto", "Wie sag ich\u00a0…?", { target: "_blank", rel: "noopener" }),
       tile("#fortschritt", "stats", "Mein Fortschritt")));
 }

@@ -10,7 +10,8 @@ test("Ersteinrichtung führt zu Heute", async () => {
     await page.waitForURL(/#start$/);
     await page.getByRole("button", { name: "Weiter" }).click();
     await page.getByRole("button", { name: "Weiter" }).click();
-    await page.getByRole("button", { name: "Überspringen" }).click();
+    await page.getByRole("link", { name: "Claude öffnen und anmelden" }).waitFor();
+    await page.getByRole("button", { name: "Weiter" }).click();
     await page.getByRole("button", { name: "Sprechen" }).click();
     await page.getByText("Super, das hat geklappt!").waitFor();
     await page.getByRole("button", { name: "Los geht's" }).click();
@@ -56,7 +57,7 @@ test("kein seitliches Scrollen bei 360 px", async () => {
   } finally { await browser.close(); }
 });
 
-test("Sicherung ohne Schlüssel", async () => {
+test("Sicherung als Datei, ohne alten Schlüssel", async () => {
   const s = onboarded(); s.settings.apiKey = "sk-ant-test";
   const { browser, page } = await openApp({ state: s, hash: "#einstellungen" });
   try {
@@ -78,7 +79,7 @@ test("kaputte Sicherung", async () => {
   } finally { await browser.close(); }
 });
 
-test("neues Handy: Sicherung einspielen, dann Schlüssel eintragen", async () => {
+test("neues Handy: Sicherung einspielen", async () => {
   const old = onboarded(); old.settings.weeklyGoal = 6; old.stats.spokenTotal = 77;
   const { browser, page } = await openApp({ state: onboarded(), hash: "#einstellungen" });
   try {
@@ -86,8 +87,7 @@ test("neues Handy: Sicherung einspielen, dann Schlüssel eintragen", async () =>
     await page.getByLabel("Datei auswählen").setInputFiles({ name: "s.txt", mimeType: "text/plain", buffer: Buffer.from(exportBackup(old)) });
     await page.getByText("Sicherung eingespielt.").waitFor();
     assert.equal(await page.getByRole("group", { name: "Tage pro Woche" }).getByRole("button", { name: "6" }).getAttribute("aria-pressed"), "true");
-    await page.getByLabel("Claude-Schlüssel").fill("sk-neu"); await page.getByRole("button", { name: "Speichern", exact: true }).click();
-    const st = await readState(page); assert.equal(st.settings.apiKey, "sk-neu"); assert.equal(st.stats.spokenTotal, 77);
+    assert.equal((await readState(page)).stats.spokenTotal, 77);
   } finally { await browser.close(); }
 });
 
@@ -111,5 +111,16 @@ test("nach dem Zurücksetzen gibt es wieder eine Mission; Dialog schließt bei Z
     await page.getByRole("button", { name: "Alles zurücksetzen" }).click(); await page.getByRole("button", { name: "Alles löschen" }).click();
     await page.getByRole("link", { name: "Zurück" }).click();
     await page.getByText("Mission der Woche").waitFor();
+  } finally { await browser.close(); }
+});
+
+test("App in zwei Tabs: nichts wird überschrieben", async () => {
+  const { browser, page, url } = await openApp({ state: onboarded(), hash: "#heute" });
+  try {
+    const other = await page.context().newPage(); await other.addInitScript(() => sessionStorage.setItem("__seeded", "1")); await other.goto(url + "#einstellungen");
+    await other.getByRole("group", { name: "Tage pro Woche" }).getByRole("button", { name: "6" }).click();
+    await page.getByText("0 von 6 Tagen").waitFor();
+    await page.getByRole("link", { name: "Einstellungen" }).click(); await page.getByRole("group", { name: "Sprechtempo" }).getByRole("button", { name: "normal" }).click();
+    const s = (await readState(page)).settings; assert.equal(s.weeklyGoal, 6); assert.equal(s.voiceRate, "normal");
   } finally { await browser.close(); }
 });

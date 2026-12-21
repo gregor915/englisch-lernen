@@ -1,5 +1,5 @@
 // Start der App: Zustand laden, Routen rendern.
-import { loadState, saveState } from "./storage.js";
+import { loadState, saveState, STORAGE_KEY } from "./storage.js";
 import { todayStr } from "./dates.js";
 import { parseRoute } from "./router.js";
 import { rolloverMission } from "./progress.js";
@@ -13,8 +13,8 @@ import { renderSettings } from "./ui/settings.js";
 import { renderSpeak } from "./ui/speak.js";
 import { renderVocab } from "./ui/vocab.js";
 import { renderGrammar } from "./ui/grammar.js";
-import { renderChat } from "./ui/chat.js";
-import { renderHowTo } from "./ui/howto.js";
+import { renderPartner } from "./ui/partner.js";
+import { renderParcel } from "./ui/parcel.js";
 import { renderCallPrep } from "./ui/callprep.js";
 import { startRound } from "./ui/round.js";
 import { renderStats } from "./ui/stats.js";
@@ -29,11 +29,32 @@ settingsEl.append(icon("gear"));
 
 let leaveHandlers = [];
 
+// Die App kann in zwei Tabs offen sein (Rückweg von der Claude-Seite). Darum vor dem Weiterarbeiten nachsehen,
+// ob ein anderer Tab etwas gespeichert hat, statt es zu überschreiben.
+let lastSaved = null;
+const stored = () => { try { return localStorage.getItem(STORAGE_KEY); } catch { return null; } };
+function save() {
+  saveState(state);
+  lastSaved = stored();
+}
+function adopt(next) {
+  // Dasselbe settings-Objekt behalten, damit offene Ansichten nicht auf alte Werte zeigen.
+  const settings = Object.assign(state.settings, next.settings);
+  for (const key of Object.keys(state)) delete state[key];
+  Object.assign(state, next, { settings });
+}
+function pull() {
+  const now = stored();
+  if (!now || now === lastSaved) return false;
+  adopt(loadState());
+  lastSaved = now;
+  return true;
+}
+
 const ctx = {
   state,
   content: CONTENT,
-  save: () => saveState(state),
-  hasAI: () => !!state.settings.apiKey,
+  save,
   today: () => todayStr(),
   render: () => render(),
   onLeave: (fn) => leaveHandlers.push(fn),
@@ -44,12 +65,9 @@ const ctx = {
     if (backHash) backEl.setAttribute("href", backHash);
   },
   replaceState(next) {
-    // Dasselbe settings-Objekt behalten, damit offene Ansichten nicht auf alte Werte zeigen.
-    const settings = Object.assign(state.settings, next.settings);
-    for (const key of Object.keys(state)) delete state[key];
-    Object.assign(state, next, { settings });
+    adopt(next);
     startDay();
-    saveState(state);
+    save();
   },
 };
 
@@ -61,8 +79,8 @@ const VIEWS = {
   vokabeln: renderVocab,
   grammatik: renderGrammar,
   runde: startRound,
-  chat: renderChat,
-  "wie-sag-ich": renderHowTo,
+  chat: renderPartner,
+  merken: renderParcel,
   anruf: renderCallPrep,
   fortschritt: renderStats,
 };
@@ -71,7 +89,7 @@ function render() {
   const route = parseRoute(location.hash);
   if (!state.settings.onboarded && route.name !== "start") { location.replace("#start"); return; }
   startDay();
-  saveState(state);
+  save();
   document.body.dataset.route = route.name;
   for (const fn of leaveHandlers) { try { fn(); } catch { /* weiter */ } }
   leaveHandlers = [];
@@ -91,8 +109,12 @@ function startDay() {
   rolloverMission(state, CONTENT.missions.length, day);
 }
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "hidden" || day === todayStr()) return;
-  if (parseRoute(location.hash).name === "heute") render();
+  if (document.visibilityState !== "hidden") refresh();
 });
+window.addEventListener("storage", (e) => { if (e.key === STORAGE_KEY) refresh(); });
+function refresh() {
+  const changed = pull();
+  if ((changed || day !== todayStr()) && parseRoute(location.hash).name === "heute") render();
+}
 window.addEventListener("hashchange", render);
 render();

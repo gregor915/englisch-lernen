@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { openApp, onboarded, withKey, readState } from "./helpers.mjs";
+import { openApp, onboarded, readState } from "./helpers.mjs";
 
 const practice = async (page) => page.getByRole("button", { name: "Üben", exact: true }).click();
 const speakBtn = (page) => page.getByRole("button", { name: "Sprechen", exact: true });
@@ -53,26 +53,10 @@ test("nichts gehört → Knopf wieder bereit", async () => {
   } finally { await browser.close(); }
 });
 
-test("KI erkennt andere richtige Antwort", async () => {
-  const s = withKey(); s.cards["call-01"] = { box: 2, due: "2020-01-01", streak: 1, seen: 2 };
-  const { browser, page } = await openApp({ state: s, speech: [["hello my dear"]], ai: [{ correct: true, better: "Hi, sweetie!", tip_de: "" }], hash: "#sprechen/thema/call" });
-  try {
-    await practice(page);
-    await page.getByText("Sag es auf Englisch").waitFor();
-    await speakBtn(page).click();
-    await page.getByText("Auch richtig!").waitFor();
-    assert.equal((await readState(page)).cards["call-01"].box, 3);
-  } finally { await browser.close(); }
-});
-
-test("Neue Sätze per KI", async () => {
-  const { browser, page } = await openApp({ state: withKey(), ai: [{ phrases: [{ en: "Look at the camera!", de: "Schau in die Kamera!" }] }], hash: "#sprechen/thema/call" });
-  try {
-    await page.getByRole("button", { name: "Neue Sätze dazu" }).click();
-    await page.getByText("Look at the camera!").waitFor();
-    const st = await readState(page);
-    assert.equal(st.custom[0].topic, "call"); assert.equal(st.custom[0].source, "ai");
-  } finally { await browser.close(); }
+test("Neue Sätze führen zur Claude-Seite mit Thema", async () => {
+  const { browser, page } = await openApp({ state: onboarded(), hash: "#sprechen/thema/call" });
+  try { assert.match(await page.getByRole("link", { name: "Neue Sätze dazu" }).getAttribute("href"), /^https:\/\/claude\.ai\/.+#saetze-call-l1$/); }
+  finally { await browser.close(); }
 });
 
 test("Geschichte üben", async () => {
@@ -115,16 +99,6 @@ test("neue Karte zählt pro Durchgang nur einmal", async () => {
   } finally { await browser.close(); }
 });
 
-test("KI-Fehler beim Prüfen hält die Übung nicht auf", async () => {
-  const s = withKey(); s.cards["call-01"] = { box: 2, due: "2020-01-01", streak: 1, seen: 2 };
-  const { browser, page } = await openApp({ state: s, speech: [["hello my dear"]], ai: { status: 401 }, hash: "#sprechen/thema/call" });
-  try {
-    await practice(page);
-    await speakBtn(page).click();
-    await page.getByText("Fast! Versuch es noch einmal.").waitFor();
-  } finally { await browser.close(); }
-});
-
 test("Weiß ich nicht zeigt die Lösung", async () => {
   const s = onboarded(); s.cards["call-01"] = { box: 5, due: "2020-01-01", streak: 1, seen: 2 };
   const { browser, page } = await openApp({ state: s, hash: "#sprechen/thema/call" });
@@ -151,15 +125,6 @@ test("Anhören beendet das Zuhören ohne Fehlermeldung", async () => {
     await practice(page); await page.evaluate(() => { window.__speechHold = true; });
     await speakBtn(page).click(); await page.getByRole("button", { name: "Anhören" }).click();
     await speakBtn(page).waitFor(); assert.equal(await page.locator(".feedback").innerText(), "");
-  } finally { await browser.close(); }
-});
-
-test("neue Sätze kommen an, ohne die laufende Übung zu stören", async () => {
-  const { browser, page } = await openApp({ state: withKey(), ai: [{ __delay: 600, phrases: [{ en: "Look at the camera!", de: "Schau in die Kamera!" }] }], hash: "#sprechen/thema/call" });
-  try {
-    await page.getByRole("button", { name: "Neue Sätze dazu" }).click(); await practice(page);
-    await page.waitForFunction(() => JSON.parse(localStorage.getItem("englisch-app.v1")).custom.length === 1);
-    assert.ok(await speakBtn(page).isVisible());
   } finally { await browser.close(); }
 });
 

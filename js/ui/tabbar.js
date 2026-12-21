@@ -7,7 +7,7 @@ const TABS = [
   { id: "grammatik", label: "Grammatik", icon: "layers" },
 ];
 
-const TAB_OF_ROUTE = { heute: "heute", runde: "heute", anruf: "heute", "wie-sag-ich": "heute", fortschritt: "heute", sprechen: "sprechen", chat: "sprechen", vokabeln: "vokabeln", grammatik: "grammatik" };
+const TAB_OF_ROUTE = { heute: "heute", runde: "heute", anruf: "heute", merken: "heute", fortschritt: "heute", sprechen: "sprechen", chat: "sprechen", vokabeln: "vokabeln", grammatik: "grammatik" };
 
 export function renderTabbar(nav, routeName) {
   clear(nav);

@@ -1,0 +1,67 @@
+// Start der Claude-Seite. Sie läuft auf claude.ai und wird mit „npm run build:partner“ zu einer Datei gebündelt.
+import { h, icon } from "../ui/dom.js";
+import { CONTENT } from "../content.js";
+import { parsePartnerHash, emptyParcel, isEmptyParcel, parcelLink, APP_URL } from "../bridge.js";
+import { abortListening, stopSpeaking } from "../speech.js";
+import { openChat } from "./chat.js";
+import { renderStart, renderHowTo, renderPhrases, renderExplain, renderExercises } from "./pages.js";
+
+const view = document.getElementById("view");
+const titleEl = document.getElementById("title");
+const backEl = document.getElementById("back");
+const parcelEl = document.getElementById("parcel");
+backEl.append(icon("back"));
+
+let leaveHandlers = [];
+let buttons = [];
+
+const ctx = {
+  content: CONTENT,
+  parcel: emptyParcel(),
+  onLeave: (fn) => leaveHandlers.push(fn),
+  setHeader: (title) => { titleEl.textContent = title; },
+  // Nach jeder Änderung: alle Rückwege tragen das aktuelle Päckchen.
+  changed() {
+    const { phrases, words } = ctx.parcel;
+    const n = phrases.length + words.length;
+    const href = isEmptyParcel(ctx.parcel) ? APP_URL : parcelLink(ctx.parcel);
+    for (const b of [...buttons, parcelEl]) b.setAttribute("href", href);
+    parcelEl.textContent = n ? `${n} gemerkt: in die App übernehmen` : "";
+    parcelEl.hidden = !n;
+  },
+  backButton(label) {
+    const link = h("a", { class: "btn primary big", target: "_blank", rel: "noopener", onClick: taken }, label);
+    buttons.push(link);
+    queueMicrotask(ctx.changed);
+    return link;
+  },
+};
+
+// Übernommen: mit einem frischen Päckchen weitermachen, damit nichts doppelt zählt.
+function taken() {
+  setTimeout(() => { Object.assign(ctx.parcel, emptyParcel()); parcelEl.hidden = true; }, 0);
+}
+parcelEl.addEventListener("click", taken);
+
+const VIEWS = {
+  start: renderStart, sagen: renderHowTo, saetze: renderPhrases, erklaeren: renderExplain, uebungen: renderExercises,
+  rolle: (v, c, { id, level }) => openChat(v, c, { roleplayId: id, level }),
+  plaudern: (v, c, { id, level }) => openChat(v, c, { personaId: id, level }),
+};
+
+function render() {
+  const route = parsePartnerHash(location.hash);
+  for (const fn of leaveHandlers) fn();
+  leaveHandlers = [];
+  buttons = [];
+  abortListening();
+  stopSpeaking();
+  document.body.dataset.route = route.kind;
+  backEl.hidden = route.kind === "start";
+  view.replaceChildren();
+  VIEWS[route.kind](view, ctx, route);
+  ctx.changed();
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", render);
+render();
