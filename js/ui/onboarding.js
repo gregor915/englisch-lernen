@@ -1,5 +1,5 @@
 import { h } from "./dom.js";
-import { lakeScene, seasonOf } from "./art.js";
+import { lakeScene, seasonOf, crowdScene } from "./art.js";
 import { focusEditor } from "./focus.js";
 import { claudeButton } from "./partner.js";
 import { micButton } from "./mic.js";
@@ -11,7 +11,7 @@ export function renderOnboarding(view, ctx) {
   ctx.setHeader("Willkommen");
   let step = 0;
   const finish = () => { ctx.state.settings.onboarded = true; ctx.save(); go("#heute"); };
-  const next = () => { step++; draw(); };
+  const next = () => { step++; draw(); window.scrollTo(0, 0); };
 
   const steps = [
     () => [
@@ -19,7 +19,7 @@ export function renderOnboarding(view, ctx) {
       h("h2", { class: "display" }, "Jeden Tag ein bisschen Englisch"),
       h("p", {}, "Hier übst du Englisch vor allem laut: Sätze für die Enkel, für die Familie und für den Alltag in Amerika."),
       h("p", {}, "Jeden Tag gibt es eine kurze Runde mit etwa 10 Minuten. Du entscheidest, was dir wichtig ist."),
-      h("p", {}, "Für jeden Tag, an dem du übst, leuchtet eine Laterne am Steg."),
+      h("p", {}, "Für jeden Tag, an dem du übst, geht eine Laterne am Steg an. Schaffst du dein Wochenziel, leuchtet auch der Leuchtturm."),
       h("button", { class: "btn primary big", type: "button", onClick: next }, "Weiter"),
     ],
     () => [
@@ -29,6 +29,7 @@ export function renderOnboarding(view, ctx) {
       h("button", { class: "btn primary big", type: "button", onClick: next }, "Weiter"),
     ],
     () => [
+      h("div", { class: "scene-card" }, crowdScene()),
       h("h2", {}, "Gespräche mit Claude"),
       h("p", {}, "Mit Lily, Ben, Emily und anderen kannst du frei reden. Claude spielt die Figuren. Dafür brauchst du ein Claude-Konto, ein kostenloses reicht."),
       h("p", {}, "Melde dich am besten gleich einmal an. Danach kommst du hierher zurück."),

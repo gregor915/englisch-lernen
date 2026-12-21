@@ -1,4 +1,4 @@
-// Erzeugt die App-Symbole: weiße Sprechblase mit kirschrotem Mikrofon auf Seeblau.
+// Erzeugt die App-Symbole: der Leuchtturm vom See vor einer leuchtenden Sprechblase.
 import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -6,11 +6,11 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 const svg = ({ radius, scale }) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
   <rect width="512" height="512" rx="${radius}" fill="#1f5f8b"/>
   <g transform="translate(256 256) scale(${scale}) translate(-256 -256)">
-    <path d="M116 92h280a44 44 0 0 1 44 44v196a44 44 0 0 1-44 44H236l-84 66v-66h-36a44 44 0 0 1-44-44V136a44 44 0 0 1 44-44z" fill="#fff"/>
-    <g fill="none" stroke="#c8323c" stroke-width="22" stroke-linecap="round">
-      <rect x="226" y="130" width="60" height="112" rx="30" fill="#c8323c" stroke="none"/>
-      <path d="M190 212a66 66 0 0 0 132 0M256 280v46M220 330h72"/>
-    </g>
+    <path d="M256 62c116 0 196 74 196 172s-80 172-196 172c-22 0-43-3-62-8l-92 52 22-90C84 328 60 284 60 234 60 136 140 62 256 62z" fill="#ffd766"/>
+    <path d="M196 396l18-206h84l18 206z" fill="#c8323c"/><path d="M206 280h100l5 58H201z" fill="#fff6ea"/>
+    <path d="M190 176h132v24H190z" fill="#1b2a35"/><path d="M216 122h80v54h-80z" fill="#fff6ea" stroke="#1b2a35" stroke-width="14"/>
+    <path d="M200 122q56-66 112 0z" fill="#a32630"/>
+    <path d="M168 390h176a14 14 0 0 1 14 14v16H154v-16a14 14 0 0 1 14-14z" fill="#1b2a35"/>
   </g></svg>`;
 
 mkdirSync("icons", { recursive: true });

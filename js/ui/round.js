@@ -6,12 +6,14 @@ import { takeExercises, recordExercise, toItems } from "../lessons.js";
 import { lessonExplanation } from "./grammar.js";
 import { showPartner } from "./partner.js";
 import { missionCard } from "./mission.js";
+import { motif } from "./art.js";
 import { weekScene, weekText } from "./week.js";
 import { lessonById, roleplayById } from "../content.js";
 import { markPracticed, spokenOn, suggestedLesson, markSuggested } from "../progress.js";
 import { go } from "../router.js";
 
 const TITLE = "Heutige Runde";
+const stepArt = (step) => (step.type === "grammar" ? "grammar" : step.type === "roleplay" ? "roleplay" : step.area === "vocab" ? "little-words" : "phrases");
 const stepName = (step) => (step.type === "grammar" ? "Grammatik" : step.type === "roleplay" ? "Ein kleines Gespräch" : step.area === "vocab" ? "Vokabeln" : "Sätze sprechen");
 
 export function startRound(view, ctx) {
@@ -41,7 +43,7 @@ export function startRound(view, ctx) {
   // Kurze Verschnaufpause vor jedem weiteren Schritt.
   const intro = (index) => {
     if (index >= steps.length) { finish(); return; }
-    setChildren(view, h("div", { class: "summary center" },
+    setChildren(view, h("div", { class: "summary center" }, motif(stepArt(steps[index])),
       h("p", { class: "muted" }, `Schritt ${index + 1} von ${steps.length}`),
       h("h2", { class: "display" }, stepName(steps[index])),
       h("button", { class: "btn primary big", type: "button", onClick: () => run(index) }, "Weiter")));

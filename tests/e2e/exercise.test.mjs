@@ -144,7 +144,7 @@ test("gemerkten Satz löschen", async () => {
   const { browser, page } = await openApp({ state: s, hash: "#sprechen/meine" });
   try {
     await page.getByRole("button", { name: "Löschen: Wrong thing" }).click(); await page.getByRole("button", { name: "Löschen", exact: true }).click();
-    await page.getByText("Hier sammeln sich Sätze").waitFor();
+    await page.getByText("Dein eigenes Satzbuch").waitFor();
     const st = await readState(page); assert.deepEqual(st.custom, []); assert.equal(st.cards["c-1"], undefined);
   } finally { await browser.close(); }
 });

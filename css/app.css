@@ -11,11 +11,13 @@
   color-scheme: light dark;
   --lake: #1f5f8b;
   --lake-press: #184d72;
+  --lake-soft: #d9eaf4;
   --on-lake: #ffffff;
   --cherry: #c8323c;
   --cherry-deep: #9f2630;
   --pine: #2a7354;
   --pine-soft: #e0f1e6;
+  --post: #5d4332;
   --honey: #8a5a00;
   --honey-soft: #fdf0cf;
   --ink: #1b2a35;
@@ -31,11 +33,13 @@
   :root {
     --lake: #8cc3e6;
     --lake-press: #a8d2ed;
+    --lake-soft: #24425a;
     --on-lake: #10212c;
     --cherry: #d9434d;
     --cherry-deep: #a32f38;
     --pine: #7fd0a5;
     --pine-soft: #1b3a2e;
+    --post: #b08d72;
     --honey: #f3ca78;
     --honey-soft: #3b311b;
     --ink: #e9eff2;
@@ -92,7 +96,9 @@ svg { display: block; }
   background: var(--bg); border-top: 1px solid var(--line);
 }
 #tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--muted); text-decoration: none; font-size: 0.85rem; }
+#tabs .icon { box-sizing: border-box; width: 60px; height: 30px; padding: 3px 18px; border-radius: 15px; }
 #tabs a[aria-current="page"] { color: var(--lake); font-weight: 700; }
+#tabs a[aria-current="page"] .icon { background: var(--lake-soft); }
 
 /* ---------- Knöpfe und Felder ---------- */
 .btn {
@@ -143,15 +149,16 @@ legend { font-weight: 700; }
 .cover .portrait { width: 104px; height: 104px; }
 .cover .motif { width: 136px; height: 136px; }
 .cover h2 { margin: 0; }
+.cover.empty { padding-top: 24px; }
 
 /* ---------- Heute ---------- */
 .scene { width: 100%; height: auto; }
 .scene text { font-family: var(--plain); }
-[data-route="heute"] #top { position: absolute; inset: 0 0 auto; background: none; color: #1b2a35; }
-[data-route="heute"] #top .icon-btn { background: rgb(255 255 255 / 0.85); color: #1b2a35; }
-[data-route="heute"] #title { font-size: 1.7rem; white-space: normal; }
-[data-route="heute"].night #top { color: #fff; }
-[data-route="heute"] #view { padding-top: 0; }
+:is([data-route="heute"], .partner[data-route="start"]) #top { position: absolute; inset: 0 0 auto; background: none; color: #1b2a35; }
+:is([data-route="heute"], .partner[data-route="start"]) #top .icon-btn { background: rgb(255 255 255 / 0.85); color: #1b2a35; }
+:is([data-route="heute"], .partner[data-route="start"]) #title { font-size: 1.7rem; white-space: normal; }
+:is([data-route="heute"], .partner[data-route="start"]).night #top { color: #fff; }
+:is([data-route="heute"], .partner[data-route="start"]) #view { padding-top: 0; }
 .scene-wrap { margin: 0 -20px; }
 @media (min-width: 620px) { .scene-wrap .scene { border-radius: 0 0 20px 20px; } }
 .week-text { margin: 12px 0 16px; }
@@ -172,6 +179,9 @@ legend { font-weight: 700; }
 .picture-tile:active .motif { transform: scale(0.98); }
 .tiles:not(.three) .picture-tile strong { font: 700 1.15rem/1.25 var(--story); }
 .tiles.three .picture-tile { text-align: center; }
+.tiles.words { gap: 20px 12px; }
+.words strong { font-size: 0.95rem; hyphens: manual; }
+.words .nav-status { justify-content: center; }
 
 /* ---------- Listen ---------- */
 .nav-list { display: grid; }
@@ -182,6 +192,19 @@ legend { font-weight: 700; }
 .nav-status { display: inline-flex; align-items: center; gap: 4px; flex: none; color: var(--muted); font-size: 0.92rem; }
 .nav-status.done { color: var(--pine); font-weight: 700; }
 .nav-status .icon { width: 20px; height: 20px; }
+
+/* Lektionen als Reihe von Laternen: eine Leine verbindet sie, geschaffte leuchten. */
+.lantern { width: 44px; height: 44px; flex: none; }
+.lantern .frame { fill: var(--post); }
+.lantern .glass { fill: var(--surface); stroke: var(--post); stroke-width: 2.4; stroke-linejoin: round; }
+.lantern.lit .glass { fill: #ffcf3f; }
+.path .nav-row { position: relative; border-bottom: 0; }
+.path .nav-row > * { position: relative; }
+.path .nav-row.now .nav-text { flex-basis: calc(100% - 58px); }
+.path .nav-row:not(:last-child)::before { content: ""; position: absolute; left: 21px; top: 50%; height: 100%; width: 2px; background: var(--line); }
+.path .nav-row.now { flex-wrap: wrap; }
+.path .nav-row.now .nav-status { margin-left: 58px; padding: 4px 10px; border-radius: 12px; background: var(--honey-soft); color: var(--ink); font-weight: 700; }
+.path .lantern { background: radial-gradient(circle, var(--bg) 60%, transparent 61%); }
 .share { height: 4px; margin-top: 8px; border-radius: 2px; background: var(--line); overflow: hidden; }
 .share span { display: block; height: 100%; background: var(--pine); }
 ul.plain, ol.story { margin: 0 0 12px; padding: 0; list-style: none; }
@@ -249,7 +272,8 @@ ol.story li.now { background: var(--honey-soft); }
 
 /* ---------- Fortschritt ---------- */
 #view > section { margin-bottom: 32px; }
-.count-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.count-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; padding: 8px 0; font-variant-numeric: tabular-nums; }
+.count-row .bar { flex: 0 0 100%; }
 .week-bar { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 6px 0; color: var(--muted); font-variant-numeric: tabular-nums; }
 .week-bar strong { color: var(--ink); }
 .week-bar.now { color: var(--ink); font-weight: 700; }
@@ -257,7 +281,6 @@ ol.story li.now { background: var(--honey-soft); }
 .week-bar .track span { display: block; height: 100%; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--lake); }
 .milestone { display: flex; align-items: center; gap: 12px; padding: 10px 0; color: var(--muted); }
 .milestone.reached { color: var(--ink); font-weight: 700; }
-.milestone.reached .icon { color: var(--pine); }
 
 /* ---------- Einstellungen, Einrichtung, Dialog ---------- */
 [data-route="einstellungen"] .card { padding: 20px 0; border-bottom: 1px solid var(--line); margin: 0; }

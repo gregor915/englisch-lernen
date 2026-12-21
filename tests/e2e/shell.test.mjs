@@ -119,7 +119,7 @@ test("App in zwei Tabs: nichts wird überschrieben", async () => {
   try {
     const other = await page.context().newPage(); await other.addInitScript(() => sessionStorage.setItem("__seeded", "1")); await other.goto(url + "#einstellungen");
     await other.getByRole("group", { name: "Tage pro Woche" }).getByRole("button", { name: "6" }).click();
-    await page.getByText("0 von 6 Tagen").waitFor();
+    await page.getByText("die erste von 6 Laternen").waitFor();
     await page.getByRole("link", { name: "Einstellungen" }).click(); await page.getByRole("group", { name: "Sprechtempo" }).getByRole("button", { name: "normal" }).click();
     const s = (await readState(page)).settings; assert.equal(s.weeklyGoal, 6); assert.equal(s.voiceRate, "normal");
   } finally { await browser.close(); }

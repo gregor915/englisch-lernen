@@ -17,7 +17,7 @@ test("kurze Runde nur Sprechen ohne KI", async () => {
     for (let i = 0; i < 4; i++) { await mic(page).click(); await page.getByText("Super!").waitFor(); await next(page).click(); }
     await page.getByText("Heute hast du 4 Sätze laut gesagt!").waitFor();
     await page.getByRole("link", { name: "Fertig" }).click();
-    await page.getByText("1 von 4 Tagen").waitFor();
+    await page.getByText("1 von 4 Laternen leuchtet. Noch 3").waitFor();
     await page.getByText("Für heute geschafft").waitFor();
   } finally { await browser.close(); }
 });
@@ -82,6 +82,14 @@ test("Mein Fortschritt", async () => {
     assert.match(await page.locator(".week-bar").last().innerText(), /Diese Woche\s+42/);
     assert.equal(await page.locator(".milestone.reached", { hasText: "100 Sätze laut gesagt" }).count(), 1);
     assert.equal(await page.locator(".milestone.reached", { hasText: "500 Sätze laut gesagt" }).count(), 0);
+  } finally { await browser.close(); }
+});
+
+test("Mein Fortschritt am ersten Tag: keine Reihe aus Nullen", async () => {
+  const { browser, page } = await openApp({ state: onboarded(), hash: "#fortschritt" });
+  try {
+    await page.getByText("Sobald du deine ersten Sätze sprichst").waitFor();
+    assert.equal(await page.locator(".week-bar").count(), 0);
   } finally { await browser.close(); }
 });
 

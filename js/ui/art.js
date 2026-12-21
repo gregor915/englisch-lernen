@@ -1,4 +1,5 @@
 // Gemalte Bilder der App als SVG: Seeszene, Porträts, kleine Motive. Nur eigene, feste Inhalte.
+import { WORD_MOTIFS, SHARED } from "./motifs.js";
 
 const svgEl = (markup, viewBox, label, cls) => {
   const box = document.createElement("div");
@@ -37,7 +38,7 @@ const cloud = (x, y, s, c) => `<path transform="translate(${x} ${y}) scale(${s})
 
 const DAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 
-export function lakeScene({ season = "winter", night = false, days = [], today = -1, goalReached = false, label }) {
+export function lakeScene({ season = "winter", night = false, days = [], today = -1, goalReached = false, people = null, label }) {
   const p = (night ? NIGHT : LAND)[season];
   const tree = season === "winter" || season === "summer" ? pine : leafTree;
   const stars = [[24, 66], [58, 92], [92, 62], [150, 78], [196, 58], [232, 96], [286, 66], [372, 92], [120, 104]];
@@ -61,6 +62,8 @@ export function lakeScene({ season = "winter", night = false, days = [], today =
       <path d="M-9-46 0-53l9 7z" fill="#3a2b22"/>
       <text y="25" text-anchor="middle" font-size="13" font-weight="${i === today ? 700 : 400}" fill="#fff"${i === today ? ' text-decoration="underline"' : ""}>${DAYS[i]}</text></g>`;
   };
+  // Figuren schauen über den Steg, dann ohne Laternen und Jahreszeiten-Deko.
+  const crowd = people && people.map((id, i) => `<g transform="translate(${8 + i * (318 / people.length)} 134) scale(.86)">${PORTRAITS[id].art}</g>`).join("");
   return svgEl(`
     <rect width="400" height="260" fill="${p.sky}"/>
     <path d="M0 132q100-26 200-8t200-6v60H0z" fill="${p.glow}"/>
@@ -70,17 +73,18 @@ export function lakeScene({ season = "winter", night = false, days = [], today =
     <path d="M0 160h400v100H0z" fill="${p.lake}"/>
     <g fill="none" stroke="${p.wave}" stroke-width="2.4" stroke-linecap="round"><path d="M176 172q8-5 16 0t16 0M262 182q8-5 16 0t16 0M210 194q8-5 16 0t16 0M150 190q6-4 12 0"/></g>
     <path d="M0 164q60-10 122 8 26 10 8 20-60 16-130 12z" fill="${p.dune2}"/>
-    ${season === "summer" ? extra : ""}${season === "summer" ? "" : extra}
+    ${people ? "" : extra}
     ${beam}
     <g>
       <path d="M336 210l5-88h22l5 88z" fill="#c8323c"/><path d="M338.600 166h26.800l1.400 22h-29.600z" fill="#fff6ea"/>
-      <path d="M334 118h36v6h-36z" fill="#23323d"/><path d="M342 98h20v20h-20z" fill="${night || goalReached ? "#ffd766" : "#fff6ea"}" stroke="#23323d" stroke-width="2.400"/>
+      <path d="M334 118h36v6h-36z" fill="#23323d"/><path d="M342 98h20v20h-20z" fill="${goalReached ? "#ffd766" : night ? "#8fa3b0" : "#fff6ea"}" stroke="#23323d" stroke-width="2.400"/>
       <path d="M338 98q14-16 28 0z" fill="#a32630"/><path d="M349 196h6v14h-6z" fill="#23323d"/><circle cx="352" cy="140" r="3.600" fill="#23323d"/>
     </g>
     ${flakes}
+    ${crowd ?? ""}
     <path d="M0 214h400v12H0z" fill="${night ? "#6b4c39" : "#a8744c"}"/><path d="M0 226h400v34H0z" fill="${night ? "#4b3528" : "#8a5b39"}"/>
     ${p.cap ? `<path d="M0 211q50-5 100 0t100 0 100 0 100 0v5H0z" fill="${p.cap}"/>` : `<path d="M0 214h400v3H0z" fill="#fff" opacity=".22"/>`}
-    ${DAYS.map((_, i) => lantern(i)).join("")}`, "0 0 400 260", label, "scene");
+    ${people ? "" : DAYS.map((_, i) => lantern(i)).join("")}`, people ? "0 22 400 212" : "0 0 400 260", label, "scene");
 }
 
 /* ---------- Porträts ---------- */
@@ -113,6 +117,9 @@ export function portrait(id, label) {
 
 const small = (id, x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${PORTRAITS[id].art}</g>`;
 const MOTIFS = {
+  ...WORD_MOTIFS,
+  family: ["#c9def0", small("emily", 22, -4, 0.62) + small("neighbor", 44, 6, 0.6) + small("lily", -4, 34, 0.62) + small("ben", 34, 38, 0.6)],
+  grammar: ["#1f3f5c", `<circle cx="48" cy="50" r="34" fill="#ffd766" opacity=".3"/><path d="M45 74h6v22h-6z" fill="#3a2b22"/><path d="M28 32h40l-7 42H35z" fill="#ffcf3f" stroke="#3a2b22" stroke-width="4" stroke-linejoin="round"/><path d="M24 32 48 14l24 18z" fill="#3a2b22"/><path d="M48 44q9 10 6 17-6 7-12 0-3-7 6-17z" fill="#fff6d8"/>`],
   // Bereich „Sprechen“
   phrases: ["#cfe6f3", `<path d="M14 22h44a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H34L20 70V58h-6a8 8 0 0 1-8-8V30a8 8 0 0 1 8-8z" fill="#1f5f8b"/><path d="M16 34h38M16 46h26" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M48 44h34a8 8 0 0 1 8 8v16a8 8 0 0 1-8 8h-4v10L66 76H48a8 8 0 0 1-8-8V52a8 8 0 0 1 8-8z" fill="#ffcf5c"/><path d="M52 60h26" stroke="#7a4a12" stroke-width="5" stroke-linecap="round"/>`],
   roleplay: ["#f9d2cc", `<path d="M20 40h42v26a14 14 0 0 1-14 14H34a14 14 0 0 1-14-14z" fill="#fff"/><path d="M62 46h7a9 9 0 0 1 0 18h-7" fill="none" stroke="#fff" stroke-width="7"/><path d="M20 48h42v8H20z" fill="#c8323c"/><path d="M32 32q-6-7 0-14M46 32q-6-7 0-14" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="44" cy="84" rx="34" ry="5" fill="#e6aaa2"/>`],
@@ -140,7 +147,19 @@ const MOTIFS = {
 };
 
 export function motif(id) {
-  const [color, art] = MOTIFS[id];
+  const [color, art] = MOTIFS[id] ?? MOTIFS[SHARED[id]];
   const clip = `m-${id}-${clipCount++}`;
   return svgEl(`<clipPath id="${clip}"><rect width="96" height="96" rx="16"/></clipPath><g clip-path="url(#${clip})"><rect width="96" height="96" fill="${color}"/>${art}</g>`, "0 0 96 96", null, "motif");
+}
+
+// Laterne vom Steg: leuchtet, wenn etwas geschafft ist.
+export const lantern = (lit) => svgEl(`
+  ${lit ? `<circle cx="22" cy="22" r="20" fill="#ffd766" opacity=".4"/>` : ""}
+  <path class="glass" d="M11 14h22l-3.500 21h-15z"/>
+  <path class="frame" d="M9 14 22 5l13 9zM14 35h16v3.500H14z"/>`, "0 0 44 44", null, `lantern${lit ? " lit" : ""}`);
+
+// Alle Gesprächspartner auf dem Steg, für die Startseite der Gespräche.
+export function crowdScene() {
+  const now = new Date();
+  return lakeScene({ season: seasonOf(now.getMonth() + 1), night: isNight(now.getHours()), people: ["lily", "ben", "emily", "neighbor"] });
 }

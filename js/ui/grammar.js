@@ -1,6 +1,7 @@
 // Bereich „Grammatik“: Lektionen in fester Reihenfolge.
 import { h, setChildren } from "./dom.js";
 import { navRow, listenRow } from "./rows.js";
+import { lantern } from "./art.js";
 import { runExercises } from "./exercise.js";
 import { takeExercises, recordExercise, restartLesson, toItems } from "../lessons.js";
 import { claudeButton } from "./partner.js";
@@ -19,9 +20,9 @@ function renderList(view, ctx) {
   const next = content.lessons.find((l) => !state.grammar[l.id]?.done);
   setChildren(view, [[1, "Basis"], [2, "Aufbau"]].map(([level, title]) => [
     h("h2", {}, title),
-    h("div", { class: "nav-list" }, content.lessons.filter((l) => l.level === level).map((l) => {
+    h("div", { class: "nav-list path" }, content.lessons.filter((l) => l.level === level).map((l) => {
       const done = !!state.grammar[l.id]?.done;
-      return navRow({ href: `#grammatik/lektion/${l.id}`, title: l.title, sub: l.short, status: done ? "Geschafft" : l === next ? "Als Nächstes" : null, done });
+      return navRow({ href: `#grammatik/lektion/${l.id}`, title: l.title, sub: l.short, art: lantern(done), now: l === next, status: done ? "Geschafft" : l === next ? "Als Nächstes" : null, done });
     }))]));
 }
 

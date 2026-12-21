@@ -4,7 +4,7 @@ import { navRow, listenRow } from "./rows.js";
 import { itemsForCards, runExercises } from "./exercise.js";
 import { dueIds, unseenIds, isKnown } from "../srs.js";
 import { deleteCustom } from "./rows.js";
-import { motif, portrait } from "./art.js";
+import { motif, portrait, crowdScene } from "./art.js";
 import { claudeButton } from "./partner.js";
 import { speak, stopSpeaking, rateFor } from "../speech.js";
 import { topicById } from "../content.js";
@@ -59,7 +59,7 @@ function renderTopics(view, ctx) {
     h("div", { class: "nav-list" }, ctx.content.topics.filter((t) => t.group === group.id).map((t) => {
       const cards = topicCards(ctx, t.id);
       const known = knownIn(ctx, cards);
-      return navRow({ href: `#sprechen/thema/${t.id}`, title: t.title, status: `${known} von ${cards.length}`, done: known === cards.length });
+      return navRow({ href: `#sprechen/thema/${t.id}`, title: t.title, art: motif(t.id), status: `${known} von ${cards.length}`, share: known / cards.length, done: known === cards.length });
     }))]));
 }
 
@@ -93,7 +93,7 @@ function renderRoleplays(view, ctx) {
 
 function renderPersonas(view, ctx) {
   ctx.setHeader("Plaudern", "#sprechen");
-  setChildren(view, h("div", { class: "nav-list" }, Object.values(ctx.content.personas).map((p) =>
+  setChildren(view, h("div", { class: "scene-card" }, crowdScene()), h("div", { class: "nav-list" }, Object.values(ctx.content.personas).map((p) =>
     navRow({ href: `#chat/${p.id}`, title: p.name, sub: p.roleDe, art: portrait(p.id) }))));
 }
 
@@ -101,7 +101,9 @@ function renderMine(view, ctx) {
   ctx.setHeader("Meine Sätze", "#sprechen");
   const cards = ctx.state.custom;
   if (!cards.length) {
-    setChildren(view, h("p", {}, "Hier sammeln sich Sätze, die du dir merkst – aus Gesprächen und aus „Wie sag ich …?“."), claudeButton(ctx, { kind: "sagen", label: "Wie sag ich …? öffnen" }));
+    setChildren(view, h("div", { class: "cover empty" }, motif("mine"), h("h2", {}, "Dein eigenes Satzbuch"),
+      h("p", {}, "Fällt dir im Alltag ein Satz ein, den du auf Englisch sagen möchtest? Frag danach und merk ihn dir. Dann übst du ihn hier."),
+      claudeButton(ctx, { kind: "sagen", label: "Wie sag ich …?", cls: "btn primary" })));
     return;
   }
   setChildren(view,

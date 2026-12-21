@@ -22,7 +22,7 @@ export const VOCAB_GROUPS = [
   { id: "feelings", title: "Gefühle" },
   { id: "hobbies", title: "Freizeit & Sport" },
   { id: "verbs", title: "Wichtige Verben" },
-  { id: "phrasal", title: "Phrasal Verbs (get up, pick up …)" },
+  { id: "phrasal", title: "Verben wie „get up“" },
   { id: "adjectives", title: "Eigenschaften" },
   { id: "little-words", title: "Kleine Wörter" },
   { id: "holidays", title: "Feste & Feiern" },

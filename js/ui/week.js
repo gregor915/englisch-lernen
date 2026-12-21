@@ -4,7 +4,9 @@ import { weekDays } from "../dates.js";
 
 export function weekText(ctx) {
   const { done, goal } = weekProgress(ctx.state, ctx.today());
-  return done >= goal ? `Wochenziel erreicht: ${done} von ${goal} Tagen!` : `${done} von ${goal} Tagen geschafft`;
+  if (done >= goal) return "Wochenziel geschafft: Der Leuchtturm leuchtet!";
+  if (!done) return `Übe heute und zünde die erste von ${goal} Laternen an.`;
+  return `${done} von ${goal} Laternen ${done === 1 ? "leuchtet" : "leuchten"}. Noch ${goal - done}, dann geht der Leuchtturm an.`;
 }
 
 // Der Steg am See: Jeder Übungstag lässt eine Laterne leuchten, das Wochenziel den Leuchtturm.

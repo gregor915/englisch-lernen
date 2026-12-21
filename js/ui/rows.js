@@ -4,8 +4,8 @@ import { removeCustom } from "../custom.js";
 import { speak, rateFor } from "../speech.js";
 
 // Zeile in einer Auswahlliste (führt weiter). `share` (0–1) zeigt den Fortschritt als Linie.
-export function navRow({ href, title, sub, status, done, art, share }) {
-  return h("a", { class: "nav-row", href }, art,
+export function navRow({ href, title, sub, status, done, art, share, now }) {
+  return h("a", { class: "nav-row" + (now ? " now" : ""), href }, art,
     h("span", { class: "nav-text" }, h("strong", {}, title.replace(/ …/g, "\u00a0…")), sub && h("span", { class: "muted small" }, sub),
       share > 0 && h("span", { class: "share", "aria-hidden": "true" }, h("span", { style: `width:${share * 100}%` }))),
     status && h("span", { class: "nav-status" + (done ? " done" : "") }, done && icon("check"), status));

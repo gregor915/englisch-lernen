@@ -1,8 +1,9 @@
 // Bereich „Vokabeln“: Wortgruppen mit Fortschritt.
-import { h, setChildren } from "./dom.js";
-import { navRow, listenRow, deleteCustom } from "./rows.js";
+import { h, icon, setChildren } from "./dom.js";
+import { listenRow, deleteCustom } from "./rows.js";
 import { runExercises } from "./exercise.js";
 import { pickPractice } from "./speak.js";
+import { motif } from "./art.js";
 import { isKnown } from "../srs.js";
 
 export function renderVocab(view, ctx, params) {
@@ -15,9 +16,11 @@ export function renderVocab(view, ctx, params) {
   const group = params[0] === "gruppe" && groups.find((g) => g.id === params[1]);
   if (!group) {
     ctx.setHeader("Vokabeln");
-    setChildren(view, h("div", { class: "nav-list" }, groups.map((g) => {
+    setChildren(view, h("div", { class: "tiles three words" }, groups.map((g) => {
       const words = wordsOf(g);
-      return navRow({ href: `#vokabeln/gruppe/${g.id}`, title: g.title, status: `${known(words)} von ${words.length}`, share: known(words) / words.length, done: known(words) === words.length });
+      const k = known(words);
+      return h("a", { class: "picture-tile", href: `#vokabeln/gruppe/${g.id}` }, motif(g.id), h("strong", {}, g.title),
+        h("span", { class: "nav-status" + (k === words.length ? " done" : "") }, k === words.length && icon("check"), `${k} von ${words.length}`));
     })));
     return;
   }
