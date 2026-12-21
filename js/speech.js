@@ -1,0 +1,157 @@
+// Spracherkennung (Web Speech API) und Vorlesen (Aufnahmen, sonst Handystimme).
+import { clipUrl } from "./clips.js";
+
+export class SpeechError extends Error {
+  constructor(code) { super(code); this.name = "SpeechError"; this.code = code; }
+}
+
+const Recognition = () => globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
+let current = null;
+
+export function recognitionAvailable() {
+  return !!Recognition();
+}
+
+const ERROR_CODES = { "not-allowed": "not-allowed", "service-not-allowed": "not-allowed", "audio-capture": "not-allowed", "no-speech": "no-speech", network: "network", aborted: "aborted" };
+
+const MAX_LISTEN = 15000; // danach selbst beenden
+const GRACE = 2500; // so lange darf die Erkennung zum Auswerten brauchen
+
+export function listen({ lang = "en-US", onPartial } = {}) {
+  return new Promise((resolve, reject) => {
+    const R = Recognition();
+    if (!R) { reject(new SpeechError("unsupported")); return; }
+    abortListening();
+    const rec = new R();
+    let segments = []; // Endergebnisse, je Abschnitt eine Liste von Alternativen
+    let partial = "";
+    let settled = false;
+    let timer = null;
+
+    const finish = (fn) => { if (settled) return; settled = true; clearTimeout(timer); if (current === session) current = null; fn(); };
+    const heard = () => {
+      if (segments.length) {
+        const rest = segments.slice(1).map((s) => s[0]);
+        return segments[0].map((first) => rest.reduce(joinText, first));
+      }
+      return partial.trim() ? [partial.trim()] : null;
+    };
+    const conclude = () => { const alts = heard(); finish(() => (alts ? resolve(alts) : reject(new SpeechError("no-speech")))); };
+    // Manche Geräte melden das Ende nie: nach kurzer Frist selbst abschließen.
+    const stop = () => {
+      if (settled) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => { quiet(() => rec.abort()); conclude(); }, GRACE);
+      quiet(() => rec.stop());
+    };
+    const abort = () => { finish(() => reject(new SpeechError("aborted"))); quiet(() => rec.abort()); };
+    const session = { stop, abort };
+
+    rec.lang = lang;
+    rec.interimResults = true;
+    rec.maxAlternatives = 5;
+    rec.continuous = false;
+    rec.onresult = (event) => {
+      const finals = [];
+      for (const result of Array.from(event.results)) {
+        const alts = Array.from(result, (r) => r.transcript.trim()).filter(Boolean);
+        if (!alts.length) continue;
+        if (result.isFinal) finals.push(alts);
+        else { partial = alts[0]; onPartial?.(partial); }
+      }
+      if (finals.length) segments = finals;
+    };
+    rec.onerror = (event) => {
+      if (event.error === "no-speech" && heard()) return;
+      finish(() => reject(new SpeechError(ERROR_CODES[event.error] ?? "other")));
+    };
+    rec.onend = conclude;
+    current = session;
+    timer = setTimeout(stop, MAX_LISTEN);
+    try { rec.start(); } catch { finish(() => reject(new SpeechError("other"))); }
+  });
+}
+
+const quiet = (fn) => { try { fn(); } catch { /* Erkennung war schon beendet */ } };
+
+// Android wiederholt manchmal den bisherigen Text im nächsten Abschnitt.
+function joinText(a, b) {
+  const la = a.toLowerCase(), lb = b.toLowerCase();
+  if (lb.startsWith(la)) return b;
+  if (la.endsWith(lb)) return a;
+  return `${a} ${b}`;
+}
+
+// Beenden und auswerten, was bisher gehört wurde.
+export function stopListening() {
+  current?.stop();
+}
+
+// Abbrechen und verwerfen.
+export function abortListening() {
+  current?.abort();
+}
+
+function pickVoice(lang) {
+  const voices = globalThis.speechSynthesis?.getVoices?.() ?? [];
+  const exact = voices.filter((v) => v.lang?.replace("_", "-") === lang);
+  return exact.find((v) => /google/i.test(v.name)) ?? exact[0] ?? voices.find((v) => v.lang?.startsWith(lang.slice(0, 2)));
+}
+
+// Liest vor: feste Texte als Aufnahme, alles andere mit der Stimme des Handys.
+export function speak(text, { rate = 1, pitch = 1, lang = "en-US" } = {}) {
+  if (!text) return Promise.resolve();
+  abortListening(); // nie in das offene Mikrofon sprechen
+  stopSpeaking();
+  const url = lang === "en-US" && pitch === 1 && globalThis.Audio ? clipUrl(text) : null;
+  return url ? playClip(url, rate).catch(() => synthesize(text, { rate, pitch, lang })) : synthesize(text, { rate, pitch, lang });
+}
+
+let clip = null;
+
+function playClip(url, rate) {
+  return new Promise((resolve, reject) => {
+    const audio = new Audio(url);
+    clip = { audio, resolve };
+    audio.preservesPitch = true;
+    audio.playbackRate = rate >= 1 ? 1 : rate >= 0.7 ? 0.85 : 0.65; // die Aufnahmen sind schon deutlich gesprochen
+    audio.onended = () => resolve();
+    audio.onerror = () => reject(new Error("clip"));
+    // „AbortError“ heißt: absichtlich gestoppt – dann nicht noch einmal vorlesen.
+    audio.play().catch((err) => (err?.name === "AbortError" ? resolve() : reject(err)));
+  });
+}
+
+function synthesize(text, { rate, pitch, lang }) {
+  return new Promise((resolve) => {
+    const synth = globalThis.speechSynthesis;
+    if (!synth) { resolve(); return; }
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang; u.rate = rate; u.pitch = pitch;
+    const voice = pickVoice(lang);
+    if (voice) u.voice = voice;
+    const fallback = setTimeout(resolve, 2000 + text.length * 120);
+    u.onend = u.onerror = () => { clearTimeout(fallback); resolve(); };
+    synth.speak(u);
+  });
+}
+
+export function stopSpeaking() {
+  if (clip) { const { audio, resolve } = clip; clip = null; audio.onerror = null; audio.pause(); resolve(); }
+  globalThis.speechSynthesis?.cancel?.();
+}
+
+export const rateFor = (settings) => (settings.voiceRate === "normal" ? 1 : 0.75);
+
+const MESSAGES = {
+  unsupported: "Dieses Gerät kann hier keine Sprache erkennen. Öffne die App bitte in Chrome – du kannst die Antwort auch tippen.",
+  "not-allowed": "Das Mikrofon ist nicht erlaubt. Du kannst die Antwort auch tippen – oder das Mikrofon in Chrome erlauben.",
+  "no-speech": "Ich habe nichts gehört. Tippe nochmal auf Sprechen.",
+  network: "Für die Spracherkennung braucht das Handy Internet. Bitte prüfe die Verbindung.",
+  aborted: "Das Zuhören wurde abgebrochen. Tippe nochmal auf Sprechen.",
+  other: "Das hat nicht geklappt. Tippe nochmal auf Sprechen.",
+};
+
+export function speechErrorMessage(code) {
+  return MESSAGES[code] ?? MESSAGES.other;
+}
