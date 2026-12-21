@@ -1,7 +1,8 @@
 // Die kleinen Seiten neben dem Gespräch: Übersicht, „Wie sag ich …?“, neue Sätze, einfachere Erklärung, neue Übungen.
 import { h, icon, setChildren } from "../ui/dom.js";
-import { portrait, crowdScene, isNight } from "../ui/art.js";
+import { portrait, crowdScene, skyNow } from "../ui/art.js";
 import { navRow } from "../ui/rows.js";
+import { enText } from "../ui/follow.js";
 import { voiceInput } from "./voice.js";
 import { howToSay, explainAgain, generatePhrases, generateExercises, aiErrorMessage } from "./ask.js";
 import { cleanExercises } from "../lessons.js";
@@ -11,17 +12,17 @@ import { partnerHash } from "../bridge.js";
 
 const RATE = 0.85;
 const listen = (en) => h("button", { class: "icon-btn", type: "button", "aria-label": `Anhören: ${en}`, onClick: () => speak(en, { rate: RATE }) }, icon("speaker"));
-const row = ({ en, de }) => h("li", { class: "listen-row" }, listen(en), h("span", { class: "nav-text" }, h("span", { class: "en" }, en), h("span", { class: "de small" }, de)));
+const row = ({ en, de }) => h("li", { class: "listen-row" }, listen(en), h("span", { class: "nav-text" }, enText(en), h("span", { class: "de small" }, de)));
 
 export function renderStart(view, ctx, { level }) {
   ctx.setHeader("Sprich mit Claude");
-  document.body.classList.toggle("night", isNight(new Date().getHours()));
+  document.body.classList.toggle("night", skyNow().phase === "night");
   setChildren(view,
-    h("div", { class: "scene-wrap" }, crowdScene()),
-    h("h2", { class: "week-text" }, "Mit wem möchtest du heute reden?"),
+    h("div", { class: "scene-wrap" }, crowdScene({ deep: true })),
+    h("div", { class: "sheet" }, h("h2", {}, "Mit wem möchtest du heute reden?"),
     h("div", { class: "nav-list" }, Object.values(ctx.content.personas).map((p) => navRow({ href: partnerHash("plaudern", p.id, level), title: p.name, sub: p.roleDe, art: portrait(p.id) }))),
     h("a", { class: "btn big", href: partnerHash("sagen", "", level) }, "Wie sag ich …?"),
-    h("p", { class: "muted small" }, "Die Gespräche laufen über dein eigenes Claude-Konto. Ein kostenloses reicht. Alle Rollenspiele findest du in der App."));
+    h("p", { class: "muted small" }, "Die Gespräche laufen über dein eigenes Claude-Konto. Ein kostenloses reicht. Alle Rollenspiele findest du in der App.")));
 }
 
 export function renderHowTo(view, ctx) {
@@ -33,7 +34,7 @@ export function renderHowTo(view, ctx) {
     const save = h("button", { class: "btn", type: "button", onClick: () => { ctx.parcel.phrases.push({ en, de }); ctx.changed(); save.disabled = true; save.textContent = "Gemerkt"; } }, "Merken");
     return h("section", { class: "card" },
       label && h("p", { class: "muted small" }, label),
-      h("p", { class: "en big" }, en),
+      enText(en, "big", "p"),
       h("div", { class: "row" }, h("button", { class: "btn", type: "button", onClick: () => speak(en, { rate: RATE }) }, icon("speaker"), "Anhören"), save));
   };
   async function ask(german) {

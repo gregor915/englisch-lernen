@@ -5,6 +5,11 @@ export class SpeechError extends Error {
   constructor(code) { super(code); this.name = "SpeechError"; this.code = code; }
 }
 
+// Meldet, wann eine Stimme zu hören ist: „start“ mit Text und Fortschritt (0–1), „end“ danach.
+export const voice = new EventTarget();
+const announce = (text, progress) => voice.dispatchEvent(new CustomEvent("start", { detail: { text, progress } }));
+const silence = () => voice.dispatchEvent(new Event("end"));
+
 const Recognition = () => globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
 let current = null;
 
@@ -104,17 +109,21 @@ export function speak(text, { rate = 1, pitch = 1, lang = "en-US" } = {}) {
   abortListening(); // nie in das offene Mikrofon sprechen
   stopSpeaking();
   const url = lang === "en-US" && pitch === 1 && globalThis.Audio ? clipUrl(text) : null;
-  return url ? playClip(url, rate).catch(() => synthesize(text, { rate, pitch, lang })) : synthesize(text, { rate, pitch, lang });
+  const mine = ++turn;
+  const spoken = url ? playClip(text, url, rate).catch(() => synthesize(text, { rate, pitch, lang })) : synthesize(text, { rate, pitch, lang });
+  return spoken.finally(() => { if (mine === turn) silence(); });
 }
 
 let clip = null;
+let turn = 0; // nur die letzte Stimme meldet ihr Ende
 
-function playClip(url, rate) {
+function playClip(text, url, rate) {
   return new Promise((resolve, reject) => {
     const audio = new Audio(url);
     clip = { audio, resolve };
     audio.preservesPitch = true;
     audio.playbackRate = rate >= 1 ? 1 : rate >= 0.7 ? 0.85 : 0.65; // die Aufnahmen sind schon deutlich gesprochen
+    audio.onplaying = () => { if (clip?.audio === audio) announce(text, () => (audio.duration ? audio.currentTime / audio.duration : 0)); };
     audio.onended = () => resolve();
     audio.onerror = () => reject(new Error("clip"));
     // „AbortError“ heißt: absichtlich gestoppt – dann nicht noch einmal vorlesen.
@@ -131,6 +140,9 @@ function synthesize(text, { rate, pitch, lang }) {
     const voice = pickVoice(lang);
     if (voice) u.voice = voice;
     const fallback = setTimeout(resolve, 2000 + text.length * 120);
+    // Handystimmen melden selten jedes Wort, darum wird die Dauer geschätzt.
+    const length = 350 + (text.length * 62) / rate;
+    u.onstart = () => { const t0 = performance.now(); announce(text, () => Math.min(0.999, (performance.now() - t0) / length)); };
     u.onend = u.onerror = () => { clearTimeout(fallback); resolve(); };
     synth.speak(u);
   });
@@ -139,6 +151,7 @@ function synthesize(text, { rate, pitch, lang }) {
 export function stopSpeaking() {
   if (clip) { const { audio, resolve } = clip; clip = null; audio.onerror = null; audio.pause(); resolve(); }
   globalThis.speechSynthesis?.cancel?.();
+  silence();
 }
 
 export const rateFor = (settings) => (settings.voiceRate === "normal" ? 1 : 0.75);

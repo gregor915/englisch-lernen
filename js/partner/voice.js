@@ -6,11 +6,11 @@ import { recognitionAvailable, speechErrorMessage } from "../speech.js";
 const KEYBOARD = "Tippe in das Feld und dann auf das kleine Mikrofon deiner Tastatur. So kannst du auch hier sprechen.";
 let blocked = false; // gilt, bis die Seite neu geladen wird
 
-export function voiceInput({ id, label, button, lang = "en-US", open = false, onText, onError }) {
+export function voiceInput({ id, label, button, lang = "en-US", open = false, onText, onError, onListening, onPartial }) {
   const typing = typeBox({ id, label, button, open, canSubmit: () => !mic.dataset.busy, onSubmit: onText });
   const useKeyboard = () => { blocked = true; mic.hidden = true; typing.show(); };
   const mic = micButton({
-    lang,
+    lang, onListening, onPartial,
     onResult: (alternatives) => onText(alternatives[0]),
     onError: (code) => {
       if (code !== "not-allowed" && code !== "unsupported") { onError(speechErrorMessage(code)); return; }

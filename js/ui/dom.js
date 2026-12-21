@@ -43,6 +43,7 @@ const PATHS = {
   speaker: "M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14",
   slow: "M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7",
   back: "M15 18l-6-6 6-6",
+  next: "M9 18l6-6-6-6",
   close: "M18 6 6 18M6 6l12 12",
   check: "M20 6 9 17l-5-5",
   video: "M23 7l-7 5 7 5zM1 5h15v14H1z",

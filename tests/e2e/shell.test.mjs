@@ -9,11 +9,12 @@ test("Ersteinrichtung führt zu Heute", async () => {
   try {
     await page.waitForURL(/#start$/);
     await page.getByRole("button", { name: "Weiter" }).click();
-    await page.getByRole("button", { name: "Weiter" }).click();
-    await page.getByRole("link", { name: "Claude öffnen und anmelden" }).waitFor();
-    await page.getByRole("button", { name: "Weiter" }).click();
     await page.getByRole("button", { name: "Sprechen" }).click();
     await page.getByText("Super, das hat geklappt!").waitFor();
+    await page.getByRole("button", { name: "Weiter" }).click();
+    await page.getByRole("button", { name: "Überspringen" }).click();
+    await page.getByRole("button", { name: "Weiter" }).click();
+    await page.getByRole("link", { name: "Claude öffnen und anmelden" }).waitFor();
     await page.getByRole("button", { name: "Los geht's" }).click();
     await page.waitForURL(/#heute$/);
     await page.getByRole("link", { name: /Heutige Runde/ }).waitFor();

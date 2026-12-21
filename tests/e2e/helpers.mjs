@@ -42,7 +42,10 @@ function installMocks() {
     constructor() { this.lang = "en-US"; this.onresult = null; this.onerror = null; this.onend = null; }
     start() {
       setTimeout(() => {
-        if (window.__speechHold) return; // Nutzerin spricht noch
+        if (window.__speechHold) { // Nutzerin spricht noch, erste Wörter kommen schon an
+          if (typeof window.__speechHold === "string") this.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: window.__speechHold, confidence: 0.5 }], { isFinal: false })] });
+          return;
+        }
         const next = window.__speechQueue.shift();
         if (next && !Array.isArray(next)) { this.onerror?.({ error: next.error }); this.onend?.(); return; }
         if (!next) { this.onerror?.({ error: "no-speech" }); this.onend?.(); return; }
@@ -60,15 +63,15 @@ function installMocks() {
     speaking: false,
     getVoices: () => [],
     cancel() {},
-    speak(u) { window.__spoken.push(u.text); setTimeout(() => u.onend?.(), 10); },
+    speak(u) { window.__spoken.push(u.text); u.onstart?.(); setTimeout(() => u.onend?.(), window.__speakMs ?? 10); },
   };
   Object.defineProperty(window, "speechSynthesis", { value: fakeSynth, configurable: true });
 }
 
-async function openPage({ state, speech, viewport, path, init, arg }) {
+async function openPage({ state, speech, viewport, path, init, arg, calm }) {
   const url = await startServer();
   const browser = await chromium.launch();
-  const context = await browser.newContext({ ...devices["Pixel 7"], ...(viewport ? { viewport } : {}) });
+  const context = await browser.newContext({ ...devices["Pixel 7"], ...(viewport ? { viewport } : {}), ...(calm ? { reducedMotion: "reduce" } : {}) });
   await context.addInitScript(installMocks);
   await context.addInitScript(({ speech }) => { window.__speechQueue = speech; }, { speech });
   if (state) await context.addInitScript(({ s }) => { if (!sessionStorage.getItem("__seeded")) { localStorage.setItem("englisch-app.v1", JSON.stringify(s)); sessionStorage.setItem("__seeded", "1"); } }, { s: state });
@@ -80,7 +83,7 @@ async function openPage({ state, speech, viewport, path, init, arg }) {
   return { browser, page, url };
 }
 
-export const openApp = ({ state, speech = [], hash = "", viewport } = {}) => openPage({ state, speech, viewport, path: hash });
+export const openApp = ({ state, speech = [], hash = "", viewport, calm } = {}) => openPage({ state, speech, viewport, calm, path: hash });
 
 // Die Claude-Seite, wie sie auf claude.ai läuft. `ai`: Antworten der Reihe nach, { __error } für Fehler; null = nicht angemeldet.
 let built = null;

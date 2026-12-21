@@ -1,6 +1,7 @@
 // Fortschritt: Wochenziel, Mission, Zähler, Fehler-Themen, Meilensteine.
 import { addDays, daysBetween, isoWeekKey, weekDays } from "./dates.js";
 import { isKnown } from "./srs.js";
+import { levelOf } from "./level.js";
 
 // Auch freies Üben zählt als Übungstag, nicht nur die Tagesrunde.
 const SPOKEN_FOR_DAY = 10;
@@ -96,9 +97,8 @@ export function areaCounts(state, content) {
 export function chatLevel(state, content) {
   const lessonsDone = Object.values(state.grammar).filter((g) => g?.done).length;
   const { phrasesKnown } = areaCounts(state, content);
-  if (lessonsDone >= 16 || phrasesKnown >= 250) return 3;
-  if (lessonsDone >= 8 || phrasesKnown >= 100) return 2;
-  return 1;
+  const learned = lessonsDone >= 16 || phrasesKnown >= 250 ? 3 : lessonsDone >= 8 || phrasesKnown >= 100 ? 2 : 1;
+  return Math.max(learned, Math.floor((levelOf(state, "speak") + levelOf(state, "listen")) / 2));
 }
 
 export const MILESTONES = [

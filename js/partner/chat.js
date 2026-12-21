@@ -1,6 +1,8 @@
 // Gespräch mit einer Figur (Claude): Rollenspiel oder freies Plaudern.
 import { h, icon, setChildren } from "../ui/dom.js";
-import { portrait } from "../ui/art.js";
+import { callStage } from "../ui/stage.js";
+import { enText } from "../ui/follow.js";
+import { burst, buzz } from "../ui/motion.js";
 import { chatTurn, suggestReplies, aiErrorMessage } from "./ask.js";
 import { voiceInput } from "./voice.js";
 import { speak, stopSpeaking } from "../speech.js";
@@ -24,21 +26,24 @@ export function openChat(view, ctx, { personaId, roleplayId, level = 1 }) {
   let ended = false;
   ctx.onLeave(() => { alive = false; stopSpeaking(); });
 
+  const stage = callStage(persona, { onLeave: ctx.onLeave, sub: persona.roleDe });
   const voice = { rate: RATE, pitch: persona.pitch };
   const log = h("div", { class: "chat", role: "log", "aria-label": "Gespräch" });
   const line = h("div", { class: "note", role: "status" });
   const controls = h("div", { class: "chat-controls" });
+  const ghost = h("div", { class: "bubble me ghost", hidden: true, "aria-hidden": "true" }, h("p")); // was gerade gehört wird
   const add = (node) => { log.append(node); scrollDown(); return node; };
   const scrollDown = () => window.scrollTo(0, document.documentElement.scrollHeight);
 
   const theirs = (text, de) => {
+    stage.says(text);
     const translation = de && h("p", { class: "de small", hidden: true }, de);
-    return h("div", { class: "them-row" }, portrait(persona.id), h("div", { class: "bubble them" },
-      h("p", {}, text),
+    return h("div", { class: "bubble them" },
+      enText(text, "", "p"),
       h("div", { class: "row tight" },
         h("button", { class: "icon-btn", type: "button", "aria-label": "Anhören", onClick: () => speak(text, voice) }, icon("speaker")),
         de && h("button", { class: "link-btn", type: "button", onClick: () => { translation.hidden = !translation.hidden; } }, "Übersetzung")),
-      translation));
+      translation);
   };
   // Knopf, der nach dem Merken seinen Zustand zeigt.
   const keep = (label, fn) => {
@@ -51,13 +56,15 @@ export function openChat(view, ctx, { personaId, roleplayId, level = 1 }) {
     busy = true;
     voiceIn.busy(true);
     if (!isRetry) add(h("div", { class: "bubble me" }, h("p", {}, text)));
-    line.textContent = `${persona.name} überlegt …`;
+    line.textContent = "";
+    stage.set("thinking", `${persona.name} überlegt …`);
     try {
       const res = await chatTurn({ persona, scenario: roleplay, opening, level, history, userText: text, lessons: content.lessons });
       if (!alive || ended) return;
-      line.textContent = "";
+      stage.set("idle", "Du bist dran");
       history.push({ role: "user", text }, { role: "assistant", text: res.reply });
       turns++;
+      stage.el.classList.add("compact"); // mehr Platz für das Gespräch
       if (res.better?.trim()) {
         add(h("div", { class: "feedback almost" },
           h("p", {}, "So klingt es natürlicher: ", h("strong", {}, res.better)),
@@ -73,6 +80,7 @@ export function openChat(view, ctx, { personaId, roleplayId, level = 1 }) {
       if (turns >= maxTurns) end();
     } catch (err) {
       if (!alive || ended) return;
+      stage.set("idle", persona.roleDe);
       setChildren(line, h("p", {}, aiErrorMessage(err.code)), h("button", { class: "btn", type: "button", onClick: () => send(text, true) }, "Noch einmal senden"));
     } finally {
       busy = false;
@@ -82,6 +90,9 @@ export function openChat(view, ctx, { personaId, roleplayId, level = 1 }) {
 
   function end() {
     ended = true;
+    stage.set("idle", "Tschüss, bis bald!");
+    burst(stage.el.querySelector(".portrait"), 24);
+    buzz(30);
     quit.remove();
     setChildren(controls, h("div", { class: "feedback ok" }, h("p", { class: "praise" }, "Gut gemacht!"), h("p", {}, "Das war ein ganzes Gespräch auf Englisch.")),
       ctx.backButton("Zurück zur App"),
@@ -92,6 +103,8 @@ export function openChat(view, ctx, { personaId, roleplayId, level = 1 }) {
   const voiceIn = voiceInput({
     id: "chat-text", label: "Deine Antwort:", button: "Senden",
     onText: (text) => { if (!alive || busy) return; parcel.spoken++; send(text); },
+    onListening: (on) => { ghost.hidden = true; if (on) stage.set("listening", `${persona.name} hört dir zu`); else if (!busy) stage.set("idle", "Du bist dran"); },
+    onPartial: (heard) => { ghost.hidden = false; ghost.firstChild.textContent = heard; scrollDown(); },
     onError: (message) => { if (alive) line.textContent = message; },
   });
   const help = h("button", { class: "btn", type: "button", onClick: async () => {
@@ -110,9 +123,9 @@ export function openChat(view, ctx, { personaId, roleplayId, level = 1 }) {
   const quit = h("button", { class: "link-btn", type: "button", onClick: () => { if (turns) end(); else location.hash = "#start-l1"; } }, "Gespräch beenden");
   setChildren(controls, line, voiceIn.form, h("div", { class: "talk-bar" }, help, voiceIn.mic, voiceIn.toggle));
   setChildren(view,
-    h("div", { class: "cover" }, portrait(persona.id)),
+    stage.el,
     h("p", { class: "muted center" }, roleplay ? `${roleplay.titleDe}: ${roleplay.goalDe}` : `${persona.name}, ${persona.roleDe}. Erzähl einfach drauflos.`, " ", quit),
-    log, controls);
+    log, ghost, controls);
   add(theirs(opening));
   speak(opening, voice);
   window.scrollTo(0, 0);

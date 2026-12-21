@@ -1,6 +1,8 @@
 // Bereich „Sprechen“: Themen, eigene Sätze, Geschichten, Aussprache.
 import { h, setChildren } from "./dom.js";
-import { navRow, listenRow } from "./rows.js";
+import { navRow, listenRow, groupHead } from "./rows.js";
+import { enText } from "./follow.js";
+import { sortForLevel, levelOf } from "../level.js";
 import { itemsForCards, runExercises } from "./exercise.js";
 import { dueIds, unseenIds, isKnown } from "../srs.js";
 import { deleteCustom } from "./rows.js";
@@ -17,7 +19,8 @@ export function pickPractice(ctx, cards, { review, fresh }) {
   const { state } = ctx;
   const ids = cards.map((c) => c.id);
   const due = dueIds(state.cards, ids, ctx.today()).slice(0, review);
-  const newIds = unseenIds(state.cards, ids).slice(0, fresh);
+  const area = cards[0]?.group ? "vocab" : "speak";
+  const newIds = unseenIds(state.cards, sortForLevel(cards, levelOf(state, area)).map((c) => c.id)).slice(0, fresh);
   let first = due;
   if (!due.length && !newIds.length) first = [...ids].sort((a, b) => state.cards[a].box - state.cards[b].box).slice(0, review);
   return itemsForCards([...first, ...newIds], newIds, ctx);
@@ -43,9 +46,9 @@ function renderOverview(view, ctx) {
   const unitsDone = content.pronunciation.filter((u) => state.pronunciation[u.id]?.done).length;
   const all = [...content.phrases, ...state.custom];
   const tile = (href, art, title, sub) => h("a", { class: "picture-tile", href }, motif(art), h("strong", {}, title), h("span", { class: "muted small" }, sub));
-  setChildren(view, h("div", { class: "tiles" },
+  const wide = h("a", { class: "wide-tile", href: "#sprechen/plaudern" }, crowdScene(), h("span", { class: "nav-text" }, h("strong", {}, "Plaudern"), h("span", { class: "muted small" }, "Ein Gespräch wie beim Videoanruf, mit Lily, Ben, Emily und anderen")));
+  setChildren(view, wide, h("div", { class: "tiles" },
     tile("#sprechen/themen", "phrases", "Sätze nach Thema", `${knownIn(ctx, all)} von ${all.length} gelernt`),
-    tile("#sprechen/plaudern", "chat", "Plaudern", "mit Lily, Ben und Emily"),
     tile("#sprechen/rollenspiele", "roleplay", "Rollenspiele", `${content.roleplays.length} Situationen`),
     tile("#sprechen/geschichten", "stories", "Geschichten zum Vorlesen", `${storiesDone} von ${content.stories.length} geübt`),
     tile("#sprechen/aussprache", "pronunciation", "Aussprache", `${unitsDone} von ${content.pronunciation.length} geübt`),
@@ -75,11 +78,12 @@ function renderTopic(view, ctx, topic) {
     return part.length ? [h("h2", {}, title), h("ul", { class: "plain" }, part.map((c) => listenRow(ctx, { en: c.en, de: c.de, known: isKnown(ctx.state.cards[c.id]) })))] : null;
   };
   setChildren(view,
+    groupHead({ art: topic.id, known: knownIn(ctx, cards), total: cards.length, what: "Sätze" }),
     allKnown && h("p", { class: "feedback ok" }, "Du kannst alle Sätze! Möchtest du neue?"),
     h("div", { class: "row" },
       h("button", { class: "btn primary grow", type: "button", onClick: practice }, "Üben"),
       claudeButton(ctx, { kind: "saetze", id: topic.id, label: "Neue Sätze dazu" })),
-    list(1, "Basis"), list(2, "Aufbau"), list(3, "Von dir und der KI"));
+    levelOf(ctx.state, "speak") >= 3 ? [list(2, "Aufbau"), list(1, "Basis")] : [list(1, "Basis"), list(2, "Aufbau")], list(3, "Von dir und der KI"));
 }
 
 function renderRoleplays(view, ctx) {
@@ -128,7 +132,7 @@ function renderStory(view, ctx, story) {
   ctx.setHeader(story.titleDe, back);
   let reading = false;
   ctx.onLeave(() => { reading = false; });
-  const lines = story.sentences.map((s) => h("li", {}, h("span", { class: "en" }, s.en), h("span", { class: "de small" }, s.de)));
+  const lines = story.sentences.map((s) => h("li", {}, enText(s.en), h("span", { class: "de small" }, s.de)));
   const readBtn = h("button", { class: "btn", type: "button", onClick: async () => {
     if (reading) { reading = false; stopSpeaking(); return; }
     reading = true;
@@ -143,7 +147,7 @@ function renderStory(view, ctx, story) {
     readBtn.textContent = "Ganze Geschichte anhören";
   } }, "Ganze Geschichte anhören");
   setChildren(view,
-    h("div", { class: "cover" }, motif(story.id), h("h2", { class: "display" }, story.titleEn)),
+    h("div", { class: "cover" }, h("div", { "data-hero": "1" }, motif(story.id)), h("h2", { class: "display" }, story.titleEn)),
     h("div", { class: "row" },
       h("button", { class: "btn primary grow", type: "button", onClick: () => {
         reading = false;

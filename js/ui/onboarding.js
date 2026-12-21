@@ -1,12 +1,13 @@
-import { h } from "./dom.js";
+import { h, setChildren } from "./dom.js";
 import { lakeScene, seasonOf, crowdScene } from "./art.js";
 import { focusEditor } from "./focus.js";
 import { claudeButton } from "./partner.js";
 import { micButton } from "./mic.js";
+import { placementIntro, runPlacement } from "./placement.js";
 import { speechErrorMessage } from "../speech.js";
 import { go } from "../router.js";
 
-// Ersteinrichtung in vier kurzen Schritten.
+// Ersteinrichtung in fünf kurzen Schritten: kennenlernen, Mikrofon, Einstufung, Schwerpunkt, Claude.
 export function renderOnboarding(view, ctx) {
   ctx.setHeader("Willkommen");
   let step = 0;
@@ -22,21 +23,6 @@ export function renderOnboarding(view, ctx) {
       h("p", {}, "Für jeden Tag, an dem du übst, geht eine Laterne am Steg an. Schaffst du dein Wochenziel, leuchtet auch der Leuchtturm."),
       h("button", { class: "btn primary big", type: "button", onClick: next }, "Weiter"),
     ],
-    () => [
-      h("h2", {}, "Worauf möchtest du dich konzentrieren?"),
-      h("p", { class: "muted" }, "Du kannst das später in den Einstellungen ändern."),
-      focusEditor(ctx),
-      h("button", { class: "btn primary big", type: "button", onClick: next }, "Weiter"),
-    ],
-    () => [
-      h("div", { class: "scene-card" }, crowdScene()),
-      h("h2", {}, "Gespräche mit Claude"),
-      h("p", {}, "Mit Lily, Ben, Emily und anderen kannst du frei reden. Claude spielt die Figuren. Dafür brauchst du ein Claude-Konto, ein kostenloses reicht."),
-      h("p", {}, "Melde dich am besten gleich einmal an. Danach kommst du hierher zurück."),
-      claudeButton(ctx, { kind: "start", label: "Claude öffnen und anmelden", cls: "btn big" }),
-      h("button", { class: "btn primary big", type: "button", onClick: next }, "Weiter"),
-      h("p", { class: "muted small" }, "Alles andere in der App funktioniert auch ohne Konto."),
-    ],
     () => {
       const result = h("p", { class: "feedback", role: "status" });
       const mic = micButton({
@@ -49,16 +35,36 @@ export function renderOnboarding(view, ctx) {
         h("p", { class: "en big center" }, "Hello!"),
         h("div", { class: "center" }, mic),
         result,
-        h("button", { class: "btn primary big", type: "button", onClick: finish }, "Los geht's"),
+        h("button", { class: "btn primary big", type: "button", onClick: next }, "Weiter"),
       ];
     },
+    () => [placementIntro({
+      onStart: () => runPlacement(view, ctx, { onDone: next }),
+      later: h("button", { class: "btn quiet big", type: "button", onClick: next }, "Überspringen"),
+    })],
+    () => [
+      h("h2", {}, "Worauf möchtest du dich konzentrieren?"),
+      ctx.state.level.date && h("p", {}, "Das passt zu deiner Einstufung. Ändere es, wie du magst."),
+      h("p", { class: "muted" }, "Du kannst das später in den Einstellungen ändern."),
+      focusEditor(ctx),
+      h("button", { class: "btn primary big", type: "button", onClick: next }, "Weiter"),
+    ],
+    () => [
+      h("div", { class: "scene-card" }, crowdScene()),
+      h("h2", {}, "Gespräche mit Claude"),
+      h("p", {}, "Mit Lily, Ben, Emily und anderen kannst du frei reden. Claude spielt die Figuren. Dafür brauchst du ein Claude-Konto, ein kostenloses reicht."),
+      h("p", {}, "Melde dich am besten gleich einmal an. Danach kommst du hierher zurück."),
+      claudeButton(ctx, { kind: "start", label: "Claude öffnen und anmelden", cls: "btn big" }),
+      h("button", { class: "btn primary big", type: "button", onClick: finish }, "Los geht's"),
+      h("p", { class: "muted small" }, "Alles andere in der App funktioniert auch ohne Konto."),
+    ],
   ];
 
   const draw = () => {
-    view.replaceChildren(
+    setChildren(view,
       h("div", { class: "steps", "aria-label": `Schritt ${step + 1} von ${steps.length}` },
-        ...steps.map((_, i) => h("span", { class: "step" + (i <= step ? " on" : "") }))),
-      ...steps[step](),
+        steps.map((_, i) => h("span", { class: "step" + (i <= step ? " on" : "") }))),
+      h("div", { class: "step-body" }, steps[step]()),
     );
   };
   draw();

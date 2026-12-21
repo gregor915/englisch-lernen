@@ -17,7 +17,17 @@ export function seasonOf(month) { // 1–12
   if (month <= 8) return "summer";
   return "fall";
 }
-export const isNight = (hour) => hour >= 18 || hour < 7;
+// Wie draußen: Morgen, Tag, Abendrot, Nacht. Im Winter wird es früher dunkel.
+const LIGHT = { winter: [7, 9, 16, 18], spring: [6, 8, 18, 20], summer: [5, 7, 20, 22], fall: [6, 8, 17, 19] };
+export function phaseOf(hour, season) {
+  const [dawn, day, dusk, night] = LIGHT[season];
+  return hour < dawn || hour >= night ? "night" : hour < day ? "dawn" : hour < dusk ? "day" : "dusk";
+}
+export function skyNow(now = new Date()) {
+  const season = seasonOf(now.getMonth() + 1);
+  return { season, phase: phaseOf(now.getHours(), season) };
+}
+const GLOW = { dawn: ["#d3e4f3", "#ffd2b8"], dusk: ["#a9b9e2", "#ffb48a"] };
 
 const LAND = {
   winter: { sky: "#bcdcec", glow: "#e6f2f6", dune: "#f4f8f9", dune2: "#dfeaf0", tree: "#2d6656", tree2: "#3f7d69", cap: "#ffffff", lake: "#3f87ad", wave: "#7db4cf" },
@@ -38,21 +48,23 @@ const cloud = (x, y, s, c) => `<path transform="translate(${x} ${y}) scale(${s})
 
 const DAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 
-export function lakeScene({ season = "winter", night = false, days = [], today = -1, goalReached = false, people = null, label }) {
+export function lakeScene({ season = "winter", phase = "day", days = [], today = -1, goalReached = false, people = null, deep = false, label }) {
+  const night = phase === "night";
   const p = (night ? NIGHT : LAND)[season];
+  const id = `s-${clipCount++}`;
   const tree = season === "winter" || season === "summer" ? pine : leafTree;
-  const stars = [[24, 66], [58, 92], [92, 62], [150, 78], [196, 58], [232, 96], [286, 66], [372, 92], [120, 104]];
+  const stars = [[22, 104], [58, 122], [128, 102], [166, 118], [204, 106], [240, 124], [284, 104], [378, 112], [150, 130]];
   const sky = night
-    ? stars.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 1.3 : 2}" fill="#fdf3cf"/>`).join("") + `<path d="M84 78a20 20 0 1 0 17 27 16 16 0 0 1-17-27z" fill="#fbeebf"/>`
-    : `<circle cx="86" cy="98" r="22" fill="${season === "winter" ? "#fff6d8" : "#ffd766"}"/>` + cloud(150, 92, 1, "#ffffff") + cloud(222, 118, 0.7, "#ffffff");
-  const flakes = season === "winter" ? [[30, 130], [70, 150], [118, 128], [168, 146], [212, 78], [256, 134], [300, 112], [36, 84], [272, 84], [382, 134], [140, 160]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.8" fill="#fff" opacity=".9"/>`).join("") : "";
+    ? stars.map(([x, y], i) => `<circle class="star" style="animation-delay:-${i * 0.7}s" cx="${x}" cy="${y}" r="${i % 3 ? 1.3 : 2}" fill="#fdf3cf"/>`).join("") + `<path d="M84 78a20 20 0 1 0 17 27 16 16 0 0 1-17-27z" fill="#fbeebf"/>`
+    : `<circle class="sun" cx="86" cy="${phase === "day" ? 98 : 112}" r="22" fill="${season === "winter" ? "#fff6d8" : "#ffd766"}"/>` + `<g class="drift">${cloud(150, 92, 1, "#ffffff")}</g><g class="drift slow">${cloud(222, 118, 0.7, "#ffffff")}</g>`;
+  const flakes = season === "winter" ? [[30, 130], [70, 150], [118, 128], [168, 146], [212, 78], [256, 134], [300, 112], [36, 84], [272, 84], [382, 134], [140, 160]].map(([x, y], i) => `<circle class="flake" style="animation-delay:-${(i * 1.9).toFixed(1)}s;animation-duration:${7 + (i % 4) * 1.5}s" cx="${x}" cy="${104 + (y % 5) * 5}" r="${1.4 + (i % 3) * 0.5}" fill="#fff" opacity=".9"/>`).join("") : "";
   const extra = {
     winter: `<g transform="translate(47.5 182) scale(.92)"><circle cy="6" r="13" fill="#fff"/><circle cy="-12" r="9" fill="#fff"/><path d="M-1-12l10 2-10 2z" fill="#e8792f"/><circle cx="-3" cy="-15" r="1.3" fill="#23323d"/><circle cx="3" cy="-15" r="1.3" fill="#23323d"/><path d="M-9-6h18v4H-9z" fill="#c8323c"/><path d="M6-4h4v11H6z" fill="#c8323c"/></g>`,
     spring: [[30, 182], [44, 188], [62, 180], [84, 188], [98, 182]].map(([x, y], i) => `<path d="M${x} ${y}v8" stroke="#3b8a5f" stroke-width="2"/><circle cx="${x}" cy="${y}" r="3.6" fill="${["#e9546b", "#ffd766", "#fff"][i % 3]}"/>`).join(""),
-    summer: `<g transform="translate(219 176)"><path d="M-22 0h44l-8 10h-28z" fill="#c8323c"/><path d="M-1-42v40h3v-40z" fill="#6b4a35"/><path d="M4-40 26-6H4z" fill="#fff"/><path d="M-3-34-18-6h15z" fill="#ffe9b0"/></g>`,
+    summer: `<g transform="translate(219 176)"><g class="bob"><path d="M-22 0h44l-8 10h-28z" fill="#c8323c"/><path d="M-1-42v40h3v-40z" fill="#6b4a35"/><path d="M4-40 26-6H4z" fill="#fff"/><path d="M-3-34-18-6h15z" fill="#ffe9b0"/></g></g>`,
     fall: `<g transform="translate(47.5 190) scale(.9)"><ellipse rx="15" ry="11" fill="#e27b2c"/><ellipse rx="7" ry="11" fill="#ef9445"/><path d="M-2-10q0-7 5-8l1 3q-3 1-2 5z" fill="#4d6b3a"/></g>` + [[130, 120], [176, 150], [240, 132], [108, 150]].map(([x, y]) => `<path d="M${x} ${y}q6-6 10 0q-5 6-10 0z" fill="#e39a35"/>`).join(""),
   }[season];
-  const beam = goalReached ? `<path d="M352 104 200 74v44zM352 104l60-18v36z" fill="#ffe9a3" opacity="${night ? 0.45 : 0.6}"/>` : "";
+  const beam = goalReached ? `<path class="beam" d="M352 104 200 74v44zM352 104l60-18v36z" fill="#ffe9a3" opacity="${night ? 0.45 : 0.6}"/>` : "";
   const lantern = (i) => {
     const x = 26 + i * 43, on = !!days[i];
     return `<g transform="translate(${x} 222)">
@@ -63,15 +75,16 @@ export function lakeScene({ season = "winter", night = false, days = [], today =
       <text y="25" text-anchor="middle" font-size="13" font-weight="${i === today ? 700 : 400}" fill="#fff"${i === today ? ' text-decoration="underline"' : ""}>${DAYS[i]}</text></g>`;
   };
   // Figuren schauen über den Steg, dann ohne Laternen und Jahreszeiten-Deko.
-  const crowd = people && people.map((id, i) => `<g transform="translate(${8 + i * (318 / people.length)} 134) scale(.86)">${PORTRAITS[id].art}</g>`).join("");
+  const crowd = people && people.map((id, i) => `<g transform="translate(${8 + i * (318 / people.length)} 134) scale(.86)"><g class="alive" style="--wait:-${i * 1.3}s">${PORTRAITS[id].art}</g></g>`).join("");
   return svgEl(`
     <rect width="400" height="260" fill="${p.sky}"/>
     <path d="M0 132q100-26 200-8t200-6v60H0z" fill="${p.glow}"/>
+    ${GLOW[phase] ? `<defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${GLOW[phase][0]}"/><stop offset="1" stop-color="${GLOW[phase][1]}"/></linearGradient></defs><rect width="400" height="164" fill="url(#${id})"/>` : ""}
     ${sky}
     <path d="M0 150q34-34 78-26 40 6 74 30l20 14H0z" fill="${p.dune}"/>
     ${tree(28, 138, 0.9, p.tree, p.cap)}${tree(56, 134, 1.15, p.tree2, p.cap)}${tree(92, 142, 0.95, p.tree, p.cap)}${tree(122, 152, 0.72, p.tree2, p.cap)}
     <path d="M0 160h400v100H0z" fill="${p.lake}"/>
-    <g fill="none" stroke="${p.wave}" stroke-width="2.4" stroke-linecap="round"><path d="M176 172q8-5 16 0t16 0M262 182q8-5 16 0t16 0M210 194q8-5 16 0t16 0M150 190q6-4 12 0"/></g>
+    <g class="waves" fill="none" stroke="${p.wave}" stroke-width="2.4" stroke-linecap="round"><path d="M176 172q8-5 16 0t16 0M262 182q8-5 16 0t16 0M210 194q8-5 16 0t16 0M150 190q6-4 12 0"/></g>
     <path d="M0 164q60-10 122 8 26 10 8 20-60 16-130 12z" fill="${p.dune2}"/>
     ${people ? "" : extra}
     ${beam}
@@ -82,19 +95,21 @@ export function lakeScene({ season = "winter", night = false, days = [], today =
     </g>
     ${flakes}
     ${crowd ?? ""}
-    <path d="M0 214h400v12H0z" fill="${night ? "#6b4c39" : "#a8744c"}"/><path d="M0 226h400v34H0z" fill="${night ? "#4b3528" : "#8a5b39"}"/>
+    <path d="M0 214h400v12H0z" fill="${night ? "#6b4c39" : "#a8744c"}"/><path d="M0 226h400v70H0z" fill="${night ? "#4b3528" : "#8a5b39"}"/>
     ${p.cap ? `<path d="M0 211q50-5 100 0t100 0 100 0 100 0v5H0z" fill="${p.cap}"/>` : `<path d="M0 214h400v3H0z" fill="#fff" opacity=".22"/>`}
-    ${people ? "" : DAYS.map((_, i) => lantern(i)).join("")}`, people ? "0 22 400 212" : "0 0 400 260", label, "scene");
+    ${people ? "" : DAYS.map((_, i) => lantern(i)).join("")}`, people ? `0 22 400 ${deep ? 236 : 212}` : `0 0 400 ${deep ? 288 : 260}`, label, "scene");
 }
 
 /* ---------- Porträts ---------- */
 
+// Augen blinzeln, der Mund bewegt sich beim Sprechen (siehe „alive“ und „speaking“ im CSS).
+const mouthOf = (d, color = "#a5453f") => `<path class="mouth" d="${d}" stroke="${color}" stroke-width="2.4" fill="none" stroke-linecap="round"/><path class="mouth-open" d="M38.500 61.500q9.500 2.500 19 0-1 12-9.500 12t-9.500-12z" fill="#7d2f2c"/>`;
 const face = ({ skin, cheek, brow = "#5a3a28", glasses = "", mouth = "M38 63q10 9 20 0" }) => `
   <path d="M41 66h14v14H41z" fill="${skin}"/><ellipse cx="48" cy="50" rx="19" ry="22" fill="${skin}"/>
   <circle cx="35" cy="58" r="4" fill="${cheek}"/><circle cx="61" cy="58" r="4" fill="${cheek}"/>
-  <circle cx="41" cy="49" r="2.4" fill="#23323d"/><circle cx="55" cy="49" r="2.400" fill="#23323d"/>
+  <g class="eyes"><circle cx="41" cy="49" r="2.4" fill="#23323d"/><circle cx="55" cy="49" r="2.4" fill="#23323d"/></g>
   <path d="M36.500 42.500q4-3 8 0M51.500 42.500q4-3 8 0" stroke="${brow}" stroke-width="1.800" fill="none" stroke-linecap="round"/>
-  <path d="${mouth}" stroke="#a5453f" stroke-width="2.400" fill="none" stroke-linecap="round"/>${glasses}`;
+  ${mouth ? mouthOf(mouth) : ""}${glasses}`;
 const body = (c, extra = "") => `<path d="M14 100q2-24 34-24t34 24z" fill="${c}"/>${extra}`;
 
 const PORTRAITS = {
@@ -102,15 +117,17 @@ const PORTRAITS = {
   ben: { bg: "#bfe3c4", art: `${body("#2f8f63", `<path d="M40 90l4-6 4 6 4-6 4 6z" fill="#bfe3c4"/>`)}${face({ skin: "#f9d6b6", cheek: "#f2a08c", brow: "#a87433", mouth: "M38 61q10 10 20 0" })}<path d="M28 46q-1-24 20-24 22 0 20 25-3-9-8-11-3 4-8 3-10-1-15-2-6 2-9 9z" fill="#d99a45"/><path d="M44 23q2-8 9-7-3 3-2 7z" fill="#d99a45"/>` },
   emily: { bg: "#c9def0", art: `<path d="M26 46q-2-28 22-28t22 28q2 22 6 34H20q5-12 6-34z" fill="#a4502c"/>${body("#1f5f8b")}${face({ skin: "#f7cfae", cheek: "#ee9d8b" })}<path d="M29 50q-2-26 19-28 21 2 19 28-3-14-13-17-6 7-25 17z" fill="#a4502c"/>` },
   waitress: { bg: "#f7c9c4", art: `<circle cx="48" cy="17" r="9" fill="#33241f"/>${body("#c8323c", `<path d="M36 78h24l4 22H32z" fill="#fff"/>`)}${face({ skin: "#e9b98d", cheek: "#db8d72", brow: "#33241f" })}<path d="M28 48q-1-26 20-26t20 26q-8-13-20-13t-20 13z" fill="#33241f"/>` },
-  cashier: { bg: "#d8d3ee", art: `${body("#e0a02a", `<path d="M40 78h16v22H40z" fill="#23323d"/>`)}${face({ skin: "#8f5d3e", cheek: "#a5694a", brow: "#1f1512" })}<path d="M29 46q-1-22 19-22t19 22q-4-9-19-10-15 1-19 10z" fill="#1f1512"/><path d="M30 56q3 18 18 18t18-18q-4 6-10 4-8-3-16 0-6 2-10-4z" fill="#1f1512"/><path d="M41 65q7 5 14 0" stroke="#e8b3a0" stroke-width="2.400" fill="none" stroke-linecap="round"/>` },
+  cashier: { bg: "#d8d3ee", art: `${body("#e0a02a", `<path d="M40 78h16v22H40z" fill="#23323d"/>`)}${face({ skin: "#8f5d3e", cheek: "#a5694a", brow: "#1f1512", mouth: "" })}<path d="M29 46q-1-22 19-22t19 22q-4-9-19-10-15 1-19 10z" fill="#1f1512"/><path d="M30 56q3 18 18 18t18-18q-4 6-10 4-8-3-16 0-6 2-10-4z" fill="#1f1512"/>${mouthOf("M41 65q7 5 14 0", "#e8b3a0")}` },
   doctor: { bg: "#c4e6e2", art: `<path d="M27 48q-2-28 21-28t21 28q1 16-3 26H30q-4-10-3-26z" fill="#1d1a22"/>${body("#ffffff", `<path d="M40 78l8 12 8-12z" fill="#4aa3a0"/><path d="M34 80q0 14 8 14M62 80q0 9-5 12" stroke="#23323d" stroke-width="2.200" fill="none"/><circle cx="44" cy="94" r="3" fill="#23323d"/>`)}${face({ skin: "#c48a5e", cheek: "#b87350", brow: "#1d1a22" })}<path d="M29 48q0-26 19-26t19 26q-5-12-19-15-14 3-19 15z" fill="#1d1a22"/>` },
   neighbor: { bg: "#e4e8b8", art: `<g fill="#d9dde0"><circle cx="28" cy="46" r="9"/><circle cx="68" cy="46" r="9"/><circle cx="29" cy="58" r="7"/><circle cx="67" cy="58" r="7"/></g>${body("#8a6fb0")}${face({ skin: "#f7d3b8", cheek: "#f0a08f", brow: "#9aa3a8", glasses: `<g fill="none" stroke="#23323d" stroke-width="1.800"><circle cx="41" cy="49" r="6.500"/><circle cx="55" cy="49" r="6.500"/></g>` })}<path d="M14 34q34-9 68 0-4 6-34 6T14 34z" fill="#e8c066"/><path d="M28 33q0-20 20-20t20 20q-20-5-40 0z" fill="#e8c066"/><path d="M28 32q20-5 40 0v4q-20-5-40 0z" fill="#3b8a5f"/>` },
 };
 
+export const personaColor = (id) => (PORTRAITS[id] ?? PORTRAITS.lily).bg;
+
 export function portrait(id, label) {
   const p = PORTRAITS[id] ?? PORTRAITS.lily;
   const clip = `c-${id}-${clipCount++}`;
-  return svgEl(`<clipPath id="${clip}"><circle cx="48" cy="48" r="48"/></clipPath><g clip-path="url(#${clip})"><rect width="96" height="96" fill="${p.bg}"/>${p.art}</g>`, "0 0 96 96", label, "portrait");
+  return svgEl(`<clipPath id="${clip}"><circle cx="48" cy="48" r="48"/></clipPath><g clip-path="url(#${clip})"><rect width="96" height="96" fill="${p.bg}"/><g class="alive">${p.art}</g></g>`, "0 0 96 96", label, "portrait");
 }
 
 /* ---------- Kleine Motive ---------- */
@@ -159,7 +176,6 @@ export const lantern = (lit) => svgEl(`
   <path class="frame" d="M9 14 22 5l13 9zM14 35h16v3.500H14z"/>`, "0 0 44 44", null, `lantern${lit ? " lit" : ""}`);
 
 // Alle Gesprächspartner auf dem Steg, für die Startseite der Gespräche.
-export function crowdScene() {
-  const now = new Date();
-  return lakeScene({ season: seasonOf(now.getMonth() + 1), night: isNight(now.getHours()), people: ["lily", "ben", "emily", "neighbor"] });
+export function crowdScene({ deep } = {}) {
+  return lakeScene({ ...skyNow(), deep, people: ["lily", "ben", "emily", "neighbor"] });
 }

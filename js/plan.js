@@ -2,6 +2,7 @@
 import { dueIds, unseenIds } from "./srs.js";
 import { daysBetween } from "./dates.js";
 import { chatLevel } from "./progress.js";
+import { sortForLevel, nextLesson, levelOf } from "./level.js";
 
 export const FOCUS_LABELS = ["aus", "wenig", "mittel", "viel"];
 
@@ -21,10 +22,7 @@ function itemsStep(area, items, state, today, size) {
   // Bei Rückstand erst wiederholen, dann Neues.
   const room = allDue.length > 2 * size.review ? 0 : allDue.length > size.review ? Math.ceil(size.new / 2) : size.new;
   const order = new Map(items.map((x, i) => [x.id, i]));
-  const level = new Map(items.map((x) => [x.id, x.level ?? 1]));
-  const newIds = unseenIds(state.cards, ids)
-    .sort((a, b) => level.get(a) - level.get(b) || order.get(a) - order.get(b))
-    .slice(0, room);
+  const newIds = unseenIds(state.cards, sortForLevel(items, levelOf(state, area)).map((x) => x.id)).slice(0, room);
   let reviewIds = due;
   if (!due.length && !newIds.length) {
     reviewIds = ids
@@ -42,7 +40,7 @@ function itemsStep(area, items, state, today, size) {
 function grammarStep(state, content, limit) {
   const lessons = content.lessons;
   if (!lessons.length) return null;
-  let lesson = lessons.find((l) => !state.grammar[l.id]?.done);
+  let lesson = nextLesson(state, lessons);
   if (!lesson) {
     // Alles geschafft: was im Gespräch schiefging, sonst was am längsten her ist.
     const rank = (l) => [-(state.mistakes[l.id] ?? 0), state.grammar[l.id].last ?? ""];

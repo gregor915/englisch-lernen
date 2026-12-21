@@ -1,4 +1,5 @@
 // Zustand der App auf dem Handy (localStorage). Wirft nie; kaputte Daten → Standard.
+import { emptyLevel, LEVEL_AREAS } from "./level.js";
 
 export const STORAGE_KEY = "englisch-app.v1";
 const BACKUP_PREFIX = "EA1:";
@@ -26,6 +27,7 @@ export function defaultState() {
     pronunciation: {},
     roleplays: {},
     parcels: [],
+    level: emptyLevel(),
   };
 }
 
@@ -64,6 +66,11 @@ function sanitize(state) {
   s.weeklyGoal = Number.isFinite(s.weeklyGoal) ? clamp(s.weeklyGoal, 3, 7) : base.weeklyGoal;
   if (!["slow", "normal"].includes(s.voiceRate)) s.voiceRate = base.voiceRate;
   delete s.apiKey; delete s.model; // aus älteren Fassungen
+  const level = state.level;
+  for (const area of LEVEL_AREAS) level[area] = Number.isFinite(level[area]) ? clamp(level[area], 0, 3) : 0;
+  level.weak = level.weak.filter((id) => typeof id === "string");
+  level.recent = pick(level.recent, (v) => Array.isArray(v) && v.every((n) => n === 0 || n === 1));
+  if (!isDay(level.date)) level.date = "";
   state.parcels = state.parcels.filter((id) => typeof id === "string");
   state.custom = state.custom.filter(isEntry);
   state.customWords = state.customWords.filter(isEntry);

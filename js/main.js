@@ -18,6 +18,9 @@ import { renderParcel } from "./ui/parcel.js";
 import { renderCallPrep } from "./ui/callprep.js";
 import { startRound } from "./ui/round.js";
 import { renderStats } from "./ui/stats.js";
+import { renderPlacement } from "./ui/placement.js";
+import { changePage } from "./ui/motion.js";
+import "./ui/follow.js";
 
 const state = loadState();
 const view = document.getElementById("view");
@@ -83,6 +86,7 @@ const VIEWS = {
   merken: renderParcel,
   anruf: renderCallPrep,
   fortschritt: renderStats,
+  einstufung: renderPlacement,
 };
 
 function render() {
@@ -116,5 +120,10 @@ function refresh() {
   const changed = pull();
   if ((changed || day !== todayStr()) && parseRoute(location.hash).name === "heute") render();
 }
-window.addEventListener("hashchange", render);
+let shown = location.hash;
+window.addEventListener("hashchange", () => {
+  const from = shown;
+  shown = location.hash;
+  changePage(render, from, shown);
+});
 render();

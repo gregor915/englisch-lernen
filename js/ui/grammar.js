@@ -1,11 +1,12 @@
 // Bereich „Grammatik“: Lektionen in fester Reihenfolge.
-import { h, setChildren } from "./dom.js";
+import { h, icon, setChildren } from "./dom.js";
 import { navRow, listenRow } from "./rows.js";
 import { lantern } from "./art.js";
 import { runExercises } from "./exercise.js";
 import { takeExercises, recordExercise, restartLesson, toItems } from "../lessons.js";
 import { claudeButton } from "./partner.js";
 import { lessonById } from "../content.js";
+import { nextLesson } from "../level.js";
 import { go } from "../router.js";
 
 export function renderGrammar(view, ctx, params) {
@@ -17,8 +18,12 @@ export function renderGrammar(view, ctx, params) {
 function renderList(view, ctx) {
   ctx.setHeader("Grammatik");
   const { state, content } = ctx;
-  const next = content.lessons.find((l) => !state.grammar[l.id]?.done);
-  setChildren(view, [[1, "Basis"], [2, "Aufbau"]].map(([level, title]) => [
+  const next = nextLesson(state, content.lessons);
+  const done = content.lessons.filter((l) => state.grammar[l.id]?.done).length;
+  setChildren(view,
+    next && h("a", { class: "next-lesson", href: `#grammatik/lektion/${next.id}` }, lantern(false),
+      h("span", { class: "nav-text" }, h("span", { class: "small" }, done ? `Als Nächstes, ${done} von ${content.lessons.length} Lektionen geschafft` : "Hier geht es los"), h("strong", {}, next.title)), icon("next")),
+    [[1, "Basis"], [2, "Aufbau"]].map(([level, title]) => [
     h("h2", {}, title),
     h("div", { class: "nav-list path" }, content.lessons.filter((l) => l.level === level).map((l) => {
       const done = !!state.grammar[l.id]?.done;

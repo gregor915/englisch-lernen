@@ -8,6 +8,9 @@ Steg leuchten, das Wochenziel den Leuchtturm.
 - **Vokabeln:** 697 Wörter in 24 Gruppen
 - **Grammatik:** 26 kurze Lektionen
 - **Natürliche Stimme:** alle festen Sätze und Wörter sind vertont
+- **Einstufung:** 16 Aufgaben in etwa 4 Minuten. Danach passen neue Sätze und Wörter, die nächste Lektion, das
+  Vorlesetempo und die Gespräche zum Niveau. Beim Üben regelt die App nach, ändern geht jederzeit in den Einstellungen
+- **Mitleuchten:** Beim Vorlesen und beim Sprechen leuchtet Wort für Wort auf
 - **Schwerpunkte** selbst einstellen, tägliche Runde von etwa 10 Minuten, Wochenziel ohne Streak-Druck
 
 ## Einrichten auf dem Handy
@@ -41,6 +44,15 @@ npm test               # Logik- und Oberflächentests (Playwright muss installie
 npm run build:partner  # Claude-Seite nach dist/partner.html bündeln
 python3 -m http.server # lokal ausprobieren: http://localhost:8000
 ```
+
+| Wo | Was |
+|---|---|
+| `js/level.js`, `data/placement.js` | Einstufung, Auswahl nach Niveau, Nachregeln |
+| `js/ui/motion.js` | Seitenwechsel, Lichtfunken, ruhiger Übungsbildschirm |
+| `js/ui/follow.js` | Wörter leuchten beim Vorlesen mit |
+| `js/ui/stage.js` | Gesprächsbühne auf der Claude-Seite |
+
+Gestaltungsregeln stehen in `GESTALTUNG.md`.
 
 Neue oder geänderte englische Texte brauchen neue Aufnahmen, sonst liest sie die Handystimme vor:
 `tools/audio/list.mjs` schreibt die Texte, `tools/audio/make_audio.py` vertont sie (Anleitung in der Datei),

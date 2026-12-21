@@ -1,6 +1,6 @@
 // Gesprächspartner: startet das Gespräch auf der Claude-Seite (eigenes Claude-Konto, kein Schlüssel).
 import { h, setChildren } from "./dom.js";
-import { portrait } from "./art.js";
+import { portrait, personaColor } from "./art.js";
 import { voicePrompt } from "../ai-prompts.js";
 import { chatLevel } from "../progress.js";
 import { roleplayById } from "../content.js";
@@ -35,8 +35,10 @@ export function showPartner(view, ctx, { personaId, roleplay, back, after }) {
   const persona = content.personas[roleplay?.persona ?? personaId] ?? content.personas.lily;
   ctx.setHeader(persona.name, back);
   setChildren(view,
-    h("div", { class: "cover" }, portrait(persona.id), h("h2", {}, roleplay?.titleDe ?? `Plaudern mit ${persona.name}`)),
-    h("p", { class: "center" }, roleplay?.goalDe ?? `${persona.name}, ${persona.roleDe}. Erzähl einfach drauflos.`),
+    h("section", { class: "ringing", style: `--person:${personaColor(persona.id)}` },
+      h("div", { class: "ringing-face", "data-hero": "1" }, portrait(persona.id)),
+      h("h2", {}, roleplay?.titleDe ?? `Plaudern mit ${persona.name}`),
+      h("p", {}, roleplay?.goalDe ?? `${persona.name}, ${persona.roleDe}. Erzähl einfach drauflos.`)),
     claudeButton(ctx, {
       kind: roleplay ? "rolle" : "plaudern", id: roleplay?.id ?? persona.id, label: `Mit ${persona.name} sprechen`, cls: "btn primary big",
       onClick: () => { if (roleplay) { state.roleplays[roleplay.id] = ctx.today(); ctx.save(); } },

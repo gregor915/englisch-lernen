@@ -1,10 +1,11 @@
 // Bereich „Vokabeln“: Wortgruppen mit Fortschritt.
 import { h, icon, setChildren } from "./dom.js";
-import { listenRow, deleteCustom } from "./rows.js";
+import { listenRow, deleteCustom, groupHead } from "./rows.js";
 import { runExercises } from "./exercise.js";
 import { pickPractice } from "./speak.js";
 import { motif } from "./art.js";
 import { isKnown } from "../srs.js";
+import { levelOf } from "../level.js";
 
 export function renderVocab(view, ctx, params) {
   const { content, state } = ctx;
@@ -32,6 +33,7 @@ export function renderVocab(view, ctx, params) {
     return part.length ? [group.id !== "meine" && h("h2", {}, title), h("ul", { class: "plain" }, part.map((w) => listenRow(ctx, { en: w.en, de: w.de, note: w.ex, known: isKnown(state.cards[w.id]), onDelete: group.id === "meine" && deleteCustom(ctx, w) })))] : null;
   };
   setChildren(view,
+    groupHead({ art: group.id, known: known(words), total: words.length, what: "Wörter" }),
     h("button", { class: "btn primary big", type: "button", onClick: () => runExercises(view, pickPractice(ctx, words, { review: 10, fresh: 5 }), { ctx, title: group.title, back: "#vokabeln", onFinish: () => ctx.render() }) }, "Üben"),
-    list(1, "Basis"), list(2, "Aufbau"));
+    levelOf(state, "vocab") >= 3 ? [list(2, "Aufbau"), list(1, "Basis")] : [list(1, "Basis"), list(2, "Aufbau")]);
 }
