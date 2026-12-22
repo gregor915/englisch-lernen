@@ -94,11 +94,9 @@ export function areaCounts(state, content) {
   };
 }
 
-export function chatLevel(state, content) {
-  const lessonsDone = Object.values(state.grammar).filter((g) => g?.done).length;
-  const { phrasesKnown } = areaCounts(state, content);
-  const learned = lessonsDone >= 16 || phrasesKnown >= 250 ? 3 : lessonsDone >= 8 || phrasesKnown >= 100 ? 2 : 1;
-  return Math.max(learned, Math.floor((levelOf(state, "speak") + levelOf(state, "listen")) / 2));
+// Wie einfach die Figuren reden, 1 bis 4. Folgt Sprechen und Hören, im Zweifel leichter.
+export function chatLevel(state) {
+  return [1, 1, 1, 2, 3, 4][Math.floor((levelOf(state, "speak") + levelOf(state, "listen")) / 2)];
 }
 
 export const MILESTONES = [

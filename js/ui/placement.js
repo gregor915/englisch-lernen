@@ -8,22 +8,16 @@ import { fit, enText } from "./follow.js";
 import { burst, buzz, focusMode } from "./motion.js";
 import { confirmDialog } from "./modal.js";
 import { focusSummary } from "./focus.js";
+import { stepBar, STEP_TEXT } from "./difficulty.js";
 import { PLACEMENT } from "../../data/placement.js";
 import { lessonById } from "../content.js";
 import { bestMatch } from "../match.js";
 import { recordSpoken } from "../progress.js";
 import { speak, stopSpeaking, speechErrorMessage } from "../speech.js";
-import { LEVEL_AREAS, LEVEL_NAMES, TASKS_PER_AREA, nextDifficulty, estimate, applyPlacement, recommend, nextLesson, levelOf } from "../level.js";
+import { AREA_TITLES, LEVEL_AREAS, TASKS_PER_AREA, nextDifficulty, estimate, applyPlacement, bandOf, recommend, nextLesson, levelOf } from "../level.js";
 import { go } from "../router.js";
 
-export const AREA_TITLES = { listen: "Hören", vocab: "Wörter", grammar: "Grammatik", speak: "Sprechen" };
 const TASK_TEXT = { listen: "Was hast du gehört?", vocab: "Wie heißt das auf Englisch?", grammar: "Welches Wort passt?", speak: "Sag es auf Englisch" };
-const MEANS = {
-  listen: ["", "Kurze, langsame Sätze verstehst du am besten.", "Alltagssätze verstehst du schon gut.", "Du verstehst auch längere Sätze."],
-  vocab: ["", "Wir bauen den Grundwortschatz auf.", "Die Grundwörter sitzen, jetzt kommt mehr dazu.", "Du kennst schon viele Wörter."],
-  grammar: ["", "Wir fangen bei den Grundlagen an.", "Einfache Sätze kannst du, weiter geht es mit der Vergangenheit.", "Du kannst mit den Aufbau-Lektionen starten."],
-  speak: ["", "Wir üben kurze Sätze, die du sofort brauchst.", "Einfache Sätze kommen dir gut über die Lippen.", "Du bildest schon ganze Sätze frei."],
-};
 
 const shuffle = (list) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -134,7 +128,7 @@ export function runPlacement(view, ctx, { onDone }) {
   function finish() {
     const levels = Object.fromEntries(LEVEL_AREAS.map((a) => [a, estimate(answers[a])]));
     // Lücken: falsch beantwortete Lektionen, die eigentlich schon zum Niveau gehören.
-    const easy = new Set([1, 2, 3].filter((d) => d < levels.grammar).flatMap((d) => PLACEMENT.grammar[d]));
+    const easy = new Set([1, 2, 3].filter((d) => d < bandOf({ level: levels }, "grammar")).flatMap((d) => PLACEMENT.grammar[d]));
     applyPlacement(state, { levels, weak: weak.filter((id) => easy.has(id)) }, ctx.today());
     ctx.save();
     document.body.dataset.area = areaBefore;
@@ -151,16 +145,13 @@ function placementResult({ state, content }) {
   const lesson = nextLesson(state, content.lessons);
   return h("div", { class: "result" },
     h("h2", { class: "display" }, "Hier stehst du"),
-    h("ul", { class: "plain levels" }, LEVEL_AREAS.map((area, i) => {
-      const level = levelOf(state, area);
-      return h("li", { class: "level-row", style: `--i:${i}` },
-        h("span", { class: "nav-text" }, h("strong", {}, AREA_TITLES[area]), h("span", { class: "muted small" }, MEANS[area][level])),
-        h("span", { class: "level-lights", role: "img", "aria-label": `Stufe ${LEVEL_NAMES[level]}` }, [1, 2, 3].map((n) => buoy(n <= level))));
-    })),
+    h("ul", { class: "plain levels" }, LEVEL_AREAS.map((area) => h("li", { class: "level-row" },
+      h("span", { class: "nav-text" }, h("strong", {}, AREA_TITLES[area]), h("span", { class: "muted small" }, STEP_TEXT[area][levelOf(state, area)])),
+      stepBar(state, area)))),
     h("h2", {}, "So geht es weiter"),
     h("ul", { class: "ticks" },
       h("li", {}, icon("check"), `Deine Runde: ${focusSummary(state.settings.focus)}`),
       lesson && h("li", {}, icon("check"), `Nächste Lektion: ${lesson.title}`),
       h("li", {}, icon("check"), voiceRate === "normal" ? "Sätze werden in normalem Tempo vorgelesen" : "Sätze werden langsam und deutlich vorgelesen")),
-    h("p", { class: "muted small" }, "Die Stufen wachsen beim Üben mit. In den Einstellungen kannst du sie auch selbst ändern."));
+    h("p", { class: "muted small" }, "Die Stufen wachsen beim Üben mit. Unter „Schwierigkeit“ kannst du sie auch selbst ändern."));
 }

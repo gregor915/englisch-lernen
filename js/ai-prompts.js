@@ -10,6 +10,7 @@ const LEVEL_TEXT = {
   1: "Very simple: very short sentences (at most 8 words), only the most common words, mostly present tense, one idea at a time.",
   2: "Simple: short sentences (at most 12 words), everyday words, simple past and future are fine, ask small follow-up questions.",
   3: "Natural everyday American English at a relaxed pace with natural follow-up questions, but no rare words or idioms.",
+  4: "Natural everyday American English at normal pace, the way you would talk to any adult or grandparent back home: longer turns, common idioms and phrasal verbs, open questions that ask for reasons and stories.",
 };
 
 const str = { type: "string" };

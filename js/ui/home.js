@@ -8,6 +8,7 @@ import { chatLevel } from "../progress.js";
 import { buildRound } from "../plan.js";
 import { phraseById, wordById, lessonById, roleplayById } from "../content.js";
 import { stepName, stepIcon } from "./round.js";
+import { LEVEL_AREAS, LEVEL_NAMES, levelOf } from "../level.js";
 
 function greeting() {
   const hour = new Date().getHours();
@@ -30,6 +31,7 @@ export function renderHome(view, ctx) {
   const doneToday = state.practiceDays.includes(ctx.today());
   ctx.setHeader(doneToday ? "Für heute geschafft!" : greeting());
   const steps = buildRound({ state, content: ctx.content, today: ctx.today() });
+  const overall = LEVEL_NAMES[Math.round(LEVEL_AREAS.reduce((n, a) => n + levelOf(state, a), 0) / LEVEL_AREAS.length)];
   const tool = (href, art, title, attrs) => h("a", { class: "tool", href, ...attrs }, motif(art), h("strong", {}, title));
   setChildren(view,
     weekScene(ctx, { mood: doneToday ? "happy" : "idle" }),
@@ -38,6 +40,7 @@ export function renderHome(view, ctx) {
       h("a", { class: "start-round", href: "#runde" },
         h("span", { class: "nav-text" }, h("span", { class: "start-title" }, doneToday ? "Noch eine Runde" : "Heutige Runde"), h("span", { class: "start-sub" }, "Etwa 10 Minuten")),
         h("span", { class: "start-mic" }, icon("mic"))),
+      h("a", { class: "level-link", href: "#schwierigkeit" }, icon("gear"), h("span", {}, "Schwierigkeit: ", h("strong", {}, overall))),
       !state.level.date && h("a", { class: "notice", href: "#einstufung" }, buoy(true),
         h("span", { class: "nav-text" }, h("strong", {}, "Finde dein Niveau"), h("span", { class: "small" }, "4 Minuten, danach passt die Runde genau zu dir.")), icon("next")),
       h("section", { class: "dive" },
@@ -50,7 +53,7 @@ export function renderHome(view, ctx) {
       missionCard(ctx),
       h("div", { class: "tools" },
         tool("#anruf", "call", "Gleich Videoanruf"),
-        tool(claudeLink("sagen", "", chatLevel(state, ctx.content)), "howto", "Wie sag ich\u00a0…?", { target: "_blank", rel: "noopener" }),
+        tool(claudeLink("sagen", "", chatLevel(state)), "howto", "Wie sag ich\u00a0…?", { target: "_blank", rel: "noopener" }),
         tool("#fortschritt", "stats", "Mein Fortschritt")),
       seabed()));
 }

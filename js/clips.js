@@ -29,7 +29,7 @@ export function solvedSentence({ question, options, answer }) {
 // Alles, was die App vorlesen kann und vorher feststeht (für tools/make-audio).
 export function spokenTexts(content) {
   const texts = [
-    ...content.phrases.map((p) => p.en), ...content.missions.map((m) => m.en), ...content.words.map((w) => w.en),
+    ...content.phrases.map((p) => p.en), ...content.missions.map((m) => m.en), ...content.words.flatMap((w) => [w.en, w.ex]),
     ...content.stories.flatMap((s) => s.sentences.map((x) => x.en)), ...content.pronunciation.flatMap((u) => u.items.map((x) => x.en)),
     ...content.lessons.flatMap((l) => [...l.examples.map((e) => e.en), ...l.exercises.flatMap((e) => (e.type === "choice" ? [solvedSentence(e)] : [e.en, e.from, e.questionEn]))]),
   ];

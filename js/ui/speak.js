@@ -2,7 +2,7 @@
 import { h, setChildren } from "./dom.js";
 import { navRow, listenRow, groupHead, pictureTile, areaBand } from "./rows.js";
 import { enText } from "./follow.js";
-import { sortForLevel, levelOf } from "../level.js";
+import { sortForLevel, bandOf } from "../level.js";
 import { itemsForCards, runExercises } from "./exercise.js";
 import { dueIds, unseenIds, isKnown } from "../srs.js";
 import { deleteCustom } from "./rows.js";
@@ -20,7 +20,7 @@ export function pickPractice(ctx, cards, { review, fresh }) {
   const ids = cards.map((c) => c.id);
   const due = dueIds(state.cards, ids, ctx.today()).slice(0, review);
   const area = cards[0]?.group ? "vocab" : "speak";
-  const newIds = unseenIds(state.cards, sortForLevel(cards, levelOf(state, area)).map((c) => c.id)).slice(0, fresh);
+  const newIds = unseenIds(state.cards, sortForLevel(cards, bandOf(state, area)).map((c) => c.id)).slice(0, fresh);
   let first = due;
   if (!due.length && !newIds.length) first = [...ids].sort((a, b) => state.cards[a].box - state.cards[b].box).slice(0, review);
   return itemsForCards([...first, ...newIds], newIds, ctx);
@@ -85,7 +85,7 @@ function renderTopic(view, ctx, topic) {
     h("div", { class: "row" },
       h("button", { class: "btn primary grow", type: "button", onClick: practice }, "Üben"),
       claudeButton(ctx, { kind: "saetze", id: topic.id, label: "Neue Sätze dazu" })),
-    levelOf(ctx.state, "speak") >= 3 ? [list(2, "Aufbau"), list(1, "Basis")] : [list(1, "Basis"), list(2, "Aufbau")], list(3, "Von dir und der KI"));
+    bandOf(ctx.state, "speak") >= 3 ? [list(2, "Aufbau"), list(1, "Basis")] : [list(1, "Basis"), list(2, "Aufbau")], list(3, "Von dir und der KI"));
 }
 
 function renderRoleplays(view, ctx) {

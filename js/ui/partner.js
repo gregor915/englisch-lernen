@@ -8,13 +8,13 @@ import { claudeLink } from "../bridge.js";
 
 // Link zur Claude-Seite im passenden Sprachniveau. Öffnet einen eigenen Tab, die App bleibt offen.
 export function claudeButton(ctx, { kind, id, label, cls = "btn", onClick }) {
-  return h("a", { class: cls, href: claudeLink(kind, id, chatLevel(ctx.state, ctx.content)), target: "_blank", rel: "noopener", onClick }, label);
+  return h("a", { class: cls, href: claudeLink(kind, id, chatLevel(ctx.state)), target: "_blank", rel: "noopener", onClick }, label);
 }
 
 function voiceMode(ctx, persona, roleplay) {
   const status = h("p", { class: "note", role: "status" });
   const copy = h("button", { class: "btn", type: "button", onClick: async () => {
-    const text = voicePrompt({ persona, scenario: roleplay, opening: roleplay?.opening ?? persona.greeting, level: chatLevel(ctx.state, ctx.content) });
+    const text = voicePrompt({ persona, scenario: roleplay, opening: roleplay?.opening ?? persona.greeting, level: chatLevel(ctx.state) });
     try { await navigator.clipboard.writeText(text); status.textContent = "Kopiert. Jetzt Claude öffnen, einfügen und absenden."; }
     catch { status.textContent = "Das Kopieren hat nicht geklappt. Versuch es noch einmal."; }
   } }, "Gespräch kopieren");

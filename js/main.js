@@ -19,6 +19,7 @@ import { renderCallPrep } from "./ui/callprep.js";
 import { startRound } from "./ui/round.js";
 import { renderStats } from "./ui/stats.js";
 import { renderPlacement } from "./ui/placement.js";
+import { renderDifficulty } from "./ui/difficulty.js";
 import { changePage, setTitle } from "./ui/motion.js";
 import "./ui/follow.js";
 
@@ -88,10 +89,11 @@ const VIEWS = {
   anruf: renderCallPrep,
   fortschritt: renderStats,
   einstufung: renderPlacement,
+  schwierigkeit: renderDifficulty,
 };
 
 // Jeder Bereich hat seine Farbe.
-const AREA_OF_ROUTE = { sprechen: "speak", chat: "speak", anruf: "speak", vokabeln: "vocab", grammatik: "grammar", fortschritt: "done", merken: "done", einstufung: "done" };
+const AREA_OF_ROUTE = { sprechen: "speak", chat: "speak", anruf: "speak", vokabeln: "vocab", grammatik: "grammar", fortschritt: "done", merken: "done", einstufung: "done", schwierigkeit: "done" };
 
 function render() {
   const route = parseRoute(location.hash);

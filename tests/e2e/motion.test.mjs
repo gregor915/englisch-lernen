@@ -82,7 +82,7 @@ for (const colorScheme of ["light", "dark"]) test(`kein seitliches Scrollen auf 
   try {
     await page.emulateMedia({ colorScheme });
     const fits = async (where) => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), where);
-    for (const hash of ["#heute", "#sprechen", "#vokabeln", "#grammatik", "#fortschritt", "#einstellungen", "#chat/lily", "#einstufung"]) {
+    for (const hash of ["#heute", "#sprechen", "#vokabeln", "#grammatik", "#fortschritt", "#einstellungen", "#chat/lily", "#schwierigkeit", "#einstufung"]) {
       await page.goto(page.url().replace(/#.*|$/, hash)); await page.waitForTimeout(120); await fits(hash);
     }
     await page.getByRole("button", { name: "Einstufung starten" }).click();

@@ -482,6 +482,8 @@ body.focus:has(.light-up, .result) #view { color: var(--ink); }
 .big.prompt { line-height: 1.06; }
 .ex-task > .de { margin-bottom: 4px; font-size: 1.1rem; font-weight: 550; }
 .ex-task .btn { background: color-mix(in srgb, var(--stage-ink) 13%, transparent); color: inherit; }
+.kind-hear .row .btn { padding-inline: 14px; }
+.word-choice .btn { min-height: 44px; }
 .ex-task .w { animation: word-in 0.55s calc(var(--i) * 60ms) var(--bounce) both; }
 .ex-task .prompt { animation: task-in 0.5s var(--spring) both; }
 @keyframes task-in { from { opacity: 0; transform: translateX(40px); } }
@@ -517,6 +519,21 @@ body.focus:has(.light-up, .result) #view { color: var(--ink); }
 .lake > .wave { transition: height 0.5s var(--spring); }
 .heard { min-height: 1.5em; margin: 0; font-size: 1.15rem; font-weight: 700; text-align: center; }
 .kind-repeat .heard { display: none; }
+
+/* Tipp und verdeckte Wörter */
+.hint { min-height: 0; margin: 0 0 10px; font-size: 1.25rem; font-weight: 600; letter-spacing: 0.06em; word-spacing: 0.3em; overflow-wrap: anywhere; animation: task-in 0.4s var(--glide) both; }
+.hint:not(.en) { font-size: 1.1rem; letter-spacing: 0; word-spacing: 0; }
+.hint:empty { display: none; }
+.veiled .w { color: transparent; background: color-mix(in srgb, var(--stage-ink) 20%, transparent); border-radius: 0.34em; line-height: 0.86; margin: 0.08em 0; }
+.ex-task .veiled .w.on { color: transparent; background: #fff; }
+.ex-task .veiled .w.hit, .done .ex-task .veiled .w { color: var(--stage-ink); background: none; box-shadow: none; transition: color 0.35s calc(var(--i) * 40ms), background-color 0.35s calc(var(--i) * 40ms); }
+.deep-veil { display: grid; place-items: center start; }
+.ex:not(.done) .deep-veil .en { width: 62%; height: 92px; overflow: hidden; border-radius: 46px 46px 46px 14px; background: color-mix(in srgb, var(--stage-ink) 20%, transparent); }
+.ex:not(.done) .deep-veil .w { visibility: hidden; }
+.speaking .ex:not(.done) .deep-veil .en { animation: hum 0.7s ease-in-out infinite alternate; }
+@keyframes hum { to { width: 74%; background: #fff; } }
+.word-choice { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.word-choice span { padding: 6px 16px; border: 2px solid currentColor; border-radius: 22px; font-size: 1.2rem; font-weight: 700; }
 
 /* Das Mikrofon: Lous rotes Auge mit Federring. Der Ring dreht sich, solange es zuhört. */
 .mic { display: inline-flex; flex-direction: column; align-items: center; gap: 14px; padding: 12px; border: 0; background: none; color: inherit; font: 700 1.02rem var(--type); cursor: pointer; }
@@ -630,9 +647,62 @@ body.focus:has(.finale:not(:last-child)) { --page: var(--deep); }
 .leaving .ex-task { opacity: 0; transform: translateX(-60px); transition: opacity 0.18s 0.12s, transform 0.24s 0.1s ease-in; }
 .level-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 2px solid var(--line); }
 .level-row:last-of-type { border-bottom: 0; }
-.level-lights { display: flex; gap: 2px; flex: none; }
-.level-lights .buoy { width: 32px; height: 39px; }
-.levels .buoy.lit { animation: lamp 0.7s calc(0.3s + var(--i) * 0.22s) var(--bounce) both; }
+/* Fünf Becken: so weit bist du, und so weit ist es bis zum nächsten */
+.step-bar { display: flex; flex: none; gap: 4px; width: 108px; height: 18px; }
+.step-bar i { position: relative; flex: 1; overflow: hidden; border-radius: 6px; background: color-mix(in srgb, currentColor 17%, transparent); }
+.step-bar i::after { content: ""; position: absolute; inset: 0; background: var(--step, var(--water)); clip-path: inset(calc(100% - var(--fill)) 0 0); animation: basin 0.5s calc(var(--i) * 0.09s) var(--glide) backwards; }
+@keyframes basin { from { clip-path: inset(100% 0 0); } }
+
+/* Schwierigkeit einstellen */
+.switch { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 56px; padding: 0; border: 0; background: none; color: inherit; font: 700 1.35rem var(--type); text-align: left; cursor: pointer; }
+.switch i { position: relative; flex: none; width: 66px; height: 38px; border-radius: 19px; background: color-mix(in srgb, var(--ink) 45%, var(--bg)); transition: background-color 0.3s; }
+.switch i::after { content: ""; position: absolute; left: 4px; top: 4px; width: 30px; height: 30px; border-radius: 50%; background: #fff; transition: translate 0.45s var(--spring), scale 0.3s; }
+.switch[aria-checked="true"] i { background: #147a86; }
+.switch[aria-checked="true"] i::after { translate: 28px; }
+.switch:active i::after { scale: 1.15 0.9; }
+.all-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0 0; }
+.all-steps .btn { padding-inline: 8px; }
+@media (max-width: 375px) { .all-steps .btn { font-size: 0.94rem; gap: 5px; } .lake .btn.quiet { padding-inline: 10px; font-size: 0.96rem; } .kind-hear .row .btn { padding-inline: 9px; font-size: 0.92rem; gap: 5px; } .kind-hear .row .icon, .all-steps .icon { width: 18px; height: 18px; } }
+.step-cards { display: grid; gap: 14px; margin-bottom: 30px; }
+.step-card { --step: var(--loon); padding: 20px 22px; border-radius: 40px; background: var(--card-tone); color: var(--loon); animation: rise 0.6s var(--spring) both; }
+.step-card[data-area="speak"] { --card-tone: #ff7f63; border-radius: 40px 40px 40px 12px; }
+.step-card[data-area="listen"] { --card-tone: #9fe0e6; animation-delay: 0.07s; }
+.step-card[data-area="vocab"] { --card-tone: #ffc531; border-radius: 40px 12px 40px 40px; animation-delay: 0.14s; }
+.step-card[data-area="grammar"] { --card-tone: #b9a3ff; animation-delay: 0.21s; }
+.step-card h2 { margin: 0; font-size: 1.6rem; }
+.step-card p { margin: 0; }
+.step-card .small { margin-top: 6px; font-weight: 600; }
+.step-card .small:empty { display: none; }
+.step-name { font-weight: 600; }
+.step-control { display: flex; align-items: center; gap: 14px; margin: 14px 0; }
+.step-hold { flex: 1; }
+.step-control .step-bar { width: 100%; height: 40px; }
+.step-control .step-bar i { border-radius: 12px; }
+.step-btn { display: grid; flex: none; place-items: center; width: 56px; height: 56px; border: 0; border-radius: 50%; background: var(--loon); color: #fff; cursor: pointer; transition: scale 0.4s var(--bounce), opacity 0.2s; }
+.step-btn .icon { width: 26px; height: 26px; stroke-width: 3; }
+.step-btn:active { scale: 0.86; }
+.step-btn:disabled { opacity: 0.3; cursor: default; }
+@keyframes rise { from { opacity: 0; translate: 0 40px; } }
+.level-link { display: flex; align-items: center; justify-content: center; gap: 10px; width: fit-content; min-height: 48px; margin: 10px auto 0; padding: 4px 18px; border-radius: 24px; color: #fff; font-size: 1rem; text-decoration: none; }
+.level-link strong { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.level-link .icon { width: 20px; height: 20px; }
+
+/* Nach dem Üben: zu leicht oder zu schwer? */
+.ask { margin: 22px 0; }
+.ask h3 { margin: 0 0 10px; font-size: 1.1rem; }
+.ask .seg button { min-height: 48px; }
+.finale .seg { background: color-mix(in srgb, var(--stage-ink) 13%, transparent); }
+.finale .seg button { color: inherit; }
+.finale .seg button[aria-pressed="true"] { color: var(--on-press); }
+.ask-answer { margin: 10px 0 0; font-weight: 600; }
+.ask-answer:empty { display: none; }
+
+/* Eine Stufe weiter */
+.level-up { display: grid; justify-items: start; gap: 8px; margin: 12px 0; padding: 14px 18px; border-radius: 26px 26px 26px 8px; background: var(--loon); color: #fff; animation: level-up 0.8s 0.25s var(--bounce) both; }
+.level-up strong { font-size: 1.2rem; }
+.level-up .step-bar { --step: var(--sun); width: 100%; height: 22px; }
+.level-up.down { background: rgb(255 255 255 / 0.14); }
+@keyframes level-up { from { opacity: 0; scale: 0.6; translate: 0 30px; } }
 @keyframes lamp { from { transform: translateY(26px) scale(0.3); opacity: 0; } }
 .result { padding-top: 22px; }
 .ticks { margin: 0 0 16px; padding: 0; list-style: none; }

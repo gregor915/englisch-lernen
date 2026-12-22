@@ -20,7 +20,7 @@ export const partnerHash = (kind, id, level = 1) => (id ? `#${kind}-${id}-l${lev
 export const claudeLink = (kind, id, level) => CLAUDE_URL + partnerHash(kind, id, level);
 
 export function parsePartnerHash(hash) {
-  const m = /^#?([a-z]+)(?:-(.+))?-l([1-3])$/.exec(String(hash ?? ""));
+  const m = /^#?([a-z]+)(?:-(.+))?-l([1-4])$/.exec(String(hash ?? ""));
   if (!m) return { kind: "start", id: "", level: 1 };
   const [, kind, id = "", level] = m;
   if (kind === "sagen" && !id) return { kind, id, level: Number(level) };

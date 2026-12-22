@@ -1,5 +1,6 @@
 // Grammatik-Lektionen: welche Übungen kommen dran, wann ist eine Lektion geschafft?
 import { resetMistakes } from "./progress.js";
+import { solvedSentence } from "./clips.js";
 
 const PASS = 0.6;
 const MAX_EXTRA = 30;
@@ -49,6 +50,17 @@ export function cleanExercises(list) {
     .map((e) => Object.fromEntries([["type", e.type], ...FIELDS[e.type].map((f) => [f, e[f].trim()])]));
 }
 
-export function toItems(exercises) {
-  return exercises.map((e) => ({ ...e, kind: e.type, area: "grammar" }));
+// Auf der untersten Stufe gibt es beim Auswählen nur zwei Wörter, ab „Mittel“ sagt man jeden zweiten, ab „Sicher“
+// jeden Satz ganz, und als „Profi“ hört man die Vorlage nur noch.
+export function toItems(exercises, step = 2) {
+  let choices = 0;
+  return exercises.map((e) => {
+    const item = { ...e, kind: e.type, area: "grammar" };
+    if (e.type === "choice" && (step >= 4 || (step === 3 && choices++ % 2))) return { ...item, kind: "fill", en: solvedSentence(e) };
+    if (e.type === "choice" && step === 1) {
+      const options = e.options.filter((_, i) => i === e.answer || i === (e.answer + 1) % e.options.length);
+      return { ...item, options, answer: options.indexOf(e.options[e.answer]) };
+    }
+    return step >= 5 && (e.type === "transform" || e.type === "answer") ? { ...item, byEar: true } : item;
+  });
 }

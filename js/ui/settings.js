@@ -1,8 +1,7 @@
 import { h, segmented, setChildren } from "./dom.js";
 import { focusEditor } from "./focus.js";
 import { claudeButton } from "./partner.js";
-import { AREA_TITLES } from "./placement.js";
-import { LEVEL_AREAS, LEVEL_NAMES, levelOf } from "../level.js";
+import { stepRows } from "./difficulty.js";
 import { exportBackup, importBackup, defaultState } from "../storage.js";
 import { confirmDialog } from "./modal.js";
 
@@ -26,12 +25,7 @@ export function renderSettings(view, ctx, _params, notice = "") {
 
   setChildren(view,
     section("Schwerpunkte", h("p", { class: "muted small" }, "So viel Zeit bekommt jeder Bereich in der Tagesrunde."), focusEditor(ctx)),
-    section("Dein Niveau",
-      h("p", { class: "muted small" }, "Danach richten sich neue Sätze, Wörter, Lektionen und Gespräche. Es wächst beim Üben mit."),
-      LEVEL_AREAS.map((a) => h("div", { class: "focus-row" }, h("strong", {}, AREA_TITLES[a]),
-        segmented({ label: `Niveau ${AREA_TITLES[a]}`, options: [1, 2, 3].map((n) => ({ value: n, label: LEVEL_NAMES[n] })), value: levelOf(ctx.state, a),
-          onChange: (v) => { ctx.state.level[a] = v; ctx.state.level.recent[a] = []; ctx.state.level.date ||= ctx.today(); ctx.save(); rerender(); } }))),
-      h("a", { class: "btn", href: "#einstufung" }, ctx.state.level.date ? "Einstufung wiederholen" : "Einstufung starten")),
+    section("Schwierigkeit", stepRows(ctx), h("a", { class: "btn", href: "#schwierigkeit" }, "Leichter oder schwerer")),
     section("Stimme",
       segmented({ label: "Sprechtempo", options: [{ value: "slow", label: "langsam" }, { value: "normal", label: "normal" }], value: s.voiceRate,
         onChange: (v) => { s.voiceRate = v; ctx.save(); rerender(); } })),

@@ -2,10 +2,9 @@
 import { h, setChildren } from "./dom.js";
 import { buoy, wave, swimmingLou } from "./art.js";
 import { countUp } from "./motion.js";
-import { AREA_TITLES } from "./placement.js";
+import { stepRows } from "./difficulty.js";
 import { weeklySpoken, areaCounts, milestones } from "../progress.js";
 import { addDays, weekDays } from "../dates.js";
-import { LEVEL_AREAS, LEVEL_NAMES, levelOf } from "../level.js";
 
 const WEEKS = 12;
 const weekLabel = (ago) => (ago === 0 ? "Diese Woche" : ago === 1 ? "Letzte Woche" : `Vor ${ago} Wochen`);
@@ -38,11 +37,7 @@ export function renderStats(view, ctx) {
       h("div", { class: "counts" }, count("Sätze", c.phrasesKnown, c.phrasesTotal), count("Wörter", c.wordsKnown, c.wordsTotal), count("Lektionen", c.grammarDone, c.grammarTotal)),
       h("p", { class: "muted small" }, "Ein Satz oder Wort zählt, wenn du es an mehreren Tagen richtig gesagt hast.")),
     feathers(ctx),
-    h("section", { class: "panel" }, h("h2", {}, "Dein Niveau"),
-      state.level.date
-        ? LEVEL_AREAS.map((a) => h("div", { class: "level-row" }, h("strong", { class: "grow" }, AREA_TITLES[a]), h("span", { class: "level-lights", role: "img", "aria-label": `Stufe ${LEVEL_NAMES[levelOf(state, a)]}` }, [1, 2, 3].map((n) => buoy(n <= levelOf(state, a))))))
-        : h("p", { class: "muted" }, "Mach die Einstufung, dann siehst du hier, wo du stehst."),
-      h("a", { class: "btn", href: "#einstufung" }, state.level.date ? "Einstufung wiederholen" : "Einstufung starten")),
+    h("section", { class: "panel" }, h("h2", {}, "Deine Stufen"), stepRows(ctx), h("a", { class: "btn", href: "#schwierigkeit" }, "Leichter oder schwerer")),
     h("section", { class: "panel" }, h("h2", {}, "Gesprochene Sätze pro Woche"),
       !weeks.length && h("p", { class: "muted" }, "Sobald du deine ersten Sätze sprichst, wächst hier jede Woche ein Balken."),
       weeks.map((w, i) => h("div", { class: "week-bar" + (i === weeks.length - 1 ? " now" : "") },

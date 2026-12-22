@@ -12,6 +12,8 @@ import { burst, buzz, focusMode } from "./motion.js";
 import { weekScene, weekText } from "./week.js";
 import { lessonById, roleplayById } from "../content.js";
 import { markPracticed, spokenOn, suggestedLesson, markSuggested } from "../progress.js";
+import { levelOf } from "../level.js";
+import { askDifficulty } from "./difficulty.js";
 import { go } from "../router.js";
 
 const TITLE = "Heutige Runde";
@@ -26,16 +28,18 @@ export function startRound(view, ctx) {
   ctx.setHeader(TITLE, "#heute");
   const opts = { ctx, title: TITLE, showSummary: false, onQuit: () => go("#heute") };
 
+  const practiced = new Set();
+
   const run = (index) => {
     if (index >= steps.length) { finish(); return; }
     const step = steps[index];
     const label = stepName(step);
-    const next = () => intro(index + 1);
+    const next = (summary) => { for (const a of summary?.areas ?? []) practiced.add(a); intro(index + 1); };
     if (step.type === "items") {
       runExercises(view, itemsForCards(step.itemIds, step.newIds, ctx), { ...opts, label, onFinish: next });
     } else if (step.type === "grammar") {
       const lesson = lessonById(step.lessonId);
-      const practice = () => runExercises(view, toItems(takeExercises(state, lesson, step.limit)), { ...opts, label, onStep: (correct) => recordExercise(state, lesson, correct, ctx.today()), onFinish: next });
+      const practice = () => runExercises(view, toItems(takeExercises(state, lesson, step.limit), levelOf(state, "grammar")), { ...opts, label, onStep: (correct) => recordExercise(state, lesson, correct, ctx.today()), onFinish: next });
       if (!step.withExplanation) { practice(); return; }
       setChildren(view, lessonExplanation(ctx, lesson), h("button", { class: "btn primary big", type: "button", onClick: practice }, "Üben"));
       window.scrollTo(0, 0);
@@ -69,6 +73,7 @@ export function startRound(view, ctx) {
       h("h2", { class: "display" }, "Geschafft!"),
       h("p", { class: "big-line" }, n ? `Heute hast du ${n} ${n === 1 ? "Satz" : "Sätze"} laut gesagt!` : "Schön, dass du heute geübt hast!"),
       h("p", {}, weekText(ctx)),
+      askDifficulty(ctx, practiced),
       lesson && h("section", { class: "card" }, h("p", {}, "Beim Reden ist mir ein Thema öfter aufgefallen. Magst du es dir ansehen?"), h("a", { class: "btn", href: `#grammatik/lektion/${lesson.id}` }, lesson.title)),
       missionCard(ctx),
       h("a", { class: "btn primary big", href: "#heute" }, "Fertig"));

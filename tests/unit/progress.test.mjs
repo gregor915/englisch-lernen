@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { defaultState } from "../../js/storage.js";
 import { recordSpoken, spokenOn, markPracticed, weekProgress, weeklySpoken, rolloverMission, currentMission, completeMission,
-  recordMistake, suggestedLesson, markSuggested, resetMistakes, areaCounts, chatLevel, MILESTONES, milestones } from "../../js/progress.js";
+  recordMistake, suggestedLesson, markSuggested, resetMistakes, areaCounts, MILESTONES, milestones } from "../../js/progress.js";
 import { fixtureContent } from "../helpers/fixtures.mjs";
 
 const T = "2026-12-23"; // Mittwoch
@@ -37,11 +37,6 @@ test("Zähler je Bereich", () => {
   const c = fixtureContent(); const s = defaultState();
   s.cards = { p1: { box: 3 }, p2: { box: 1 }, w1: { box: 4 } }; s.grammar = { g1: { done: true, best: 0.8 } }; s.custom = [{ id: "c-1", en: "Hi", de: "Hallo" }];
   assert.deepEqual(areaCounts(s, c), { phrasesKnown: 1, phrasesTotal: 13, wordsKnown: 1, wordsTotal: 12, grammarDone: 1, grammarTotal: 3 });
-});
-test("Gesprächs-Niveau", () => {
-  const c = fixtureContent(); const s = defaultState(); assert.equal(chatLevel(s, c), 1);
-  for (let i = 1; i <= 8; i++) s.grammar["x" + i] = { done: true, best: 1 }; assert.equal(chatLevel(s, c), 2);
-  for (let i = 9; i <= 16; i++) s.grammar["x" + i] = { done: true, best: 1 }; assert.equal(chatLevel(s, c), 3);
 });
 test("Meilensteine", () => {
   assert.equal(MILESTONES.length, 12);

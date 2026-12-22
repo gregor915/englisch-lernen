@@ -159,5 +159,10 @@
   "vacuum": ["{}", 1.0],
   "wonderful": ["{}", 1.0],
   "worm": ["{}", 1.0],
-  "zero": ["{}", 1.0]
+  "zero": ["{}", 1.0],
+  "Grandpa likes fishing.": ["{}", 0.8],
+  "Open your mouth.": ["{}", 0.8],
+  "You have jam on your chin.": ["{}", 0.8],
+  "Cross at the crosswalk.": ["{}", 0.8],
+  "You can choose a book.": ["{}", 0.8]
 }

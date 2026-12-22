@@ -7,6 +7,7 @@
 | Zeichen | Bedeutung |
 |---|---|
 | Wasserstand | Fortschritt: Kacheln und Bullaugen füllen sich |
+| Fünf Becken | die Schwierigkeit; das nächste füllt sich, bis die Stufe geschafft ist |
 | Boje | ein Übungstag, leuchtet rot |
 | Leuchtturm | das Wochenziel |
 | Welle vom Finger aus | Antippen und Seitenwechsel |
@@ -45,6 +46,8 @@ Jeder Bereich hat eine Farbe. Kopf, Leiste, Übungsbildschirm und die Statusleis
 | Vorlesen | Wort für Wort leuchtet auf, Lou bewegt den Schnabel |
 | Zuhören | Lou reckt den Hals, das Mikrofon zeigt Balken |
 | Richtig | Der See steigt grün an, Lou tanzt, Konfetti, kurzes Vibrieren |
+| Neue Stufe | Eine dunkle Tafel springt auf, die Becken füllen sich nacheinander |
+| Nur hören | Die Wörter liegen verdeckt da und tauchen auf, sobald sie gesagt sind |
 | Nächste Aufgabe | Das Wasser läuft wieder ab |
 | „Heute“ nach unten | Lou taucht mit bis zum Grund |
 | Gespräch | Die Person zeigt: hört zu, überlegt, spricht, du bist dran |
@@ -59,6 +62,7 @@ Jeder Bereich hat eine Farbe. Kopf, Leiste, Übungsbildschirm und die Statusleis
 |---|---|---|
 | ermutigend | „Fast! Hör nochmal.“ | „Falsch.“ |
 | klar | „Noch 3, dann geht der Leuchtturm an.“ | „0 von 4 Tagen geschafft“ |
+| ohne Urteil | „Hören wird wieder etwas leichter.“ | „Du bist abgestiegen.“ |
 | ruhig | „13 Tage in den letzten 12 Wochen.“ | „Du verlierst deine Serie!“ |
 
 ## App-Symbol

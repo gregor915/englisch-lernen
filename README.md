@@ -9,8 +9,9 @@ Wochenziel den Leuchtturm.
 - **Vokabeln:** 697 Wörter in 24 Gruppen
 - **Grammatik:** 26 kurze Lektionen
 - **Natürliche Stimme:** alle festen Sätze und Wörter sind vertont
-- **Einstufung:** 16 Aufgaben in etwa 4 Minuten. Danach passen neue Sätze und Wörter, die nächste Lektion, das
-  Vorlesetempo und die Gespräche zum Niveau. Beim Üben regelt die App nach, ändern geht jederzeit in den Einstellungen
+- **Schwierigkeit in fünf Stufen** für Sprechen, Hören, Wörter und Grammatik. Sie wächst beim Üben mit, lässt sich
+  jederzeit selbst ändern oder festhalten. Mit der Stufe ändern sich Sätze, Aufgaben, Hilfen, Tempo und Gespräche
+- **Einstufung:** 16 Aufgaben in etwa 4 Minuten finden die passende Startstufe
 - **Mitleuchten:** Beim Vorlesen und beim Sprechen leuchtet Wort für Wort auf
 - **Schwerpunkte** selbst einstellen, tägliche Runde von etwa 10 Minuten, Wochenziel ohne Streak-Druck
 
@@ -48,13 +49,18 @@ python3 -m http.server # lokal ausprobieren: http://localhost:8000
 
 | Wo | Was |
 |---|---|
-| `js/level.js`, `data/placement.js` | Einstufung, Auswahl nach Niveau, Nachregeln |
+| `js/level.js`, `data/placement.js` | Stufen: Einstufung, passende Inhalte und Aufgaben, Mitwachsen |
+| `js/ui/difficulty.js` | Seite „Schwierigkeit“, Nachfrage nach dem Üben |
 | `js/ui/lou.js`, `js/ui/lake.js` | Lou und der See unter jeder Aufgabe |
 | `js/ui/art.js`, `js/ui/motifs.js` | Seeszene, Personen, Bilder der Themen |
 | `js/ui/finale.js` | Abschluss einer Übung |
 | `js/ui/motion.js` | Seitenwechsel, Konfetti, ruhiger Übungsbildschirm |
 | `js/ui/follow.js` | Wörter leuchten beim Vorlesen mit |
 | `js/ui/stage.js` | Gesprächsbühne auf der Claude-Seite |
+
+**So wachsen die Stufen:** Gezählt werden freie Antworten im ersten Versuch ohne Tipp. 8, 10, 12 oder 15 gute aus den
+letzten Versuchen heben die Stufe (je höher, desto mehr), 6 Fehler in den letzten 10 senken sie. Was sich je Stufe
+ändert, steht in `REVIEW_KINDS`, `strictness` und `STEP_TEXT`.
 
 Gestaltungsregeln stehen in `GESTALTUNG.md`.
 

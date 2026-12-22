@@ -30,14 +30,14 @@ async function answerRight(page) {
   await page.getByRole("button", { name: right, exact: true }).click();
 }
 
-test("Einstufung ohne Vorkenntnisse: alles beginnt bei Basis", async () => {
+test("Einstufung ohne Vorkenntnisse: alles beginnt beim Einstieg", async () => {
   const { browser, page } = await openApp({ state: onboarded() });
   try {
     await page.getByRole("link", { name: /Finde dein Niveau/ }).click();
     await start(page);
     for (let n = 1; n <= 16; n++) { await at(page, n); await unknown(page); }
     await page.getByRole("heading", { name: "Hier stehst du" }).waitFor();
-    assert.equal(await page.getByRole("img", { name: "Stufe Basis" }).count(), 4);
+    assert.equal(await page.getByRole("img", { name: "Stufe 1 von 5, Einstieg" }).count(), 4);
     await page.getByRole("button", { name: "So möchte ich üben" }).click();
     await page.waitForURL(/#heute$/);
     await page.getByRole("link", { name: /Heutige Runde/ }).waitFor();
@@ -54,7 +54,7 @@ test("Einstufung alles richtig: Sicher, normales Tempo, Aufbau-Lektionen", async
     await start(page);
     for (let n = 1; n <= 16; n++) { await at(page, n); await answerRight(page); }
     await page.getByRole("heading", { name: "Hier stehst du" }).waitFor();
-    assert.equal(await page.getByRole("img", { name: "Stufe Sicher" }).count(), 4);
+    assert.equal(await page.getByRole("img", { name: "Stufe 4 von 5, Sicher" }).count(), 4);
     const s = await readState(page);
     assert.equal(s.settings.voiceRate, "normal"); assert.equal(s.stats.spokenTotal, 4);
     await page.getByText(`Nächste Lektion: ${LESSONS.find((l) => l.id === "g16").title}`).waitFor();
@@ -70,16 +70,5 @@ test("Einstufung abbrechen ändert nichts", async () => {
     await page.waitForURL(/#heute$/);
     assert.equal((await readState(page)).level.date, "");
     await page.getByRole("link", { name: /Finde dein Niveau/ }).waitFor();
-  } finally { await browser.close(); }
-});
-
-test("Niveau lässt sich in den Einstellungen ändern", async () => {
-  const { browser, page } = await openApp({ state: onboarded(), hash: "#einstellungen" });
-  try {
-    const group = page.getByRole("group", { name: "Niveau Wörter" });
-    await group.getByRole("button", { name: "Sicher" }).click();
-    await page.reload();
-    assert.equal(await page.getByRole("group", { name: "Niveau Wörter" }).getByRole("button", { name: "Sicher" }).getAttribute("aria-pressed"), "true");
-    assert.equal((await readState(page)).level.vocab, 3);
   } finally { await browser.close(); }
 });

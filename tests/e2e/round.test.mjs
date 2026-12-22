@@ -45,7 +45,7 @@ test("Zwischenkarte vor dem zweiten Schritt, Gespräch am Ende freiwillig", asyn
       await mic(page).click(); await page.getByText("Super!").waitFor(); await next(page).click();
     }
     await page.getByText("Schritt 2 von 2").waitFor(); await next(page).click();
-    assert.match(await page.getByRole("link", { name: /^Mit .+ sprechen$/ }).getAttribute("href"), /#rolle-[a-z]+-r\d-l3$/);
+    assert.match(await page.getByRole("link", { name: /^Mit .+ sprechen$/ }).getAttribute("href"), /#rolle-[a-z]+-r\d-l1$/);
     await page.getByRole("button", { name: "Runde abschließen" }).click();
     await page.getByText("Heute hast du 7 Sätze laut gesagt!").waitFor();
   } finally { await browser.close(); }

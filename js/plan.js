@@ -2,7 +2,7 @@
 import { dueIds, unseenIds } from "./srs.js";
 import { daysBetween } from "./dates.js";
 import { chatLevel } from "./progress.js";
-import { sortForLevel, nextLesson, levelOf } from "./level.js";
+import { sortForLevel, nextLesson, bandOf } from "./level.js";
 
 export const FOCUS_LABELS = ["aus", "wenig", "mittel", "viel"];
 
@@ -22,7 +22,7 @@ function itemsStep(area, items, state, today, size) {
   // Bei Rückstand erst wiederholen, dann Neues.
   const room = allDue.length > 2 * size.review ? 0 : allDue.length > size.review ? Math.ceil(size.new / 2) : size.new;
   const order = new Map(items.map((x, i) => [x.id, i]));
-  const newIds = unseenIds(state.cards, sortForLevel(items, levelOf(state, area)).map((x) => x.id)).slice(0, room);
+  const newIds = unseenIds(state.cards, sortForLevel(items, bandOf(state, area)).map((x) => x.id)).slice(0, room);
   let reviewIds = due;
   if (!due.length && !newIds.length) {
     reviewIds = ids
@@ -53,7 +53,7 @@ function grammarStep(state, content, limit) {
 function roleplayStep(content, speakStep, state, today) {
   if (!content.roleplays.length) return null;
   const recent = (r) => { const last = state.roleplays?.[r.id]; return !!last && daysBetween(last, today) < 5; };
-  const level = chatLevel(state, content) >= 2 ? 2 : 1;
+  const level = chatLevel(state) >= 2 ? 2 : 1;
   const firstNew = speakStep?.newIds[0];
   const topic = firstNew && (content.phrases.find((p) => p.id === firstNew) ?? state.custom.find((p) => p.id === firstNew))?.topic;
   const byAge = content.roleplays

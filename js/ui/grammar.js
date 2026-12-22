@@ -6,7 +6,7 @@ import { runExercises } from "./exercise.js";
 import { takeExercises, recordExercise, restartLesson, toItems } from "../lessons.js";
 import { claudeButton } from "./partner.js";
 import { lessonById } from "../content.js";
-import { nextLesson } from "../level.js";
+import { nextLesson, levelOf } from "../level.js";
 import { go } from "../router.js";
 
 export function renderGrammar(view, ctx, params) {
@@ -60,10 +60,10 @@ function renderLesson(view, ctx, lesson) {
   setChildren(view,
     lessonExplanation(ctx, lesson),
     h("button", { class: "btn primary big", type: "button", onClick: () => {
-      const items = toItems(takeExercises(ctx.state, lesson, Infinity));
+      const items = toItems(takeExercises(ctx.state, lesson, Infinity), levelOf(ctx.state, "grammar"));
       practice(items, { onStep: (correct) => recordExercise(ctx.state, lesson, correct, ctx.today()) });
     } }, started ? "Weiter üben" : "Üben"),
-    extra.length > 0 && h("button", { class: "btn", type: "button", onClick: () => practice(toItems(extra)) }, `Neue Übungen (${extra.length})`),
+    extra.length > 0 && h("button", { class: "btn", type: "button", onClick: () => practice(toItems(extra, levelOf(ctx.state, "grammar"))) }, `Neue Übungen (${extra.length})`),
     h("div", { class: "row" },
       claudeButton(ctx, { kind: "erklaeren", id: lesson.id, label: "Einfacher erklären" }),
       claudeButton(ctx, { kind: "uebungen", id: lesson.id, label: "Mehr Übungen" })));

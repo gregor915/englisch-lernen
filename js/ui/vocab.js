@@ -4,7 +4,7 @@ import { listenRow, deleteCustom, groupHead, pictureTile, areaBand } from "./row
 import { runExercises } from "./exercise.js";
 import { pickPractice } from "./speak.js";
 import { isKnown } from "../srs.js";
-import { levelOf } from "../level.js";
+import { bandOf } from "../level.js";
 
 export function renderVocab(view, ctx, params) {
   const { content, state } = ctx;
@@ -35,5 +35,5 @@ export function renderVocab(view, ctx, params) {
   setChildren(view,
     groupHead({ art: group.id, known: known(words), total: words.length, what: "Wörter" }),
     h("button", { class: "btn primary big", type: "button", onClick: () => runExercises(view, pickPractice(ctx, words, { review: 10, fresh: 5 }), { ctx, title: group.title, back: "#vokabeln", onFinish: () => ctx.render() }) }, "Üben"),
-    levelOf(state, "vocab") >= 3 ? [list(2, "Aufbau"), list(1, "Basis")] : [list(1, "Basis"), list(2, "Aufbau")]);
+    bandOf(state, "vocab") >= 3 ? [list(2, "Aufbau"), list(1, "Basis")] : [list(1, "Basis"), list(2, "Aufbau")]);
 }

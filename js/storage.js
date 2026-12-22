@@ -1,5 +1,5 @@
 // Zustand der App auf dem Handy (localStorage). Wirft nie; kaputte Daten → Standard.
-import { emptyLevel, LEVEL_AREAS } from "./level.js";
+import { emptyLevel, fromThreeSteps, LEVEL_AREAS, STEPS } from "./level.js";
 
 export const STORAGE_KEY = "englisch-app.v1";
 const BACKUP_PREFIX = "EA1:";
@@ -11,6 +11,7 @@ export function defaultState() {
       focus: { speak: 3, vocab: 2, grammar: 2 },
       voiceRate: "slow",
       weeklyGoal: 4,
+      autoLevel: true,
       onboarded: false,
     },
     cards: {},
@@ -57,6 +58,13 @@ const isEntry = (v) => isPlainObject(v) && ["id", "en", "de"].every((k) => typeo
 const pick = (obj, test) => Object.fromEntries(Object.entries(obj).filter(([, v]) => test(v)));
 const clamp = (v, min, max) => Math.min(max, Math.max(min, Math.round(v)));
 
+// Ältere Stände: aus drei Stufen werden fünf.
+function upgrade(saved) {
+  if (!isPlainObject(saved?.level) || saved.level.steps === STEPS) return saved;
+  const steps = Object.fromEntries(LEVEL_AREAS.map((a) => [a, fromThreeSteps(clamp(saved.level[a], 0, 3))]));
+  return { ...saved, level: { ...saved.level, ...steps, steps: STEPS, lessonsFrom: steps.grammar, recent: {} } };
+}
+
 // Unsinnige Einzelwerte aussortieren, damit kein Bildschirm daran hängen bleibt.
 function sanitize(state) {
   const base = defaultState().settings;
@@ -67,7 +75,8 @@ function sanitize(state) {
   if (!["slow", "normal"].includes(s.voiceRate)) s.voiceRate = base.voiceRate;
   delete s.apiKey; delete s.model; // aus älteren Fassungen
   const level = state.level;
-  for (const area of LEVEL_AREAS) level[area] = Number.isFinite(level[area]) ? clamp(level[area], 0, 3) : 0;
+  for (const area of LEVEL_AREAS) level[area] = Number.isFinite(level[area]) ? clamp(level[area], 1, STEPS) : emptyLevel()[area];
+  level.lessonsFrom = Number.isFinite(level.lessonsFrom) ? clamp(level.lessonsFrom, 1, STEPS) : emptyLevel().lessonsFrom;
   level.weak = level.weak.filter((id) => typeof id === "string");
   level.recent = pick(level.recent, (v) => Array.isArray(v) && v.every((n) => n === 0 || n === 1));
   if (!isDay(level.date)) level.date = "";
@@ -86,7 +95,7 @@ export function loadState(storage = globalThis.localStorage) {
   try {
     const raw = storage?.getItem(STORAGE_KEY);
     if (!raw) return defaultState();
-    return sanitize(merge(defaultState(), JSON.parse(raw)));
+    return sanitize(merge(defaultState(), upgrade(JSON.parse(raw))));
   } catch {
     return defaultState();
   }
@@ -114,5 +123,5 @@ export function importBackup(text) {
     throw new Error("invalid_backup");
   }
   if (!isPlainObject(parsed) || !isPlainObject(parsed.settings)) throw new Error("invalid_backup");
-  return sanitize(merge(defaultState(), parsed));
+  return sanitize(merge(defaultState(), upgrade(parsed)));
 }
