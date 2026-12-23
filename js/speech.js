@@ -22,7 +22,7 @@ const ERROR_CODES = { "not-allowed": "not-allowed", "service-not-allowed": "not-
 const MAX_LISTEN = 15000; // danach selbst beenden
 const GRACE = 2500; // so lange darf die Erkennung zum Auswerten brauchen
 
-export function listen({ lang = "en-US", onPartial } = {}) {
+export function listen({ lang = "en-US", onPartial, max = MAX_LISTEN } = {}) {
   return new Promise((resolve, reject) => {
     const R = Recognition();
     if (!R) { reject(new SpeechError("unsupported")); return; }
@@ -72,7 +72,7 @@ export function listen({ lang = "en-US", onPartial } = {}) {
     };
     rec.onend = conclude;
     current = session;
-    timer = setTimeout(stop, MAX_LISTEN);
+    timer = setTimeout(stop, max);
     try { rec.start(); } catch { finish(() => reject(new SpeechError("other"))); }
   });
 }
@@ -104,11 +104,12 @@ function pickVoice(lang) {
 }
 
 // Liest vor: feste Texte als Aufnahme, alles andere mit der Stimme des Handys.
-export function speak(text, { rate = 1, pitch = 1, lang = "en-US" } = {}) {
+// `who`: Figur mit eigener Aufnahme (siehe data/personas.js).
+export function speak(text, { rate = 1, pitch = 1, lang = "en-US", who } = {}) {
   if (!text) return Promise.resolve();
   abortListening(); // nie in das offene Mikrofon sprechen
   stopSpeaking();
-  const url = lang === "en-US" && pitch === 1 && globalThis.Audio ? clipUrl(text) : null;
+  const url = lang === "en-US" && (who || pitch === 1) && globalThis.Audio ? clipUrl(text, who) : null;
   const mine = ++turn;
   const spoken = url ? playClip(text, url, rate).catch(() => synthesize(text, { rate, pitch, lang })) : synthesize(text, { rate, pitch, lang });
   return spoken.finally(() => { if (mine === turn) silence(); });

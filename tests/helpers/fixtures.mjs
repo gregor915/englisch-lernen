@@ -13,7 +13,7 @@ export function fixtureContent() {
     examples: [{ en: "I am.", de: "Ich bin." }], mistake: { wrong: "x", right: "y", noteDe: "z" },
     exercises: Array.from({ length: 8 }, (_, k) => ({ type: "say", de: "Satz " + k, en: "Sentence " + k })),
   }));
-  return {
+  return { scenes: [], checks: [], forms: [],
     topics: [{ id: "call", title: "Videoanruf", group: "enkel" }, { id: "food", title: "Essen & Trinken", group: "enkel" }],
     phrases, words, lessons,
     groups: [{ id: "family", title: "Familie" }],

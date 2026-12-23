@@ -25,10 +25,10 @@ test("Lektion üben und abschließen", async () => {
     for (const e of g01.exercises) {
       if (e.type === "choice") await page.getByRole("button", { name: e.options[e.answer], exact: true }).click();
       else await page.getByRole("button", { name: "Sprechen", exact: true }).click();
-      await page.getByText("Super!").waitFor();
+      await page.getByText(/^(Richtig\.|Das kannst du schon\.)$/).waitFor();
       await page.getByRole("button", { name: "Weiter" }).click();
     }
-    await page.getByText("12 von 12 richtig").waitFor();
+    await page.getByText("12 von 12 gewusst").waitFor();
     await page.getByRole("button", { name: "Fertig" }).click();
     await page.getByText("Geschafft").first().waitFor();
     assert.deepEqual((await readState(page)).grammar.g01, { done: true, best: 1, last: today() });
@@ -64,7 +64,7 @@ test("Lektion abgebrochen → geht dort weiter", async () => {
   const { browser, page } = await openApp({ state: onboarded(), speech: g01.exercises.slice(0, 3).map((e) => [e.en]), hash: "#grammatik/lektion/g01" });
   try {
     await page.getByRole("button", { name: "Üben", exact: true }).click();
-    for (let i = 0; i < 3; i++) { await page.getByRole("button", { name: "Sprechen", exact: true }).click(); await page.getByText("Super!").waitFor(); await page.getByRole("button", { name: "Weiter", exact: true }).click(); }
+    for (let i = 0; i < 3; i++) { await page.getByRole("button", { name: "Sprechen", exact: true }).click(); await page.getByText(/^(Richtig\.|Das kannst du schon\.)$/).waitFor(); await page.getByRole("button", { name: "Weiter", exact: true }).click(); }
     await page.getByRole("button", { name: "Übung beenden" }).click();
     await page.getByRole("button", { name: "Beenden", exact: true }).click();
     await page.getByRole("button", { name: "Weiter üben" }).click();

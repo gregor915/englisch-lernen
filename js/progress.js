@@ -1,7 +1,7 @@
 // Fortschritt: Wochenziel, Mission, Zähler, Fehler-Themen, Meilensteine.
 import { addDays, daysBetween, isoWeekKey, weekDays } from "./dates.js";
 import { isKnown } from "./srs.js";
-import { levelOf } from "./level.js";
+import { STEPS, levelOf } from "./level.js";
 
 // Auch freies Üben zählt als Übungstag, nicht nur die Tagesrunde.
 const SPOKEN_FOR_DAY = 10;
@@ -104,6 +104,10 @@ export const MILESTONES = [
   { id: "spoken-100", titleDe: "100 Sätze laut gesagt" },
   { id: "spoken-500", titleDe: "500 Sätze laut gesagt" },
   { id: "spoken-1000", titleDe: "1000 Sätze laut gesagt" },
+  { id: "spoken-5000", titleDe: "5000 Sätze laut gesagt" },
+  { id: "talk-1", titleDe: "Erstes Gespräch geschafft" },
+  { id: "talk-12", titleDe: "Alle zwölf Situationen einmal geschafft" },
+  { id: "talk-top", titleDe: "Eine Situation auf der höchsten Stufe" },
   { id: "phrases-50", titleDe: "50 Sätze kann ich" },
   { id: "phrases-200", titleDe: "200 Sätze kann ich" },
   { id: "words-100", titleDe: "100 Wörter kann ich" },
@@ -112,6 +116,7 @@ export const MILESTONES = [
   { id: "grammar-aufbau-1", titleDe: "Erste Aufbau-Lektion geschafft" },
   { id: "story-1", titleDe: "Erste Geschichte vorgelesen" },
   { id: "weeks-4", titleDe: "4 Wochen das Wochenziel geschafft" },
+  { id: "weeks-12", titleDe: "12 Wochen das Wochenziel geschafft" },
 ];
 
 function weeksWithGoal(state) {
@@ -125,11 +130,16 @@ export function milestones(state, content) {
   const basis = content.lessons.filter((l) => (l.level ?? 1) === 1);
   const aufbau = content.lessons.filter((l) => l.level === 2);
   const total = state.stats.spokenTotal;
+  const talks = Object.values(state.scenes ?? {}).filter((s) => s.passed);
   const reached = {
     "spoken-50": total >= 50,
     "spoken-100": total >= 100,
     "spoken-500": total >= 500,
     "spoken-1000": total >= 1000,
+    "spoken-5000": total >= 5000,
+    "talk-1": talks.length >= 1,
+    "talk-12": talks.length >= 12,
+    "talk-top": talks.some((s) => s.passed >= STEPS),
     "phrases-50": c.phrasesKnown >= 50,
     "phrases-200": c.phrasesKnown >= 200,
     "words-100": c.wordsKnown >= 100,
@@ -138,6 +148,7 @@ export function milestones(state, content) {
     "grammar-aufbau-1": aufbau.some((l) => state.grammar[l.id]?.done),
     "story-1": Object.values(state.stories).some((s) => s?.done),
     "weeks-4": weeksWithGoal(state) >= 4,
+    "weeks-12": weeksWithGoal(state) >= 12,
   };
   return MILESTONES.map((m) => ({ ...m, reached: reached[m.id] }));
 }

@@ -127,7 +127,7 @@ export function recordOutcome(state, area, score, difficulty = skillOf(state, ar
 
 /* ---------- Stillstand ---------- */
 
-const TRAIL = 6; // so viele Wochen werden gemerkt
+const TRAIL = 60; // so viele Wochen werden gemerkt, gut ein Jahr
 
 // Einmal je Woche festhalten, wo sie steht.
 export function noteWeek(state, week) {

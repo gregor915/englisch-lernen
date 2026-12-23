@@ -1,7 +1,6 @@
 // Gesprächspartner: startet das Gespräch auf der Claude-Seite (eigenes Claude-Konto, kein Schlüssel).
 import { h, setChildren } from "./dom.js";
 import { figure, wave, personaColor } from "./art.js";
-import { voicePrompt } from "../ai-prompts.js";
 import { chatLevel } from "../progress.js";
 import { roleplayById } from "../content.js";
 import { claudeLink } from "../bridge.js";
@@ -9,19 +8,6 @@ import { claudeLink } from "../bridge.js";
 // Link zur Claude-Seite im passenden Sprachniveau. Öffnet einen eigenen Tab, die App bleibt offen.
 export function claudeButton(ctx, { kind, id, label, cls = "btn", onClick }) {
   return h("a", { class: cls, href: claudeLink(kind, id, chatLevel(ctx.state)), target: "_blank", rel: "noopener", onClick }, label);
-}
-
-function voiceMode(ctx, persona, roleplay) {
-  const status = h("p", { class: "note", role: "status" });
-  const copy = h("button", { class: "btn", type: "button", onClick: async () => {
-    const text = voicePrompt({ persona, scenario: roleplay, opening: roleplay?.opening ?? persona.greeting, level: chatLevel(ctx.state) });
-    try { await navigator.clipboard.writeText(text); status.textContent = "Kopiert. Jetzt Claude öffnen, einfügen und absenden."; }
-    catch { status.textContent = "Das Kopieren hat nicht geklappt. Versuch es noch einmal."; }
-  } }, "Gespräch kopieren");
-  return h("details", {}, h("summary", {}, "Lieber reden wie am Telefon?"),
-    h("ol", {}, h("li", {}, "Gespräch kopieren."), h("li", {}, "Claude öffnen, den Text einfügen und absenden."), h("li", {}, "Dort den Sprachmodus starten und losreden.")),
-    h("div", { class: "row" }, copy, h("a", { class: "btn", href: "https://claude.ai/new", target: "_blank", rel: "noopener" }, "Claude öffnen")),
-    status);
 }
 
 export function renderPartner(view, ctx, [personaId, roleplayId]) {
@@ -48,5 +34,5 @@ export function showPartner(view, ctx, { personaId, roleplay, back, after }) {
     }),
     h("p", { class: "muted small" }, "Das Gespräch öffnet sich bei Claude. Beim ersten Mal meldest du dich dort mit deinem kostenlosen Claude-Konto an und tippst auf „Erlauben“. Danach geht es immer direkt los."),
     after,
-    voiceMode(ctx, persona, roleplay));
+    h("a", { class: "btn quiet", href: "#frei" }, "Lieber reden wie am Telefon?"));
 }

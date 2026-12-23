@@ -1,5 +1,5 @@
 // Hash-Routen: #name/param1/param2
-export const ROUTE_NAMES = ["heute", "sprechen", "vokabeln", "grammatik", "einstellungen", "start", "runde", "chat", "merken", "anruf", "fortschritt", "einstufung", "schwierigkeit"];
+export const ROUTE_NAMES = ["heute", "sprechen", "vokabeln", "grammatik", "einstellungen", "start", "runde", "chat", "merken", "anruf", "fortschritt", "einstufung", "schwierigkeit", "gespraeche", "pruefung", "frei", "himmel"];
 
 export function parseRoute(hash) {
   const parts = String(hash ?? "").replace(/^#/, "").split("/").filter(Boolean).map(decodeURIComponent);

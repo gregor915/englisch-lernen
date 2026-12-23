@@ -12,7 +12,9 @@ export function defaultState() {
       voiceRate: "slow",
       weeklyGoal: 4,
       autoLevel: true,
+      autoMic: true, // im Gespräch geht das Mikrofon von selbst auf
       onboarded: false,
+      freeReady: false, // Chat für den Sprachmodus eingerichtet
     },
     cards: {},
     practiceDays: [],

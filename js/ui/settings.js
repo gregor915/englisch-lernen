@@ -4,6 +4,7 @@ import { claudeButton } from "./partner.js";
 import { stepRows } from "./difficulty.js";
 import { exportBackup, importBackup, defaultState } from "../storage.js";
 import { confirmDialog } from "./modal.js";
+import { calendarLink } from "../dates.js";
 
 const FILE_NOTE = "Sicherung eingespielt.";
 
@@ -12,6 +13,19 @@ function saveFile(name, text) {
   const link = h("a", { href: url, download: name });
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+function toggle(label, on, onChange) {
+  const btn = h("button", { class: "switch", type: "button", role: "switch", "aria-checked": String(on), onClick: () => { on = !on; btn.setAttribute("aria-checked", String(on)); onChange(on); } }, h("span", {}, label), h("i", { "aria-hidden": "true" }));
+  return btn;
+}
+
+// Erinnerung als Serientermin im Google-Kalender: Der meldet sich zuverlässig, auch wenn die App zu ist.
+function reminder(ctx) {
+  const time = h("input", { id: "remind-at", type: "time", value: "10:00", onChange: () => link.setAttribute("href", calendarLink(ctx.today(), ctx.state.settings.weeklyGoal, time.value || "10:00")) });
+  const link = h("a", { class: "btn", href: calendarLink(ctx.today(), ctx.state.settings.weeklyGoal, "10:00"), target: "_blank", rel: "noopener" }, "Im Kalender eintragen");
+  return h("section", { class: "card" }, h("h2", {}, "Erinnerung"), h("p", { class: "muted small" }, "Ein fester Zeitpunkt hilft am meisten. Der Kalender erinnert dich an so vielen Tagen, wie dein Wochenziel hat."),
+    h("label", { for: "remind-at" }, "Uhrzeit"), h("div", { class: "row nowrap" }, time, link));
 }
 
 export function renderSettings(view, ctx, _params, notice = "") {
@@ -29,10 +43,14 @@ export function renderSettings(view, ctx, _params, notice = "") {
     section("Stimme",
       segmented({ label: "Sprechtempo", options: [{ value: "slow", label: "langsam" }, { value: "normal", label: "normal" }], value: s.voiceRate,
         onChange: (v) => { s.voiceRate = v; ctx.save(); rerender(); } })),
+    section("Gespräche",
+      toggle("Mikrofon geht von selbst auf", s.autoMic !== false, (on) => { s.autoMic = on; ctx.save(); }),
+      h("p", { class: "muted small" }, "In Gesprächen kannst du dann antworten, ohne zu tippen.")),
     section("Wochenziel",
       h("p", { class: "muted small" }, "An wie vielen Tagen pro Woche möchtest du üben?"),
       segmented({ label: "Tage pro Woche", options: [3, 4, 5, 6, 7].map((n) => ({ value: n, label: String(n) })), value: s.weeklyGoal,
         onChange: (v) => { s.weeklyGoal = v; ctx.save(); rerender(); } })),
+    reminder(ctx),
     section("Gespräche mit Claude",
       h("p", {}, "Gespräche, „Wie sag ich …?“ und neue Sätze laufen über dein eigenes Claude-Konto. Ein kostenloses reicht. Es hat ein Limit, das sich nach ein paar Stunden wieder füllt."),
       claudeButton(ctx, { kind: "start", label: "Claude öffnen und anmelden" })),

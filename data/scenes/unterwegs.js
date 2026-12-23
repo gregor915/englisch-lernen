@@ -1,7 +1,7 @@
 // Schwierige Situationen unterwegs. Aufbau der Drehbücher: siehe js/dialogue.js.
 export const UNTERWEGS = [
 {
-  id: "flight", group: "unterwegs", persona: "agent", title: "Flug verpasst", place: "Am Flughafen", topics: ["travel"], words: ["travel", "time"], lessons: ["g08", "g10"],
+  id: "flight", group: "unterwegs", persona: "agent", title: "Am Flugschalter", place: "Am Flughafen", topics: ["travel"], words: ["travel", "time"], lessons: ["g08", "g10"],
   stages: [
     { goal: "Check für deinen Flug ein.",
       keys: [["I'm flying to Frankfurt.", "Ich fliege nach Frankfurt."], ["One suitcase, please.", "Einen Koffer, bitte."], ["A window seat, please.", "Einen Fensterplatz, bitte."]],
@@ -391,7 +391,7 @@ export const UNTERWEGS = [
   ],
 },
 {
-  id: "hotel", group: "unterwegs", persona: "hotel", title: "Hotel falsch gebucht", place: "An der Rezeption", topics: ["travel"], words: ["travel", "home"], lessons: ["g07", "g22"],
+  id: "hotel", group: "unterwegs", persona: "hotel", title: "Im Hotel", place: "An der Rezeption", topics: ["travel"], words: ["travel", "home"], lessons: ["g07", "g22"],
   stages: [
     { goal: "Check im Hotel ein.",
       keys: [["I have a reservation.", "Ich habe reserviert."], ["For two nights.", "Für zwei Nächte."], ["When is breakfast?", "Wann gibt es Frühstück?"]],

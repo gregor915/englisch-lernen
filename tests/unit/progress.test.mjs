@@ -35,11 +35,11 @@ test("Lektionsvorschlag nach 3 Fehlern, dann 7 Tage Pause", () => {
 });
 test("Zähler je Bereich", () => {
   const c = fixtureContent(); const s = defaultState();
-  s.cards = { p1: { box: 3 }, p2: { box: 1 }, w1: { box: 4 } }; s.grammar = { g1: { done: true, best: 0.8 } }; s.custom = [{ id: "c-1", en: "Hi", de: "Hallo" }];
+  s.cards = { p1: { box: 5 }, p2: { box: 1 }, w1: { box: 6 } }; s.grammar = { g1: { done: true, best: 0.8 } }; s.custom = [{ id: "c-1", en: "Hi", de: "Hallo" }];
   assert.deepEqual(areaCounts(s, c), { phrasesKnown: 1, phrasesTotal: 13, wordsKnown: 1, wordsTotal: 12, grammarDone: 1, grammarTotal: 3 });
 });
 test("Meilensteine", () => {
-  assert.equal(MILESTONES.length, 12);
+  assert.equal(MILESTONES.length, 17);
   const s = defaultState(); s.stats.spokenTotal = 120; const m = Object.fromEntries(milestones(s, fixtureContent()).map((x) => [x.id, x.reached]));
   assert.equal(m["spoken-50"], true); assert.equal(m["spoken-100"], true); assert.equal(m["spoken-500"], false); assert.equal(m["story-1"], false);
   s.stories.s1 = { done: true }; s.practiceDays = ["2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03"];

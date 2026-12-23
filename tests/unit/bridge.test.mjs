@@ -8,7 +8,7 @@ const T = "2026-12-21";
 
 test("Adresse hin und zurück, für alle Inhalte", () => {
   const all = [
-    ...CONTENT.roleplays.map((r) => ["rolle", r.id]), ...Object.keys(CONTENT.personas).map((id) => ["plaudern", id]),
+    ...CONTENT.roleplays.map((r) => ["rolle", r.id]), ...Object.keys(CONTENT.personas).filter((id) => !CONTENT.personas[id].sceneOnly).map((id) => ["plaudern", id]),
     ...CONTENT.topics.map((t) => ["saetze", t.id]), ...CONTENT.lessons.flatMap((l) => [["erklaeren", l.id], ["uebungen", l.id]]), ["sagen", ""],
   ];
   for (const [kind, id] of all) {

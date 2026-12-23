@@ -19,7 +19,7 @@ export function renderParcel(view, ctx, [code]) {
   const items = [...parcel.phrases, ...parcel.words];
   const exercises = Object.values(parcel.exercises).flat().length;
   setChildren(view,
-    h("h2", { class: "display" }, known ? "Schon übernommen" : "Gut gemacht!"),
+    h("h2", { class: "display" }, known ? "Schon übernommen" : "Mitgebracht"),
     h("ul", {}, [
       amount(parcel.spoken, "Satz gesprochen", "Sätze gesprochen"),
       amount(parcel.phrases.length, "Satz", "Sätze") && `${amount(parcel.phrases.length, "Satz", "Sätze")} ${topicId ? `zum Thema „${topicById(topicId).title}“` : "gemerkt"}`,

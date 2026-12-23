@@ -35,4 +35,16 @@ export const PERSONAS = {
     descriptionEn: "Linda, a friendly retired neighbor of the user's son in Michigan. She likes gardening and talking about the weather.",
     greeting: "Oh hi! Beautiful day, isn't it?",
   },
+  // Nur in den Gesprächen der App
+  agent: { id: "agent", name: "Carol", roleDe: "Mitarbeiterin am Flughafen", kind: "adult", pitch: 1, sceneOnly: true },
+  hotel: { id: "hotel", name: "Jason", roleDe: "Hotelrezeption", kind: "adult", pitch: 1, sceneOnly: true },
+  officer: { id: "officer", name: "Officer Reed", roleDe: "Grenzbeamter", kind: "adult", pitch: 0.9, sceneOnly: true },
+  reception: { id: "reception", name: "Nicole", roleDe: "Empfang", kind: "adult", pitch: 1, sceneOnly: true },
+};
+
+// Wer spricht in den Aufnahmen mit welcher Stimme (Kokoro-Nummer, Tempo, Tonhöhe). Kinder: Frauenstimme, höher.
+export const VOICES = {
+  lily: { sid: 7, speed: 0.92, pitch: 1.2 }, ben: { sid: 10, speed: 0.92, pitch: 1.26 },
+  emily: { sid: 2, speed: 0.98 }, waitress: { sid: 5, speed: 1 }, cashier: { sid: 16, speed: 0.98 }, doctor: { sid: 1, speed: 0.95 }, neighbor: { sid: 9, speed: 0.95 },
+  agent: { sid: 0, speed: 1 }, hotel: { sid: 14, speed: 0.98 }, officer: { sid: 17, speed: 0.98 }, reception: { sid: 4, speed: 0.98 },
 };

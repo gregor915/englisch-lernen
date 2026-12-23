@@ -1,6 +1,8 @@
 // Start der App: Zustand laden, Routen rendern.
 import { loadState, saveState, STORAGE_KEY } from "./storage.js";
-import { todayStr } from "./dates.js";
+import { isoWeekKey, todayStr } from "./dates.js";
+import { noteWeek } from "./level.js";
+import { rolloverTheme } from "./scenes.js";
 import { parseRoute } from "./router.js";
 import { rolloverMission } from "./progress.js";
 import { abortListening, stopSpeaking } from "./speech.js";
@@ -17,9 +19,12 @@ import { renderPartner } from "./ui/partner.js";
 import { renderParcel } from "./ui/parcel.js";
 import { renderCallPrep } from "./ui/callprep.js";
 import { startRound } from "./ui/round.js";
+import { renderSky } from "./ui/sky.js";
 import { renderStats } from "./ui/stats.js";
 import { renderPlacement } from "./ui/placement.js";
 import { renderDifficulty } from "./ui/difficulty.js";
+import { renderScenes, renderCheck } from "./ui/scenes.js";
+import { renderFree } from "./ui/free.js";
 import { changePage, setTitle } from "./ui/motion.js";
 import "./ui/follow.js";
 
@@ -88,12 +93,16 @@ const VIEWS = {
   merken: renderParcel,
   anruf: renderCallPrep,
   fortschritt: renderStats,
+  himmel: renderSky,
   einstufung: renderPlacement,
   schwierigkeit: renderDifficulty,
+  gespraeche: renderScenes,
+  pruefung: renderCheck,
+  frei: renderFree,
 };
 
 // Jeder Bereich hat seine Farbe.
-const AREA_OF_ROUTE = { sprechen: "speak", chat: "speak", anruf: "speak", vokabeln: "vocab", grammatik: "grammar", fortschritt: "done", merken: "done", einstufung: "done", schwierigkeit: "done" };
+const AREA_OF_ROUTE = { sprechen: "speak", gespraeche: "speak", pruefung: "speak", frei: "speak", chat: "speak", anruf: "speak", vokabeln: "vocab", grammatik: "grammar", fortschritt: "done", himmel: "done", merken: "done", einstufung: "done", schwierigkeit: "done" };
 
 function render() {
   const route = parseRoute(location.hash);
@@ -116,11 +125,13 @@ function render() {
 // Jede Seite beginnt oben, auch nach dem Neuladen.
 history.scrollRestoration = "manual";
 
-// Neue Woche → neue Mission. Die App kann tagelang offen bleiben, darum nicht nur beim Start.
+// Neue Woche → neues Thema, neuer Satz. Die App kann tagelang offen bleiben, darum nicht nur beim Start.
 let day = null;
 function startDay() {
   day = todayStr();
   rolloverMission(state, CONTENT.missions.length, day);
+  rolloverTheme(state, CONTENT.scenes, day);
+  noteWeek(state, isoWeekKey(day));
 }
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "hidden") refresh();
@@ -137,3 +148,12 @@ window.addEventListener("hashchange", () => {
   changePage(render, from, shown);
 });
 render();
+
+// Offline und schneller Start. Kommt beim Öffnen eine neue Fassung an, wird sie gleich gezeigt, solange noch nichts läuft.
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.search === "?sw")) {
+  const known = !!navigator.serviceWorker.controller, opened = Date.now();
+  navigator.serviceWorker.register("sw.js").catch(() => { /* geht auch ohne */ });
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (known && Date.now() - opened < 15000 && parseRoute(location.hash).name === "heute") location.reload();
+  });
+}

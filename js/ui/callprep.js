@@ -15,7 +15,7 @@ export function renderCallPrep(view, ctx) {
   runExercises(view, picked.map((p) => ({ kind: "repeat", area: "speak", cardId: p.id, en: p.en, alt: p.alt, de: p.de })), {
     ctx, title: "Gleich Videoanruf", showSummary: false, onQuit: () => go("#heute"),
     onFinish: () => setChildren(view,
-      finale("Du bist bereit!", h("p", {}, "Viel Spaß beim Anruf. Vielleicht passt ja auch deine Mission:")),
+      finale("Aufgewärmt", h("p", {}, "Diesen Satz kannst du beim Anruf gleich unterbringen:")),
       missionCard(ctx),
       h("a", { class: "btn primary big", href: "#heute" }, "Fertig")),
   });

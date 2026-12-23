@@ -9,7 +9,7 @@ export const CLAUDE_URL = "https://claude.ai/artifact/3yjnniVQBZTr8eqNnaNhyP";
 
 const KNOWN = {
   rolle: (id) => !!roleplayById(id),
-  plaudern: (id) => Object.hasOwn(CONTENT.personas, id),
+  plaudern: (id) => Object.hasOwn(CONTENT.personas, id) && !CONTENT.personas[id].sceneOnly,
   saetze: (id) => !!topicById(id),
   erklaeren: (id) => !!lessonById(id),
   uebungen: (id) => !!lessonById(id),

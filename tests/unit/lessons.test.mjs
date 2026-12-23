@@ -34,4 +34,4 @@ test("KI-Übungen: nur vollständige bleiben", () => {
   const ok = cleanExercises([{ type: "say", de: "a", en: "b", instructionDe: "", from: "", questionEn: "", questionDe: "" }, { type: "say", de: "", en: "b" }, { type: "transform", instructionDe: "i", from: "f", en: "e" }, { type: "answer", questionEn: "q", questionDe: "", en: "e" }]);
   assert.deepEqual(ok, [{ type: "say", de: "a", en: "b" }, { type: "transform", instructionDe: "i", from: "f", en: "e" }]);
 });
-test("Übungen werden zu Übungsschritten", () => assert.deepEqual(toItems([{ type: "say", de: "a", en: "b" }]), [{ type: "say", kind: "say", area: "grammar", de: "a", en: "b" }]));
+test("Übungen werden zu Übungsschritten", () => { const [{ d, ...item }] = toItems([{ type: "say", de: "a", en: "b" }]); assert.deepEqual(item, { type: "say", kind: "say", area: "grammar", de: "a", en: "b" }); assert.ok(d > 0); });

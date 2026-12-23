@@ -102,7 +102,8 @@ Taschentuch | tissue | nose|cry|cold|sick & paper|use|blow|clean|when|need | You
 `;
 
 // Eine Nachricht hören und in eigenen Worten wiedergeben.
-const T = (id, title, text, points, need, say, de) => ({ id, form: "retell", title, text, points: points.map(([spec, label]) => ({ spec, label })), need, en: say, de });
+const WHO = { dentist: "reception", emily: "emily", gate: "agent", linda: "neighbor", recipe: "emily", doctor: "doctor", school: "reception", weather: "officer", hotel: "hotel", lily: "lily", delivery: "cashier", plan: "emily", heating: "cashier", job: "emily", insurance: "agent", rental: "hotel" };
+const T = (id, title, text, points, need, say, de) => ({ id, who: WHO[id.slice(5)], form: "retell", title, text, points: points.map(([spec, label]) => ({ spec, label })), need, en: say, de });
 export const RETELL = [
   T("tell-dentist", "Nachricht der Zahnarztpraxis", "Hi, this is Nicole from Lakeside Dental. Your appointment tomorrow has to be moved, because the dentist is sick. Could you come on Thursday at ten instead? Please call us back.",
     [["sick|ill", "Der Zahnarzt ist krank"], ["thursday|ten", "Neuer Termin: Donnerstag um zehn"], ["call", "Bitte zurückrufen"]], 2, "The dentist is sick. The new appointment is on Thursday at ten, and I should call back.", "Der Zahnarzt ist krank. Der neue Termin ist am Donnerstag um zehn, und ich soll zurückrufen."),

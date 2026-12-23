@@ -45,3 +45,15 @@ export function weekDays(day) {
   const monday = addDays(day, -weekday);
   return Array.from({ length: 7 }, (_, i) => addDays(monday, i));
 }
+
+// Serientermin für den Google-Kalender, verteilt auf die Woche.
+const REMIND = { 3: "MO,WE,FR", 4: "MO,TU,TH,SA", 5: "MO,TU,WE,TH,FR", 6: "MO,TU,WE,TH,FR,SA", 7: "MO,TU,WE,TH,FR,SA,SU" };
+export function calendarLink(today, daysPerWeek, time) {
+  const days = REMIND[daysPerWeek] ?? REMIND[4];
+  let first = addDays(today, 1);
+  while (!days.split(",").includes(["SU", "MO", "TU", "WE", "TH", "FR", "SA"][new Date(`${first}T12:00`).getDay()])) first = addDays(first, 1);
+  const day = first.replaceAll("-", ""), [hh, mm] = time.split(":");
+  const end = `${String(Math.min(23, Number(hh) + (Number(mm) >= 45 ? 1 : 0))).padStart(2, "0")}${String((Number(mm) + 15) % 60).padStart(2, "0")}`;
+  const q = new URLSearchParams({ action: "TEMPLATE", text: "Englisch üben", details: "https://gregor915.github.io/englisch-lernen/", dates: `${day}T${hh}${mm}00/${day}T${end}00`, recur: `RRULE:FREQ=WEEKLY;BYDAY=${days}` });
+  return `https://calendar.google.com/calendar/render?${q}`;
+}

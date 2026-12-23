@@ -20,14 +20,14 @@ export function renderOnboarding(view, ctx) {
       h("div", { class: "scene-card" }, lakeScene({ ...skyNow(), days: [true, true, true, false, false, false, false], swimmer: swimmingLou() })),
       h("h2", { class: "display" }, "Hallo, ich bin Lou!"),
       h("p", {}, "Ich bin ein Eistaucher. Wir leben auf den Seen in Michigan und sind berühmt für unsere Stimme. Hier geht es um deine: Du übst Englisch vor allem laut, für die Enkel, für die Familie und für den Alltag in Amerika."),
-      h("p", {}, "Eine Runde dauert etwa 10 Minuten. Für jeden Tag, an dem du übst, leuchtet eine Boje. Schaffst du dein Wochenziel, geht der Leuchtturm an."),
+      h("p", {}, "Eine Runde dauert etwa 12 Minuten, die kurze 5. Jede Woche gibt es ein Thema, und die Aufgaben wachsen mit dem, was du kannst."),
       h("button", { class: "btn primary big", type: "button", onClick: next }, "Weiter"),
     ],
     () => {
       const result = h("p", { class: "feedback", role: "status" });
       const mic = micButton({
         onListening: (on) => sea.mood(on ? "listening" : "idle"),
-        onResult: (alts) => { sea.mood("happy", 3000); result.className = "feedback ok"; result.textContent = `Super, das hat geklappt! Ich habe „${alts[0]}“ gehört.`; },
+        onResult: (alts) => { sea.mood("happy", 3000); result.className = "feedback ok"; result.textContent = `Das hat geklappt. Ich habe „${alts[0]}“ gehört.`; },
         onError: (code) => { result.className = "feedback info"; result.textContent = speechErrorMessage(code); },
       });
       const sea = lake({}, result, h("div", { class: "lake-acts" }, mic), h("button", { class: "btn primary big", type: "button", onClick: next }, "Weiter"));
@@ -52,7 +52,7 @@ export function renderOnboarding(view, ctx) {
     () => [
       h("div", { class: "scene-card" }, canoeScene()),
       h("h2", {}, "Gespräche mit Claude"),
-      h("p", {}, "Mit Lily, Ben, Emily und anderen kannst du frei reden. Claude spielt die Figuren. Dafür brauchst du ein Claude-Konto, ein kostenloses reicht."),
+      h("p", {}, "In der App führst du Gespräche nach Drehbuch. Ganz frei redest du mit Claude. Dafür brauchst du ein Claude-Konto, ein kostenloses reicht."),
       h("p", {}, "Melde dich am besten gleich einmal an. Danach kommst du hierher zurück."),
       claudeButton(ctx, { kind: "start", label: "Claude öffnen und anmelden", cls: "btn big" }),
       h("button", { class: "btn primary big", type: "button", onClick: finish }, "Los geht's"),

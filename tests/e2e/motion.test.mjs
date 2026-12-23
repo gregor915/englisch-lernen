@@ -6,26 +6,26 @@ const practice = (page) => page.getByRole("button", { name: "Üben", exact: true
 const mic = (page) => page.getByRole("button", { name: "Sprechen", exact: true });
 
 test("Beim Vorlesen leuchtet ein Wort nach dem anderen, danach keins mehr", async () => {
-  const { browser, page } = await openApp({ state: onboarded(), hash: "#sprechen/thema/call" });
+  const { browser, page } = await openApp({ state: onboarded(), hash: "#sprechen/geschichte/s01" });
   try {
     await page.route("**/audio/*", (r) => r.abort()); // Handystimme
     await page.evaluate(() => { window.__speakMs = 1500; });
     await practice(page);
-    await page.locator(".w.on", { hasText: "Hi," }).waitFor();
-    await page.locator(".w.on", { hasText: "sweetie!" }).waitFor();
+    await page.locator(".w.on", { hasText: "This" }).waitFor();
+    await page.locator(".w.on", { hasText: "Muffin." }).waitFor();
     assert.equal(await page.locator(".w.on").count(), 1);
     await page.waitForFunction(() => !document.querySelector(".w.on") && !document.body.classList.contains("speaking"));
   } finally { await browser.close(); }
 });
 
 test("Beim Sprechen leuchten erkannte Wörter sofort auf", async () => {
-  const { browser, page } = await openApp({ state: onboarded(), hash: "#sprechen/thema/call" });
+  const { browser, page } = await openApp({ state: onboarded(), hash: "#sprechen/geschichte/s01" });
   try {
     await practice(page);
-    await page.evaluate(() => { window.__speechHold = "hi"; });
+    await page.evaluate(() => { window.__speechHold = "this"; });
     await mic(page).click();
     await page.locator(".w.hit").first().waitFor();
-    assert.deepEqual(await page.locator(".ex-task .w.hit").allInnerTexts(), ["Hi,"]);
+    assert.deepEqual(await page.locator(".ex-task .w.hit").allInnerTexts(), ["This"]);
   } finally { await browser.close(); }
 });
 
@@ -71,7 +71,7 @@ test("Ohne Bewegung funktioniert alles genauso", async () => {
     await page.waitForURL(/#sprechen\/saetze$|#sprechen\/.+/);
     await page.goto(page.url().replace(/#.*/, "#sprechen/thema/call"));
     await practice(page); await mic(page).click();
-    await page.getByText("Super!").waitFor();
+    await page.getByText(/^(Richtig\.|Das kannst du schon\.)$/).waitFor();
     assert.equal(await page.locator(".sparks").count(), 0);
     assert.equal(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running" && a.effect.getComputedTiming().duration > 50).length), 0);
   } finally { await browser.close(); }
@@ -82,9 +82,10 @@ for (const colorScheme of ["light", "dark"]) test(`kein seitliches Scrollen auf 
   try {
     await page.emulateMedia({ colorScheme });
     const fits = async (where) => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), where);
-    for (const hash of ["#heute", "#sprechen", "#vokabeln", "#grammatik", "#fortschritt", "#einstellungen", "#chat/lily", "#schwierigkeit", "#einstufung"]) {
+    for (const hash of ["#heute", "#sprechen", "#vokabeln", "#grammatik", "#fortschritt", "#einstellungen", "#chat/lily", "#schwierigkeit", "#einstufung", "#gespraeche", "#gespraeche/border", "#frei", "#pruefung", "#himmel"]) {
       await page.goto(page.url().replace(/#.*|$/, hash)); await page.waitForTimeout(120); await fits(hash);
     }
+    await page.goto(page.url().replace(/#.*|$/, "#einstufung"));
     await page.getByRole("button", { name: "Einstufung starten" }).click();
     for (let n = 1; n <= 16; n++) { await page.getByText(`Aufgabe ${n} von 16`).waitFor(); await fits(`Aufgabe ${n}`); await page.getByRole("button", { name: "Weiß ich nicht" }).click(); }
     await page.getByRole("heading", { name: "Hier stehst du" }).waitFor(); await fits("Ergebnis");

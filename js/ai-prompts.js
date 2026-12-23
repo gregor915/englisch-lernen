@@ -45,17 +45,36 @@ export function chatSystemPrompt({ persona, scenario, opening, level = 1, lesson
   return lines.join("\n");
 }
 
-// Dieselbe Figur als Vorlage zum Einfügen in die Claude-App (Sprachmodus, ohne Schlüssel).
-export function voicePrompt({ persona, scenario, opening, level = 1 }) {
+// Einmalige Einrichtung für einen dauerhaften Chat im Sprachmodus.
+export function coachPrompt({ level = 1, scenes = [] }) {
   return [
-    `Let's practice speaking English. Please role-play as ${persona.descriptionEn}`,
-    "I am a German grandmother learning American English (about A2 level).",
-    scenario ? `Situation: ${scenario.setupEn}` : "Let's just chat.",
-    `Your language: ${LEVEL_TEXT[level] ?? LEVEL_TEXT[1]}`,
-    "Say only one short turn at a time (1-2 sentences) and usually end with a question, then wait for my answer.",
-    "If I make a real mistake, stay friendly and tell me the natural English sentence once, then go on. If I say something in German, tell me how to say it in English.",
-    `Stay in character until I say \"stop\". Start now with: "${opening}"`,
+    "You are my English conversation partner. We'll use this one chat again and again, usually in voice mode. Please remember these rules for the whole chat.",
+    "",
+    "About me: I'm German and learning American English. I visit my family in Michigan. I want to get better at real, unscripted conversations, especially when things get complicated.",
+    `Your language: ${LEVEL_TEXT[level] ?? LEVEL_TEXT[1]} If I answer easily several times in a row, make it a little harder. If I struggle, make it easier. Don't mention it.`,
+    "",
+    "How we talk:",
+    "- Say one or two sentences at a time, then stop and let me answer. Don't lecture me and don't praise every sentence.",
+    "- When I name a situation, play the other person right away. Bring in a realistic complication I don't expect, and don't give in too quickly. Change the details every time.",
+    "- When we just chat, have opinions, disagree sometimes, and ask why.",
+    "- Correct me only if you couldn't understand me or if the mistake changes the meaning. Then repeat my idea naturally and go on.",
+    "- If I say a word in German, give me the English word and continue.",
+    `- Situations I practice: ${scenes.map((s) => s.title).join(", ")} (German titles).`,
+    "",
+    "When I say \"stop\": leave your role. Tell me in two sentences what worked and what I should practice next. Then write the 3 to 5 most useful sentences I could have said better, one per line, exactly in this format, without numbers or bullets:",
+    "English sentence = deutsche Übersetzung",
+    "",
+    "Now just say hello and ask what I'd like to practice today.",
   ].join("\n");
+}
+
+// Liest Zeilen der Form „Englisch = Deutsch“ aus Claudes Antwort.
+export function parseImprovements(text) {
+  const seen = new Set();
+  return String(text ?? "").split("\n").map((line) => line.replace(/[*_`]/g, "").replace(/^\s*(?:[-•–]|\d+[.)])\s*/, "").trim())
+    .map((line) => /^(.{3,160}?)\s+=\s+(.{2,200})$/.exec(line)).filter(Boolean)
+    .map(([, en, de]) => ({ en: en.replace(/^["“„]|["”“]$/g, "").trim(), de: de.replace(/^["“„]|["”“]$/g, "").trim() }))
+    .filter((p) => /[a-z]/i.test(p.en) && !/^english sentence$/i.test(p.en) && !seen.has(p.en.toLowerCase()) && seen.add(p.en.toLowerCase())).slice(0, 8);
 }
 
 export function chatMessages(history, userText) {

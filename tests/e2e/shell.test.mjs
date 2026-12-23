@@ -111,7 +111,7 @@ test("nach dem Zurücksetzen gibt es wieder eine Mission; Dialog schließt bei Z
     await page.getByRole("link", { name: "Einstellungen" }).click();
     await page.getByRole("button", { name: "Alles zurücksetzen" }).click(); await page.getByRole("button", { name: "Alles löschen" }).click();
     await page.getByRole("link", { name: "Zurück" }).click();
-    await page.getByText("Mission der Woche").waitFor();
+    await page.getByText("Satz für den nächsten Anruf").waitFor();
   } finally { await browser.close(); }
 });
 
@@ -120,7 +120,7 @@ test("App in zwei Tabs: nichts wird überschrieben", async () => {
   try {
     const other = await page.context().newPage(); await other.addInitScript(() => sessionStorage.setItem("__seeded", "1")); await other.goto(url + "#einstellungen");
     await other.getByRole("group", { name: "Tage pro Woche" }).getByRole("button", { name: "6" }).click();
-    await page.getByText("die erste von 6 Bojen").waitFor();
+    await page.getByText("Ziel sind 6.").waitFor();
     await page.getByRole("link", { name: "Einstellungen" }).click(); await page.getByRole("group", { name: "Sprechtempo" }).getByRole("button", { name: "normal" }).click();
     const s = (await readState(page)).settings; assert.equal(s.weeklyGoal, 6); assert.equal(s.voiceRate, "normal");
   } finally { await browser.close(); }

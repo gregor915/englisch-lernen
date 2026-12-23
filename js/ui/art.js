@@ -3,7 +3,7 @@ import { WORD_MOTIFS, SHARED } from "./motifs.js";
 import { lou } from "./lou.js";
 import { h } from "./dom.js";
 
-const svgEl = (markup, viewBox, label, cls, attrs = "") => {
+export const svgEl = (markup, viewBox, label, cls, attrs = "") => {
   const box = document.createElement("div");
   box.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'} class="${cls}" ${attrs}>${markup}</svg>`;
   return box.firstElementChild;
@@ -115,6 +115,10 @@ const PEOPLE = {
   cashier: { bg: "#b49cff", art: `${body("#ffc531", '<path d="M38 80h20v30H38z" fill="#0d2127"/>')}${face({ skin: "#94593a", shade: "#764229", brow: "#1a100c", mouth: "" })}<path d="M25 44q-2-28 23-28t23 28q-4-11-9-13-14-4-28 0-5 2-9 13z" fill="#1a100c"/><path d="M26 50q1 23 22 23t22-23q-3 9-9 8-13-4-26 0-6 1-9-8z" fill="#1a100c"/>${mouthOf(60, "#3a0d10")}` },
   doctor: { bg: "#6fd9aa", art: `<path d="M22 48q-2-33 26-33t26 33q1 22-4 34H26q-5-12-4-34z" fill="#1d1a22"/>${body("#fff", '<path d="M38 79l10 16 10-16z" fill="#2bb3c0"/><path d="M31 82q-1 18 9 18M65 82q1 12-5 15" stroke="#0d2127" stroke-width="3" fill="none"/><circle cx="42" cy="100" r="3.600" fill="#0d2127"/>')}${face({ skin: "#cf9262", shade: "#ae7244", brow: "#1d1a22" })}<path d="M24 49q-2-33 24-33t24 33q-4-15-19-20-6 10-29 20z" fill="#1d1a22"/>` },
   neighbor: { bg: "#ffd873", art: `<g fill="#e4e8e6"><circle cx="24" cy="46" r="10"/><circle cx="72" cy="46" r="10"/><circle cx="25" cy="60" r="8"/><circle cx="71" cy="60" r="8"/></g>${body("#8a6bf0", '<path d="M36 78q12 10 24 0l3 5q-15 13-30 0z" fill="#fff"/>')}${face({ skin: "#ffd8bd", shade: "#f0b896", brow: "#a9b3b3", glasses: '<g fill="none" stroke="#e3243b" stroke-width="2.800"><circle cx="39.500" cy="48" r="8"/><circle cx="56.500" cy="48" r="8"/></g>' })}<path d="M8 33q40-12 80 0-3 8-40 8T8 33z" fill="#ffc531"/><path d="M26 32Q26 8 48 8t22 24q-22-7-44 0z" fill="#ffc531"/><path d="M26 27q22-6 44 0v6q-22-6-44 0z" fill="#e3243b"/>` },
+  agent: { bg: "#ff9d86", art: `<path d="M23 44q-2-30 25-30t25 30q0 14-5 20H28q-5-6-5-20z" fill="#d9a441"/>${body("#0d2127", '<path d="M37 78l11 14 11-14z" fill="#fff"/><path d="M41 82q7 6 14 0l5 12-12 5-12-5z" fill="#2bb3c0"/>')}${face({ skin: "#ffd8bd", shade: "#f0b896", brow: "#a8761f" })}<path d="M25 46q-1-28 23-28t23 28q-6-15-17-17-12 9-29 17z" fill="#d9a441"/><path d="M34 17q14-9 28 0l-2 7q-12-6-24 0z" fill="#0d2127"/>` },
+  hotel: { bg: "#ffd873", art: `${body("#7a2e3a", '<path d="M36 77l12 17 12-17z" fill="#fff"/><path d="M42 84l6 4 6-4v9l-6-4-6 4z" fill="#0d2127"/>')}${face({ skin: "#e9b88d", shade: "#cf9666", brow: "#33211a" })}<path d="M24 44q-1-30 24-30 27 0 24 30-2-7-6-12-8 4-22 1-12-1-14 3-4 3-6 8z" fill="#33211a"/>` },
+  officer: { bg: "#a9c8f2", art: `${body("#1d3557", '<path d="M38 77l10 12 10-12z" fill="#13263f"/><path d="M62 90l7 2-1 8-6 4-6-4-1-8z" fill="#ffc531"/>')}${face({ skin: "#b57a4c", shade: "#965f35", brow: "#1a100c" })}<path d="M26 45q-1-10 2-15h40q3 5 2 15-3-6-5-9H31q-3 3-5 9z" fill="#1a100c"/><path d="M20 27q4-18 28-18t28 18q-8 6-28 6t-28-6z" fill="#13263f"/><path d="M27 29q21 8 42 0l2 6q-23 8-46 0z" fill="#0d2127"/><circle cx="48" cy="20" r="4.500" fill="#ffc531"/>` },
+  reception: { bg: "#c9e88f", art: `<path d="M20 50q-4-36 28-36t28 36q1 14-4 22H24q-5-8-4-22z" fill="#2a1712"/>${body("#8264ec", '<path d="M36 77q12 12 24 0l3 4q-15 15-30 0z" fill="#fff"/>')}${face({ skin: "#7d4a2f", shade: "#5f3520", brow: "#1a100c" })}<path d="M24 50q-3-33 24-33t24 33q-3-17-12-21-12 4-24 0-9 4-12 21z" fill="#2a1712"/><path d="M71 44q4 14-10 19" stroke="#0d2127" stroke-width="3" fill="none"/><circle cx="60" cy="63" r="3.500" fill="#0d2127"/>` },
 };
 const person = (id) => PEOPLE[id] ?? PEOPLE.lily;
 export const personaColor = (id) => person(id).bg;

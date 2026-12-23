@@ -2,7 +2,9 @@
 import { h, setChildren } from "./dom.js";
 import { buoy, wave, swimmingLou } from "./art.js";
 import { countUp } from "./motion.js";
-import { stepRows } from "./difficulty.js";
+import { checkNotice, checkTable } from "./scenes.js";
+import { skyStrip } from "./sky.js";
+import { courses } from "./growth.js";
 import { weeklySpoken, areaCounts, milestones } from "../progress.js";
 import { addDays, weekDays } from "../dates.js";
 
@@ -14,10 +16,15 @@ function feathers(ctx) {
   const today = ctx.today(), done = new Set(ctx.state.practiceDays);
   const weeks = Array.from({ length: WEEKS }, (_, i) => weekDays(addDays(today, -7 * (WEEKS - 1 - i))));
   const n = weeks.flat().filter((d) => done.has(d)).length;
-  return h("section", { class: "panel ink" }, h("h2", {}, "Dein Federkleid"),
+  return h("section", { class: "panel ink" }, h("h2", {}, "Übungstage"),
     h("div", { class: "feathers", role: "img", "aria-label": `In den letzten ${WEEKS} Wochen an ${n} ${n === 1 ? "Tag" : "Tagen"} geübt` },
       weeks.map((days, w) => days.map((d) => h("i", { class: (done.has(d) ? "on" : "") + (d === today ? " today" : "") + (d > today ? " later" : ""), style: `--i:${w}` })))),
-    h("p", { class: "small" }, n ? `${n} ${n === 1 ? "Tag" : "Tage"} in den letzten ${WEEKS} Wochen. Jeder ist ein weißer Fleck in Lous Federn.` : "Jeder Tag, an dem du übst, wird hier zu einem weißen Fleck in Lous Federn."));
+    h("p", { class: "small" }, n ? `${n} ${n === 1 ? "Tag" : "Tage"} in den letzten ${WEEKS} Wochen. Jede Spalte ist eine Woche.` : "Jeder Übungstag wird hier zu einem weißen Punkt."));
+}
+
+function checkPanel(ctx) {
+  const table = checkTable(ctx.state), notice = checkNotice(ctx);
+  return table || notice ? h("section", { class: "panel" }, h("h2", {}, "Prüfgespräche"), notice, table, table && h("p", { class: "muted small" }, "Jeden Monat eine Situation, die du noch nicht kennst. So siehst du, ob das Reden wirklich leichter wird.")) : null;
 }
 
 export function renderStats(view, ctx) {
@@ -33,11 +40,13 @@ export function renderStats(view, ctx) {
   const total = state.stats.spokenTotal;
   setChildren(view,
     h("div", { class: "band" }, h("p", { class: "huge" }, countUp(total)), h("p", {}, `${total === 1 ? "Satz" : "Sätze"} laut gesagt`), wave("w-back"), swimmingLou({ mood: total ? "happy" : "idle" }), wave("w-front")),
+    skyStrip(ctx),
     h("section", { class: "panel" }, h("h2", {}, "Das kannst du schon"),
       h("div", { class: "counts" }, count("Sätze", c.phrasesKnown, c.phrasesTotal), count("Wörter", c.wordsKnown, c.wordsTotal), count("Lektionen", c.grammarDone, c.grammarTotal)),
-      h("p", { class: "muted small" }, "Ein Satz oder Wort zählt, wenn du es an mehreren Tagen richtig gesagt hast.")),
+      h("p", { class: "muted small" }, "Ein Satz oder Wort zählt, wenn du es auch nach zwei Wochen noch wusstest.")),
+    checkPanel(ctx),
     feathers(ctx),
-    h("section", { class: "panel" }, h("h2", {}, "Deine Stufen"), stepRows(ctx), h("a", { class: "btn", href: "#schwierigkeit" }, "Leichter oder schwerer")),
+    h("section", { class: "panel" }, h("h2", {}, "Deine Entwicklung"), courses(ctx), h("a", { class: "btn", href: "#schwierigkeit" }, "Leichter oder schwerer")),
     h("section", { class: "panel" }, h("h2", {}, "Gesprochene Sätze pro Woche"),
       !weeks.length && h("p", { class: "muted" }, "Sobald du deine ersten Sätze sprichst, wächst hier jede Woche ein Balken."),
       weeks.map((w, i) => h("div", { class: "week-bar" + (i === weeks.length - 1 ? " now" : "") },

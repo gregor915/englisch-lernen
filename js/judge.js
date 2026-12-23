@@ -17,5 +17,5 @@ export function judge(item, alternatives, memo, step = 3) {
     return { ok: memo.words >= tellGoal(step), left: Math.max(0, tellGoal(step) - memo.words) };
   }
   if (item.kind === "describe" && alternatives.length && alternatives.every((a) => means(a, item.target))) return { ok: false, note: "Das ist schon das Wort selbst. Tu so, als wäre es dir entfallen." };
-  return { ok: alternatives.some((a) => means(a, item.spec) && !(item.kind === "describe" && means(a, item.target))) };
+  return { ok: alternatives.some((a) => (item.specs ?? [item.spec]).some((s) => means(a, s)) && !(item.kind === "describe" && means(a, item.target))) };
 }

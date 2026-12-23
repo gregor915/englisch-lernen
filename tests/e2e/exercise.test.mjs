@@ -5,24 +5,26 @@ import { openApp, onboarded, readState } from "./helpers.mjs";
 const practice = async (page) => page.getByRole("button", { name: "Üben", exact: true }).click();
 const speakBtn = (page) => page.getByRole("button", { name: "Sprechen", exact: true });
 
-test("Satz nachsprechen klappt", async () => {
+test("Neuer Satz: gleich gewusst", async () => {
   const { browser, page } = await openApp({ state: onboarded(), speech: [["hi sweetie"]], hash: "#sprechen/thema/call" });
   try {
     await practice(page);
     assert.equal(await page.locator("[data-target-en]").getAttribute("data-target-en"), "Hi, sweetie!");
     await speakBtn(page).click();
-    await page.getByText("Super!").waitFor();
+    await page.getByText(/^(Richtig\.|Das kannst du schon\.)$/).waitFor();
+    assert.deepEqual([(await readState(page)).cards["call-01"].box], [5], "gleich gewusst: erst in zwei Wochen wieder");
     await page.getByRole("button", { name: "Weiter" }).click();
-    await page.getByText("Sag es auf Englisch").waitFor();
+    await page.getByText("Neu. Weißt du es vielleicht schon?").waitFor();
   } finally { await browser.close(); }
 });
 
 test("zweimal daneben → Lösung, Karte in Fach 1", async () => {
-  const { browser, page } = await openApp({ state: onboarded(), speech: [["banana"], ["banana"]], hash: "#sprechen/thema/call" });
+  const s = onboarded(); s.cards["call-01"] = { box: 2, due: "2020-01-01", streak: 1, seen: 2 };
+  const { browser, page } = await openApp({ state: s, speech: [["banana"], ["banana"]], hash: "#sprechen/thema/call" });
   try {
     await practice(page);
     await speakBtn(page).click();
-    await page.getByText("Fast!").waitFor();
+    await page.getByText("Noch nicht ganz.").waitFor();
     await speakBtn(page).click();
     await page.getByText("So heißt es:").waitFor();
     assert.ok(await page.getByRole("button", { name: "Weiter" }).isVisible());
@@ -39,7 +41,7 @@ test("Mikrofon verweigert → Tippen", async () => {
     const firstEn = await page.locator("[data-target-en]").getAttribute("data-target-en");
     await page.getByLabel("Oder tippen:").fill(firstEn);
     await page.keyboard.press("Enter");
-    await page.getByText("Super!").waitFor();
+    await page.getByText(/^(Richtig\.|Das kannst du schon\.)$/).waitFor();
   } finally { await browser.close(); }
 });
 
@@ -65,7 +67,7 @@ test("Geschichte üben", async () => {
     await page.getByRole("heading", { name: "Muffin the Cat" }).waitFor();
     await practice(page);
     await speakBtn(page).click();
-    await page.getByText("Super!").waitFor();
+    await page.getByText(/^(Richtig\.|Das kannst du schon\.)$/).waitFor();
   } finally { await browser.close(); }
 });
 
@@ -74,7 +76,7 @@ test("Vokabeln üben", async () => {
   try {
     await practice(page);
     await speakBtn(page).click();
-    await page.getByText("Super!").waitFor();
+    await page.getByText(/^(Richtig\.|Das kannst du schon\.)$/).waitFor();
   } finally { await browser.close(); }
 });
 
@@ -89,11 +91,13 @@ test("Übersicht Sprechen führt zu Themen, Geschichten, Aussprache", async () =
   } finally { await browser.close(); }
 });
 
-test("neue Karte zählt pro Durchgang nur einmal", async () => {
-  const { browser, page } = await openApp({ state: onboarded(), speech: [["mom"], ["mom"]], hash: "#vokabeln/gruppe/family" });
+test("Neues Wort nicht gekannt: Es kommt im selben Durchgang noch einmal, zählt aber nur einmal", async () => {
+  const { browser, page } = await openApp({ state: onboarded(), speech: [["mom"]], hash: "#vokabeln/gruppe/family" });
   try {
     await practice(page);
-    for (let i = 0; i < 2; i++) { await speakBtn(page).click(); await page.getByText("Super!").waitFor(); await page.getByRole("button", { name: "Weiter" }).click(); }
+    for (let i = 0; i < 4; i++) { await page.getByRole("button", { name: "Kenne ich nicht" }).click(); await page.getByText("Das ist neu. So heißt es:").waitFor(); await page.getByRole("button", { name: "Weiter" }).click(); }
+    assert.equal(await page.locator("[data-target-en]").getAttribute("data-target-en"), "mom");
+    await speakBtn(page).click(); await page.getByText(/^(Richtig\.|Das kannst du schon\.)$/).waitFor();
     const card = (await readState(page)).cards["w-family-01"];
     assert.equal(card.box, 1); assert.equal(card.seen, 1);
   } finally { await browser.close(); }
@@ -106,7 +110,7 @@ test("Weiß ich nicht zeigt die Lösung", async () => {
     await practice(page);
     await page.getByRole("button", { name: "Weiß ich nicht" }).click();
     await page.getByText("So heißt es:").waitFor(); await page.getByText("Hi, sweetie!").waitFor();
-    assert.equal((await readState(page)).cards["call-01"].box, 2);
+    assert.equal((await readState(page)).cards["call-01"].box, 3);
   } finally { await browser.close(); }
 });
 
@@ -120,7 +124,7 @@ test("zweiter Tipp auf das Mikrofon beendet das Zuhören", async () => {
 });
 
 test("Anhören beendet das Zuhören ohne Fehlermeldung", async () => {
-  const { browser, page } = await openApp({ state: onboarded(), hash: "#sprechen/thema/call" });
+  const { browser, page } = await openApp({ state: onboarded(), hash: "#sprechen/geschichte/s01" });
   try {
     await practice(page); await page.evaluate(() => { window.__speechHold = true; });
     await speakBtn(page).click(); await page.getByRole("button", { name: "Anhören" }).click();
@@ -132,7 +136,7 @@ test("Rückmeldung und Weiter sind auf kleinen Handys sichtbar", async () => {
   const { browser, page } = await openApp({ state: onboarded(), viewport: { width: 360, height: 640 }, speech: [["x"], ["y"]], hash: "#sprechen/geschichte/s09" });
   const visible = (sel) => page.evaluate((q) => { const r = document.querySelector(q).getBoundingClientRect(), t = document.getElementById("tabs").getBoundingClientRect(), h = document.getElementById("top").getBoundingClientRect(); return r.bottom <= t.top + 1 && r.bottom > h.bottom + 40; }, sel);
   try {
-    await practice(page); await speakBtn(page).click(); await page.getByText("Fast!").waitFor(); await page.waitForTimeout(350);
+    await practice(page); await speakBtn(page).click(); await page.getByText("Fast. Hör noch einmal.").waitFor(); await page.waitForTimeout(350);
     assert.ok(await visible(".feedback"), "Rückmeldung");
     await speakBtn(page).click(); await page.getByText("So heißt es:").waitFor(); await page.waitForTimeout(350);
     assert.ok(await visible(".next"), "Weiter");

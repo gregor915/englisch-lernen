@@ -218,7 +218,7 @@ export const ALLTAG = [
   ],
 },
 {
-  id: "bill", group: "alltag", persona: "waitress", title: "Falsche Rechnung", place: "Im Restaurant", topics: ["restaurant"], words: ["food", "kitchen"], lessons: ["g11", "g22"],
+  id: "bill", group: "alltag", persona: "waitress", title: "Im Restaurant", place: "Im Diner", topics: ["restaurant"], words: ["food", "kitchen"], lessons: ["g11", "g22"],
   stages: [
     { goal: "Bezahle dein Essen.",
       keys: [["Can I have the check, please?", "Kann ich bitte zahlen?"], ["Everything was great.", "Alles war toll."], ["I'll pay by card.", "Ich zahle mit Karte."]],

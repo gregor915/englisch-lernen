@@ -3,7 +3,8 @@ import { h, setChildren } from "./dom.js";
 import { navRow, listenRow, groupHead, pictureTile, areaBand } from "./rows.js";
 import { enText } from "./follow.js";
 import { sortForLevel, bandOf } from "../level.js";
-import { itemsForCards, runExercises } from "./exercise.js";
+import { runExercises } from "./exercise.js";
+import { itemsForCards } from "../items.js";
 import { dueIds, unseenIds, isKnown } from "../srs.js";
 import { deleteCustom } from "./rows.js";
 import { motif, portrait, figure, wave, canoeScene } from "./art.js";
@@ -48,11 +49,13 @@ function renderOverview(view, ctx) {
   const total = state.stats.spokenTotal;
   const slab = (href, tone, title, sub, art) => h("a", { class: "slab", href, "data-tone": tone }, h("span", { class: "nav-text" }, h("strong", {}, title), h("span", {}, sub)), art);
   setChildren(view,
-    areaBand(total ? `${total} ${total === 1 ? "Satz" : "Sätze"} hast du schon laut gesagt.` : "Such dir etwas aus und leg los.", "idle"),
+    areaBand(total ? `${total} ${total === 1 ? "Satz" : "Sätze"} hast du schon laut gesagt.` : "Such dir etwas aus.", "idle"),
     h("div", { class: "slabs" },
-      slab("#sprechen/plaudern", "ink", "Plaudern", "Ein Gespräch wie beim Videoanruf, mit Lily, Ben, Emily und anderen", h("span", { class: "crowd", "aria-hidden": "true" }, ["lily", "ben", "emily", "neighbor"].map((id, i) => h("i", { style: `--i:${i}` }, figure(id))))),
+      slab("#gespraeche", "ink", "Gespräche", "Zwölf Situationen, die nicht glatt laufen", h("span", { class: "crowd", "aria-hidden": "true" }, ["cashier", "emily", "officer", "reception"].map((id, i) => h("i", { style: `--i:${i}` }, figure(id))))),
       slab("#sprechen/themen", "lilac", "Sätze nach Thema", `${knownIn(ctx, all)} von ${all.length} gelernt`, motif("phrases", { plate: false })),
+      slab("#frei", "coral", "Frei reden", "Ohne Drehbuch, mit Claude am Mikrofon", motif("call", { plate: false })),
       slab("#sprechen/rollenspiele", "sun", "Rollenspiele", `${content.roleplays.length} Situationen`, motif("roleplay", { plate: false })),
+      slab("#sprechen/plaudern", "sky", "Plaudern im Chat", "Mit Lily, Ben, Emily und anderen, zum Mitlesen", motif("howto", { plate: false })),
       slab("#sprechen/geschichten", "mint", "Geschichten zum Vorlesen", `${storiesDone} von ${content.stories.length} geübt`, motif("stories", { plate: false })),
       slab("#sprechen/aussprache", "sky", "Aussprache", `${unitsDone} von ${content.pronunciation.length} geübt`, motif("pronunciation", { plate: false })),
       slab("#sprechen/meine", "white", "Meine Sätze", `${state.custom.length} gemerkt`, motif("mine", { plate: false }))));
@@ -81,7 +84,7 @@ function renderTopic(view, ctx, topic) {
   };
   setChildren(view,
     groupHead({ art: topic.id, known: knownIn(ctx, cards), total: cards.length, what: "Sätze" }),
-    allKnown && h("p", { class: "feedback ok" }, "Du kannst alle Sätze! Möchtest du neue?"),
+    allKnown && h("p", { class: "feedback ok" }, "Alle Sätze sitzen. Möchtest du neue?"),
     h("div", { class: "row" },
       h("button", { class: "btn primary grow", type: "button", onClick: practice }, "Üben"),
       claudeButton(ctx, { kind: "saetze", id: topic.id, label: "Neue Sätze dazu" })),
@@ -99,7 +102,7 @@ function renderRoleplays(view, ctx) {
 
 function renderPersonas(view, ctx) {
   ctx.setHeader("Plaudern", "#sprechen");
-  setChildren(view, h("div", { class: "scene-card" }, canoeScene()), h("div", { class: "nav-list" }, Object.values(ctx.content.personas).map((p) =>
+  setChildren(view, h("div", { class: "scene-card" }, canoeScene()), h("div", { class: "nav-list" }, Object.values(ctx.content.personas).filter((p) => !p.sceneOnly).map((p) =>
     navRow({ href: `#chat/${p.id}`, title: p.name, sub: p.roleDe, art: portrait(p.id) }))));
 }
 

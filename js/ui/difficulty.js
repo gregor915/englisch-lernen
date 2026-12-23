@@ -1,19 +1,19 @@
 // Schwierigkeit: Stufen zeigen, selbst einstellen, nach dem Üben nachfragen.
 import { h, icon, segmented, setChildren } from "./dom.js";
 import { swimmingLou, wave } from "./art.js";
-import { AREA_TITLES, LEVEL_AREAS, LEVEL_NAMES, STEPS, growsAlong, growth, chooseLevel, levelOf, nextLesson, setLevel } from "../level.js";
+import { AREA_TITLES, LEVEL_AREAS, LEVEL_NAMES, STEPS, growsAlong, growth, chooseLevel, levelOf, nextLesson, setLevel, skillOf } from "../level.js";
 
 const ORDER = ["speak", "listen", "vocab", "grammar"];
 
 // Was sich auf jeder Stufe ändert.
 export const STEP_TEXT = {
-  speak: ["", "Kurze Sätze. Von jedem Wort siehst du den ersten Buchstaben.", "Kurze Sätze. Erst nachsprechen, dann selbst sagen.",
-    "Auch längere Sätze, und öfter aus dem Kopf.", "Längere Sätze zuerst. Du versuchst sie gleich selbst.", "Alles aus dem Kopf, und fast jedes Wort zählt."],
+  speak: ["", "Kurze Sätze. Erst hören, dann selbst sagen, mit dem ersten Buchstaben als Hilfe.", "Du sagst Sätze aus dem Kopf und baust sie um.",
+    "Längere Sätze. Du gibst Nachrichten weiter und umschreibst Wörter.", "Du erzählst frei, und Gespräche werden verzwickter.", "Alles aus dem Kopf, lange Gespräche mit Widerspruch."],
   listen: ["", "Langsam vorgelesen, mit der deutschen Übersetzung.", "Langsam vorgelesen, ohne Übersetzung.",
-    "Sätze in normalem Tempo.", "Normales Tempo, und du siehst nicht, wie viele Wörter es sind.", "Normales Tempo, und einmal hören muss reichen."],
-  vocab: ["", "Grundwörter. Du siehst den ersten Buchstaben.", "Grundwörter. Erst nachsprechen, dann selbst sagen.",
-    "Auch seltenere Wörter, manchmal im ganzen Satz.", "Seltenere Wörter zuerst, oft im ganzen Satz.", "Beim Wiederholen sagst du immer den ganzen Satz."],
-  grammar: ["", "Grundlagen, mit Starthilfe und nur zwei Wörtern zur Auswahl.", "Grundlagen, mit drei Wörtern zur Auswahl.",
+    "Normales Tempo und verschiedene Stimmen.", "Normales Tempo. Den Text siehst du nur, wenn du ihn brauchst.", "Normales Tempo, und einmal hören muss reichen."],
+  vocab: ["", "Grundwörter. Du siehst den ersten Buchstaben.", "Grundwörter, aus dem Kopf.",
+    "Auch seltenere Wörter, manchmal im ganzen Satz.", "Seltenere Wörter zuerst, oft im ganzen Satz.", "Beim Wiederholen sagst du meistens den ganzen Satz."],
+  grammar: ["", "Grundlagen, mit nur zwei Wörtern zur Auswahl.", "Grundlagen, mit drei Wörtern zur Auswahl.",
     "Mal tippst du das Wort an, mal sagst du den ganzen Satz.", "Statt zu tippen sagst du immer den ganzen Satz.", "Fragen und Vorlagen hörst du nur noch."],
 };
 
@@ -24,7 +24,7 @@ const both = (names) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} un
 export function stepBar(state, area) {
   const step = levelOf(state, area), g = growsAlong(state) ? growth(state, area) : null;
   return h("span", { class: "step-bar", role: "img", "aria-label": `Stufe ${step} von ${STEPS}, ${LEVEL_NAMES[step]}` },
-    Array.from({ length: STEPS }, (_, i) => h("i", { style: `--i:${i};--fill:${i < step ? 100 : i === step && g ? (g.good / g.need) * 100 : 0}%` })));
+    Array.from({ length: STEPS }, (_, i) => h("i", { style: `--i:${i};--fill:${i < step ? 100 : i === step && g ? g * 100 : 0}%` })));
 }
 
 // Kurzfassung für Einstellungen und Fortschritt.
@@ -48,8 +48,7 @@ export function renderDifficulty(view, ctx) {
       less.disabled = step === 1; more.disabled = step === STEPS;
       what.textContent = STEP_TEXT[area][step];
       if (area === "grammar") lesson.textContent = `Nächste Lektion: ${nextLesson(state, ctx.content.lessons)?.title ?? "alle geschafft"}`;
-      const left = g && g.need - g.good;
-      next.textContent = !growsAlong(state) ? "" : g ? `Noch ${left} gute ${left === 1 ? "Antwort" : "Antworten"} bis Stufe ${step + 1}.` : "Höher geht es nicht. Stark!";
+      next.textContent = !growsAlong(state) ? "" : g !== null ? `Weg bis Stufe ${step + 1}: ${Math.round(g * 100)} %` : "Das ist die höchste Stufe.";
     };
     return { area, el, update };
   });
@@ -71,7 +70,7 @@ export function renderDifficulty(view, ctx) {
   const draw = () => {
     auto.setAttribute("aria-checked", String(growsAlong(state)));
     about.textContent = growsAlong(state)
-      ? "Klappt fast alles, geht es von allein eine Stufe höher. Klappt vieles nicht, geht es wieder eine runter."
+      ? "Die App sucht Aufgaben, die etwa in acht von zehn Fällen klappen. Fällt dir vieles leicht, wird es von allein schwerer, und umgekehrt."
       : "Die Stufen bleiben genau so, wie du sie einstellst.";
     for (const c of cards) c.update();
     all();
@@ -90,20 +89,20 @@ export function askDifficulty(ctx, areas) {
   const { state } = ctx;
   const list = ORDER.filter((a) => areas.has(a));
   if (!list.length) return null;
-  const before = Object.fromEntries(list.map((a) => [a, { step: levelOf(state, a), recent: state.level.recent[a] ?? [] }]));
+  const before = Object.fromEntries(list.map((a) => [a, { step: levelOf(state, a), skill: skillOf(state, a) }]));
   const answer = h("p", { class: "ask-answer", role: "status" });
   const slot = h("div");
   const pick = (by) => {
     for (const a of list) {
-      const { step, recent } = before[a];
+      const { step, skill } = before[a];
       setLevel(state, a, step + by);
-      if (levelOf(state, a) === step) state.level.recent[a] = recent;
+      if (levelOf(state, a) === step) state.level.skill[a] = skill;
     }
     ctx.save();
     const moved = list.filter((a) => levelOf(state, a) !== before[a].step);
-    answer.textContent = !by ? "Prima, dann bleibt es so."
+    answer.textContent = !by ? "Gut, dann bleibt es so."
       : moved.length ? `Beim nächsten Mal wird es ${by > 0 ? "schwerer" : "leichter"}: ${both(moved.map((a) => `${AREA_TITLES[a]} auf Stufe ${levelOf(state, a)}`))}.`
-      : by > 0 ? "Schwerer geht es hier nicht. Du bist schon ganz oben!" : "Leichter geht es hier nicht. Lass dir ruhig Zeit.";
+      : by > 0 ? "Das ist schon die höchste Stufe." : "Das ist schon die leichteste Stufe.";
     draw(by);
   };
   const draw = (value) => setChildren(slot, segmented({ label: "Wie schwer war das?", options: [{ value: -1, label: "Zu schwer" }, { value: 0, label: "Genau richtig" }, { value: 1, label: "Zu leicht" }], value, onChange: pick }));

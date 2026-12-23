@@ -123,9 +123,9 @@ test("Gleich Videoanruf: fünf Sätze, dann die Mission", async () => {
     for (let i = 0; i < 5; i++) {
       const en = await page.locator("[data-target-en]").getAttribute("data-target-en");
       await page.evaluate((t) => window.__speechQueue.push([t]), en);
-      await mic(page).click(); await page.getByText("Super!").waitFor(); await page.getByRole("button", { name: "Weiter" }).click();
+      await mic(page).click(); await page.getByText(/^(Richtig\.|Das kannst du schon\.)$/).waitFor(); await page.getByRole("button", { name: "Weiter" }).click();
     }
-    await page.getByText("Du bist bereit!").waitFor(); await page.getByText("Mission der Woche").waitFor();
+    await page.getByText("Aufgewärmt").waitFor(); await page.getByText("Satz für den nächsten Anruf").waitFor();
   } finally { await browser.close(); }
 });
 
@@ -159,10 +159,13 @@ test("App: Rollenspiel öffnet die Claude-Seite, Sprachmodus als zweiter Weg", a
     const start = page.getByRole("link", { name: "Mit Kim sprechen" });
     assert.match(await start.getAttribute("href"), /^https:\/\/claude\.ai\/.+#rolle-restaurant-r1-l1$/); assert.equal(await start.getAttribute("target"), "_blank");
     await page.getByText("Lieber reden wie am Telefon?").click();
-    await page.getByRole("button", { name: "Gespräch kopieren" }).click();
-    await page.getByText("Kopiert.").waitFor();
-    assert.match(await page.evaluate(() => navigator.clipboard.readText()), /Kim, a friendly waitress/);
-    assert.equal(await page.getByRole("link", { name: "Claude öffnen" }).getAttribute("href"), "https://claude.ai/new");
+    await page.getByRole("button", { name: "Text kopieren" }).click(); await page.getByText("Kopiert.").waitFor();
+    assert.match(await page.evaluate(() => navigator.clipboard.readText()), /English conversation partner/);
+    await page.getByRole("button", { name: "Ist eingerichtet" }).click();
+    await page.getByLabel("Liste von Claude").fill("Well done!\n- I'd like to return it. = Ich möchte es zurückgeben.\nThat was fun. = Das hat Spaß gemacht.");
+    await page.getByRole("button", { name: "Übernehmen", exact: true }).click();
+    await page.getByText("2 Sätze sind übernommen").waitFor();
+    assert.deepEqual((await readState(page)).custom.map((c) => c.en), ["I'd like to return it.", "That was fun."]);
   } finally { await browser.close(); }
 });
 

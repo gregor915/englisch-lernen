@@ -16,13 +16,13 @@ test("richtig gesagt: Lou freut sich, der See wird grün und läuft danach wiede
     await page.locator('.lake [data-mood="happy"]').waitFor();
     assert.equal(await flooded(page), true);
     await page.getByRole("button", { name: "Weiter", exact: true }).click();
-    await page.getByText("Sag es auf Englisch").waitFor();
+    await page.getByText("Neu. Weißt du es vielleicht schon?").waitFor();
     assert.equal(await flooded(page), false);
   } finally { await browser.close(); }
 });
 
 test("daneben: Lou stutzt, der See bleibt blau", async () => {
-  const { browser, page } = await openApp({ state: onboarded(), speech: [["banana"]], hash: "#sprechen/thema/call" });
+  const { browser, page } = await openApp({ state: onboarded(), speech: [["banana"]], hash: "#sprechen/geschichte/s01" });
   try {
     await start(page);
     await speak(page).click();

@@ -15,13 +15,15 @@ const SHORT = { review: 6, new: 0 };
 
 function itemsStep(area, items, state, today, size, first) {
   const ids = items.map((x) => x.id);
-  const box = (id) => state.cards[id].box;
+  const box = (id) => (state.cards[id].streak === 0 ? 0 : state.cards[id].box); // zuletzt Vergessenes ganz nach vorn
   const allDue = dueIds(state.cards, ids, today);
   // Was am wenigsten sitzt, kommt zuerst dran; ein Teil der Plätze gehört dem, was am längsten wartet.
-  const hard = [...allDue].sort((a, b) => box(a) - box(b)).slice(0, Math.ceil(size.review * 0.7));
-  const due = [...hard, ...allDue.filter((id) => !hard.includes(id))].slice(0, size.review);
   // Bei Rückstand weniger Neues, aber nie gar nichts: Sonst kommt man über dieselben Sätze nicht hinaus.
-  const room = allDue.length > size.review ? Math.min(2, size.new) : size.new;
+  const behind = allDue.length / size.review;
+  const room = Math.min(size.new, behind > 3 ? 1 : behind > 1 ? 2 : size.new);
+  const places = size.review + size.new - room;
+  const hard = [...allDue].sort((a, b) => box(a) - box(b)).slice(0, Math.ceil(places * 0.7));
+  const due = [...hard, ...allDue.filter((id) => !hard.includes(id))].slice(0, places);
   const sorted = sortForLevel(items, bandOf(state, area));
   const own = sorted.filter((x) => x.level === 0), rest = sorted.filter((x) => x.level !== 0);
   const newIds = unseenIds(state.cards, [...own, ...rest.filter(first), ...rest.filter((x) => !first(x))].map((x) => x.id)).slice(0, room);

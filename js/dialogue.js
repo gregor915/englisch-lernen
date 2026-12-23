@@ -7,7 +7,8 @@
 //   ~ Nachfrage, wenn nichts Passendes ankam = Übersetzung
 import { means } from "./ideas.js";
 
-const pair = (line) => { const i = line.lastIndexOf(" = "); return i < 0 ? { en: line.trim(), de: "" } : { en: line.slice(0, i).trim(), de: line.slice(i + 3).trim() }; };
+// „[ben] “ davor: Eine andere Figur spricht.
+const pair = (raw) => { const [, who, line] = /^(?:\[(\w+)\]\s+)?(.*)$/.exec(raw); const i = line.lastIndexOf(" = "); return { en: (i < 0 ? line : line.slice(0, i)).trim(), de: i < 0 ? "" : line.slice(i + 3).trim(), ...(who ? { who } : {}) }; };
 
 export function parseTalk(text) {
   const nodes = new Map();
