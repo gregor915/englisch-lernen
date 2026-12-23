@@ -8,7 +8,7 @@ const START = 2; // ohne Einstufung
 
 const clamp = (n, max = STEPS) => Math.min(max, Math.max(1, n));
 
-export const emptyLevel = () => ({ listen: START, vocab: START, grammar: START, speak: START, steps: STEPS, lessonsFrom: START, weak: [], date: "", recent: {} });
+export const emptyLevel = () => ({ listen: START, vocab: START, grammar: START, speak: START, steps: STEPS, lessonsFrom: START, weak: [], date: "", skill: {}, count: {}, trail: {} });
 export const levelOf = (state, area) => state.level?.[area] || START;
 
 // Inhalte gibt es in drei Mischungen: 1 Basis zuerst · 2 gemischt · 3 Aufbau zuerst.
@@ -77,33 +77,31 @@ export function nextLesson(state, lessons) {
 // Wie streng gesprochene Sätze gezählt werden: Anteil der Wörter, die stimmen müssen.
 export const strictness = (area, step) => (area === "grammar" ? [0, 0.8, 0.9, 0.9, 0.9, 0.9] : [0, 0.7, 0.8, 0.8, 0.85, 0.9])[step];
 
-// Wiederholen: welche Aufgaben sich abwechseln. say: selbst übersetzen · repeat: nachsprechen · hear: nur hören · sentence: Wort im ganzen Satz.
-export const REVIEW_KINDS = {
-  speak: [null, ["say", "repeat", "say", "hear"], ["say", "repeat", "say", "hear"], ["say", "hear", "say", "repeat"], ["say", "hear"], ["say", "hear"]],
-  vocab: [null, ["say", "repeat"], ["say", "repeat"], ["say", "say", "sentence"], ["say", "sentence"], ["sentence"]],
-};
-
 // Starthilfe: von jedem Wort der erste Buchstabe.
 export const hintFor = (en) => en.replace(/[\p{L}\d'’]+/gu, (w) => [...w].map((c, i) => (i === 0 || /['’]/.test(c) ? c : "_")).join(""));
 
-/* ---------- Mitwachsen ---------- */
+/* ---------- Können ---------- */
 
-const NEED = [0, 8, 10, 12, 15]; // so viele gute Antworten hebt die Stufe, oben braucht es mehr
-const WINDOW = NEED.map((n) => Math.ceil(n * 1.25)); // so viele Versuche zählen dafür
-const LAST = 10, SLIPS = 6; // 6 von 10 daneben: eine Stufe leichter
+// Unter den Stufen liegt ein feiner Wert (1 bis 5), der sich mit jeder Antwort ein kleines Stück bewegt.
+// Passt die Aufgabe genau zum Können, klappt sie in acht von zehn Fällen.
+export const TARGET = 0.8;
+const EVEN = Math.log(TARGET / (1 - TARGET)), SLOPE = 1.1;
+export const chance = (skill, difficulty) => 1 / (1 + Math.exp(-(EVEN + SLOPE * (skill - difficulty))));
 
+export const skillOf = (state, area) => state.level?.skill?.[area] ?? levelOf(state, area);
 export const growsAlong = (state) => state.settings.autoLevel !== false;
 
-// Wie weit es bis zur nächsten Stufe ist; auf der obersten null.
+const SWITCH = 0.7; // erst wenn das Können so weit von der Stufe weg ist, wechselt sie – kein Hin und Her
+
+// Wie weit es bis zur nächsten Stufe ist, 0 bis 1; auf der obersten null.
 export function growth(state, area) {
-  const need = NEED[levelOf(state, area)];
-  if (!need) return null;
-  return { good: Math.min(need, (state.level.recent[area] ?? []).reduce((a, b) => a + b, 0)), need };
+  const step = levelOf(state, area);
+  return step >= STEPS ? null : Math.min(1, Math.max(0, skillOf(state, area) - step + 1 - SWITCH));
 }
 
 export function setLevel(state, area, step) {
   state.level[area] = clamp(step);
-  state.level.recent[area] = [];
+  state.level.skill[area] = state.level[area];
 }
 
 // Selbst gewählt: Bei der Grammatik geht es dann auch mit den passenden Lektionen weiter.
@@ -112,15 +110,37 @@ export function chooseLevel(state, area, step) {
   if (area === "grammar") state.level.lessonsFrom = levelOf(state, area);
 }
 
-// Zählt freie Antworten. Klappt fast alles oder kaum etwas, ändert sich die Stufe um eins; sonst 0.
-export function recordOutcome(state, area, ok) {
+// `score`: 1 gleich geschafft, 0.5 mit Tipp, 0 nicht. Leichtes zu können hebt kaum, Schweres zu können deutlich.
+// Gibt zurück, ob sich die Stufe geändert hat: 1, -1 oder 0.
+export function recordOutcome(state, area, score, difficulty = skillOf(state, area)) {
   if (!growsAlong(state)) return 0;
+  const n = (state.level.count[area] = (state.level.count[area] ?? 0) + 1);
+  const pace = Math.max(0.09, 0.4 / (1 + n / 8)); // am Anfang schneller, damit die Stufe bald passt
+  const skill = Math.min(STEPS + 0.4, Math.max(0.6, skillOf(state, area) + pace * (Number(score) - chance(skillOf(state, area), difficulty))));
+  state.level.skill[area] = skill;
   const now = levelOf(state, area);
-  const list = [...(state.level.recent[area] ?? []), ok ? 1 : 0].slice(-(WINDOW[now] || LAST));
-  state.level.recent[area] = list;
-  const goal = growth(state, area);
-  const last = list.slice(-LAST);
-  const step = goal && goal.good >= goal.need ? 1 : now > 1 && last.filter((x) => !x).length >= SLIPS ? -1 : 0;
-  if (step) setLevel(state, area, now + step);
-  return step;
+  const next = skill >= now + SWITCH ? now + 1 : skill <= now - SWITCH ? now - 1 : now;
+  if (clamp(next) === now) return 0;
+  state.level[area] = next;
+  return Math.sign(next - now);
+}
+
+/* ---------- Stillstand ---------- */
+
+const TRAIL = 6; // so viele Wochen werden gemerkt
+
+// Einmal je Woche festhalten, wo sie steht.
+export function noteWeek(state, week) {
+  for (const area of LEVEL_AREAS) {
+    const trail = state.level.trail[area] ?? [];
+    if (trail.at(-1)?.week !== week) state.level.trail[area] = [...trail, { week, skill: Math.round(skillOf(state, area) * 100) / 100, n: state.level.count[area] ?? 0 }].slice(-TRAIL);
+  }
+}
+
+// Drei Wochen fleißig geübt und trotzdem kaum weiter? Dann braucht es andere Übungen, nicht mehr davon.
+export function stalled(state, area) {
+  const trail = state.level.trail[area] ?? [];
+  if (!growsAlong(state) || trail.length < 4) return false;
+  const [from, to] = [trail.at(-4), trail.at(-1)];
+  return to.n - from.n >= 40 && to.skill - from.skill < 0.12 && to.skill < STEPS;
 }

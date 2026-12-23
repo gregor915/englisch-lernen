@@ -29,6 +29,11 @@ export function defaultState() {
     roleplays: {},
     parcels: [],
     level: emptyLevel(),
+    scenes: {}, // Situation → { passed, plays: { Stufe: Anzahl }, last }
+    theme: { week: "", scene: "", talks: 0 },
+    repair: [], // Sätze aus Gesprächen, die beim nächsten Mal noch einmal drankommen
+    forms: { last: "", seen: {}, used: {} },
+    checks: [], // Prüfgespräche: { id, day, reached, helped, turns, wait }
   };
 }
 
@@ -62,7 +67,7 @@ const clamp = (v, min, max) => Math.min(max, Math.max(min, Math.round(v)));
 function upgrade(saved) {
   if (!isPlainObject(saved?.level) || saved.level.steps === STEPS) return saved;
   const steps = Object.fromEntries(LEVEL_AREAS.map((a) => [a, fromThreeSteps(clamp(saved.level[a], 0, 3))]));
-  return { ...saved, level: { ...saved.level, ...steps, steps: STEPS, lessonsFrom: steps.grammar, recent: {} } };
+  return { ...saved, level: { ...saved.level, ...steps, steps: STEPS, lessonsFrom: steps.grammar } };
 }
 
 // Unsinnige Einzelwerte aussortieren, damit kein Bildschirm daran hängen bleibt.
@@ -78,7 +83,14 @@ function sanitize(state) {
   for (const area of LEVEL_AREAS) level[area] = Number.isFinite(level[area]) ? clamp(level[area], 1, STEPS) : emptyLevel()[area];
   level.lessonsFrom = Number.isFinite(level.lessonsFrom) ? clamp(level.lessonsFrom, 1, STEPS) : emptyLevel().lessonsFrom;
   level.weak = level.weak.filter((id) => typeof id === "string");
-  level.recent = pick(level.recent, (v) => Array.isArray(v) && v.every((n) => n === 0 || n === 1));
+  delete level.recent; // aus älteren Fassungen
+  level.skill = pick(level.skill, (v) => Number.isFinite(v) && v >= 0.5 && v <= STEPS + 0.5);
+  for (const area of LEVEL_AREAS) if (Math.abs((level.skill[area] ?? level[area]) - level[area]) > 1) delete level.skill[area];
+  level.count = pick(level.count, (v) => Number.isFinite(v) && v >= 0);
+  level.trail = pick(level.trail, (v) => Array.isArray(v) && v.every((x) => isPlainObject(x) && Number.isFinite(x.skill) && Number.isFinite(x.n)));
+  state.scenes = pick(state.scenes, (v) => isPlainObject(v) && Number.isFinite(v.passed) && isPlainObject(v.plays));
+  state.repair = state.repair.filter((r) => isPlainObject(r) && typeof r.en === "string" && typeof r.de === "string");
+  state.checks = state.checks.filter((c) => isPlainObject(c) && isDay(c.day));
   if (!isDay(level.date)) level.date = "";
   state.parcels = state.parcels.filter((id) => typeof id === "string");
   state.custom = state.custom.filter(isEntry);

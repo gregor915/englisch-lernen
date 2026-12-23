@@ -2,10 +2,13 @@
 import { addDays } from "./dates.js";
 
 export const INTERVALS = [0, 1, 2, 4, 7, 14, 30, 60, 120];
-export const KNOWN_BOX = 3;
+export const KNOWN_BOX = 5; // sitzt nach zwei Wochen immer noch
+const QUICK_BOX = 5; // gleich beim ersten Mal gewusst: erst in zwei Wochen wieder
 const MAX_BOX = INTERVALS.length - 1;
 
-export function review(card, correct, today) {
+// `quick`: ein neuer Eintrag, der ohne Vorsagen und ohne Tipp sofort klappte.
+export function review(card, correct, today, { quick = false } = {}) {
+  if (quick && correct && !card) return { box: QUICK_BOX, due: addDays(today, INTERVALS[QUICK_BOX]), streak: 1, seen: 1 };
   // Vor der Zeit geübt und gekonnt: schön, aber kein Aufstieg.
   if (correct && card && card.due > today) return { ...card, seen: (card.seen ?? 0) + 1 };
   const prev = card ?? { box: 0, due: today, streak: 0, seen: 0 };
@@ -13,8 +16,8 @@ export function review(card, correct, today) {
     const box = Math.min(prev.box + 1, MAX_BOX);
     return { box, due: addDays(today, INTERVALS[box]), streak: prev.streak + 1, seen: prev.seen + 1 };
   }
-  // Einmal vergessen wirft nicht alles um: morgen wieder, drei Fächer zurück.
-  return { box: Math.max(1, prev.box - 3), due: addDays(today, 1), streak: 0, seen: prev.seen + 1 };
+  // Einmal vergessen wirft nicht alles um: morgen wieder, zwei Fächer zurück.
+  return { box: Math.max(1, prev.box - 2), due: addDays(today, 1), streak: 0, seen: prev.seen + 1 };
 }
 
 export function isKnown(card) {
