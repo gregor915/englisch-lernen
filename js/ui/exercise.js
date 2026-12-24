@@ -16,7 +16,7 @@ import { AREA_TITLES, LEVEL_NAMES, hintFor, levelOf, recordOutcome, strictness }
 import { FREE, judge, tellGoal } from "../judge.js";
 import { comeBack } from "../items.js";
 import { askDifficulty, stepBar, STEP_TEXT } from "./difficulty.js";
-import { speak, stopSpeaking, rateFor, speechErrorMessage } from "../speech.js";
+import { speak, stopSpeaking, rateFor, speechErrorMessage, preload } from "../speech.js";
 
 // Diese Antworten zeigen, ob die Stufe passt. Nachsprechen und offene Fragen nicht.
 const RATED = new Set(["say", "hear", "transform", "choice", "fill", "build", "react", "ask", "describe", "retell"]);
@@ -293,5 +293,6 @@ export function runExercises(view, list, { ctx, title, label = title, back = "#h
     if (item.kind === "answer") say(item.questionEn);
   }
 
+  preload(items.map((x) => ({ text: x.en })));
   show(0);
 }

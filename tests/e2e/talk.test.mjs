@@ -117,3 +117,16 @@ for (const form of ["describe", "retell", "tell", "ask"]) test(`Übungsform „$
     assert.ok(await button(page, "Weiter").isVisible());
   } finally { await browser.close(); }
 });
+
+test("Nochmal oder Hilfe, während die Figur spricht: Das Mikrofon geht nicht dazwischen auf", async () => {
+  const { browser, page } = await openApp({ state: onboarded(), hash: "#gespraeche/flight" });
+  try {
+    await page.route("**/audio/*", (r) => r.abort()); await page.evaluate(() => { window.__speakMs = 1200; });
+    await button(page, "Gespräch beginnen").click(); await page.waitForTimeout(500);
+    await button(page, "Nochmal").click();
+    await page.waitForTimeout(900); // das erste Vorlesen wäre jetzt zu Ende, das zweite läuft noch
+    assert.equal(await page.locator(".talk-task").innerText() !== "", true); assert.equal(await page.getByText("Lass dir Zeit.").count(), 0);
+    await button(page, "Hilfe").click(); await page.waitForTimeout(1500);
+    assert.equal(await page.getByText("Lass dir Zeit.").count(), 0, "wer die Vorschläge liest, startet das Mikrofon selbst");
+  } finally { await browser.close(); }
+});

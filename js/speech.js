@@ -115,6 +115,14 @@ export function speak(text, { rate = 1, pitch = 1, lang = "en-US", who } = {}) {
   return spoken.finally(() => { if (mine === turn) silence(); });
 }
 
+// Holt Aufnahmen vorab, eine nach der anderen, damit beim Reden keine Pause entsteht.
+export async function preload(lines) {
+  for (const { text, who } of lines) {
+    const url = text && clipUrl(text, who);
+    if (url) try { await (await fetch(url, { priority: "low" })).arrayBuffer(); } catch { return; }
+  }
+}
+
 let clip = null;
 let turn = 0; // nur die letzte Stimme meldet ihr Ende
 

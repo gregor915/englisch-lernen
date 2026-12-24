@@ -13,7 +13,7 @@ import { startTalk } from "../dialogue.js";
 import { recordTalk, sceneState, talkOf } from "../scenes.js";
 import { recordSpoken } from "../progress.js";
 import { levelOf } from "../level.js";
-import { speak, stopSpeaking, abortListening, recognitionAvailable, rateFor, speechErrorMessage } from "../speech.js";
+import { speak, preload, stopSpeaking, abortListening, recognitionAvailable, rateFor, speechErrorMessage } from "../speech.js";
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -81,9 +81,10 @@ export function runTalk(view, ctx, { scene, stage = 1, onDone, onQuit, record = 
     },
   });
   const tip = h("button", { class: "btn", type: "button", onClick: () => { abortListening(); showHelp(); } }, icon("help"), "Hilfe");
-  const again = h("button", { class: "btn", type: "button", onClick: () => { abortListening(); say(line).then(listenNow); } }, icon("speaker"), "Nochmal");
+  const again = h("button", { class: "btn", type: "button", onClick: () => { abortListening(); sayThenListen(line); } }, icon("speaker"), "Nochmal");
 
-  let line = null;
+  let line = null, spoken = 0; // `spoken` zählt mit: Nur wer zuletzt gesprochen hat, darf danach das Mikrofon öffnen.
+  const sayThenListen = async (l) => { const mine = ++spoken; await say(l); if (mine === spoken) listenNow(); };
   const drawCaption = (show) => {
     const de = h("p", { class: "de small", hidden: true }, line.de);
     setChildren(caption, show
@@ -107,7 +108,7 @@ export function runTalk(view, ctx, { scene, stage = 1, onDone, onQuit, record = 
   };
 
   function showHelp() {
-    helped = true;
+    helped = true; spoken++;
     stageNow?.set("idle", "Du bist dran");
     setChildren(helpBox, h("p", { class: "small" }, "Du könntest sagen:"), talk.node.help.map((x) => h("div", { class: "listen-row" },
       h("button", { class: "icon-btn", type: "button", "aria-label": `Anhören: ${x.en}`, onClick: () => { abortListening(); speak(x.en, { rate: rateFor(state.settings) }); } }, icon("speaker")),
@@ -125,7 +126,7 @@ export function runTalk(view, ctx, { scene, stage = 1, onDone, onQuit, record = 
     if (!typed) { recordSpoken(state, ctx.today()); ctx.save(); }
     const res = talk.answer(alternatives, { helped, wait: typed ? null : waited });
     if (res.kind === "go") { buzz(); mine.classList.add("sent"); turn(); return; }
-    if (res.kind === "again") { say(res.line).then(listenNow); return; }
+    if (res.kind === "again") { sayThenListen(res.line); return; }
     if (!helped) showHelp();
     else if (++stuck >= 1) mine.textContent = `„${alternatives[0]}“ – das kam nicht an. Lies einen Vorschlag laut vor oder geh weiter.`;
   }
@@ -141,8 +142,9 @@ export function runTalk(view, ctx, { scene, stage = 1, onDone, onQuit, record = 
     bar.style.width = `${(shown++ / (total - 1)) * 100}%`;
     root.classList.toggle("ending", !!node.end);
     task.textContent = node.task;
+    const mine = ++spoken;
     await say(node);
-    if (!alive || talk.node !== node) return;
+    if (!alive || talk.node !== node || mine !== spoken) return;
     if (node.end) { drawCaption(true); await wait(900); if (alive) review(); return; }
     listenNow();
   }
@@ -193,5 +195,6 @@ export function runTalk(view, ctx, { scene, stage = 1, onDone, onQuit, record = 
 
   setChildren(view, root);
   window.scrollTo(0, 0);
+  preload([...nodes.values()].flatMap((n) => [n, n.again].filter(Boolean).map((l) => ({ text: l.en, who: l.who ?? scene.persona }))));
   turn();
 }

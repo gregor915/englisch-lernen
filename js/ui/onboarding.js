@@ -20,7 +20,7 @@ export function renderOnboarding(view, ctx) {
       h("div", { class: "scene-card" }, lakeScene({ ...skyNow(), days: [true, true, true, false, false, false, false], swimmer: swimmingLou() })),
       h("h2", { class: "display" }, "Hallo, ich bin Lou!"),
       h("p", {}, "Ich bin ein Eistaucher. Wir leben auf den Seen in Michigan und sind berühmt für unsere Stimme. Hier geht es um deine: Du übst Englisch vor allem laut, für die Enkel, für die Familie und für den Alltag in Amerika."),
-      h("p", {}, "Eine Runde dauert etwa 12 Minuten, die kurze 5. Jede Woche gibt es ein Thema, und die Aufgaben wachsen mit dem, was du kannst."),
+      h("p", {}, "Eine Runde dauert etwa 12 Minuten, die kurze Runde etwa 5. Jede Woche gibt es ein Thema, und die Aufgaben wachsen mit dem, was du kannst."),
       h("button", { class: "btn primary big", type: "button", onClick: next }, "Weiter"),
     ],
     () => {

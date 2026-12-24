@@ -69,7 +69,17 @@ export function changePage(render, from, to) {
 }
 
 // Beim Üben zählt nur die Aufgabe: Kopf und Leiste treten zurück.
-export const focusMode = (on) => document.body.classList.toggle("focus", on);
+export const focusMode = (on) => { document.body.classList.toggle("focus", on); keepAwake(on); };
+
+// Solange geübt wird, bleibt der Bildschirm an.
+let lock = null, wanted = false;
+async function keepAwake(on) {
+  wanted = on;
+  if (!on) { lock?.release().catch(() => {}); lock = null; return; }
+  if (lock && !lock.released) return;
+  try { const got = await navigator.wakeLock.request("screen"); if (wanted) lock = got; else got.release().catch(() => {}); } catch { /* geht auch ohne */ }
+}
+document.addEventListener("visibilitychange", () => { if (wanted && !document.hidden) keepAwake(true); });
 
 const COLORS = ["#ffc531", "#ffffff", "#0d2127", "#ff7052", "#2bb3c0", "#ffffff", "#b49cff", "#0d2127"];
 

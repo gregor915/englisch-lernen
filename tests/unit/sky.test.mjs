@@ -34,3 +34,11 @@ test("nach der Runde: neue und hellere Sterne, das bewegteste Bild zuerst; Verge
   assert.equal(g.fresh, 2); assert.equal(g.brighter, 1); assert.deepEqual(g.figures.map((f) => f.id), ["call", "food"]);
   assert.equal(g.figures[0].lit, 2); assert.equal(g.figures[0].total, 22); assert.ok(!g.ids.has(d.id));
 });
+
+test("ein Sternbild wird genau in der Runde gefeiert, in der der letzte Stern dazukommt", () => {
+  const ids = CONTENT.phrases.filter((p) => p.topic === "rescue").map((p) => p.id), s = state(Object.fromEntries(ids.slice(1).map((id) => [id, { box: 2 }])));
+  const before = lights(s, CONTENT); s.cards[ids[0]] = { box: 1 };
+  assert.deepEqual(gained(before, s, CONTENT).whole.map((c) => c.id), ["rescue"]);
+  const later = lights(s, CONTENT); s.cards[ids[1]] = { box: 5 };
+  assert.deepEqual(gained(later, s, CONTENT).whole, []);
+});

@@ -48,5 +48,6 @@ export function gained(before, state, content) {
   const perTopic = {};
   for (const p of up) perTopic[p.topic] = (perTopic[p.topic] ?? 0) + 1;
   const topics = content.topics.filter((t) => perTopic[t.id]).sort((a, b) => perTopic[b.id] - perTopic[a.id]);
-  return { fresh: up.filter((p) => !before[p.id]).length, brighter: up.filter((p) => before[p.id]).length, ids: new Set(up.map((p) => p.id)), figures: topics.map((t) => constellation(t, content, now)) };
+  return { fresh: up.filter((p) => !before[p.id]).length, brighter: up.filter((p) => before[p.id]).length, ids: new Set(up.map((p) => p.id)), figures: topics.map((t) => constellation(t, content, now)),
+    whole: topics.map((t) => constellation(t, content, now)).filter((c) => c.lit === c.total && c.stars.some((s) => !before[s.id])) }; // heute vollständig geworden
 }

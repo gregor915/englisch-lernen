@@ -48,8 +48,10 @@ export function skyStrip(ctx) {
 export function skyGain(ctx, before) {
   const g = gained(before, ctx.state, ctx.content);
   if (!g.ids.size) return null;
+  const shown = [...g.whole, ...g.figures.filter((c) => !g.whole.some((w) => w.id === c.id))].slice(0, 2), done = (c) => g.whole.some((w) => w.id === c.id);
   const parts = [g.fresh && `${g.fresh} ${g.fresh === 1 ? "neuer Stern" : "neue Sterne"}`, g.brighter && `${g.brighter} ${g.brighter === 1 ? "leuchtet" : "leuchten"} heller`].filter(Boolean);
   return h("a", { class: "night sky-gain", href: "#himmel" },
-    h("div", { class: "strip-row" }, g.figures.slice(0, 2).map((c) => h("div", { class: "sky-spot" }, figure(c, { fresh: g.ids }), h("strong", {}, c.title), h("span", { class: "small" }, `${c.lit} von ${c.total}`)))),
-    h("p", { class: "big-line" }, parts.join(", ")));
+    h("div", { class: "strip-row" }, shown.map((c) => h("div", { class: `sky-spot${done(c) ? " whole just" : ""}` }, figure(c, { fresh: g.ids }), h("strong", {}, c.title), h("span", { class: "small" }, `${c.lit} von ${c.total}`)))),
+    h("p", { class: "big-line" }, parts.join(", ")),
+    g.whole.map((c) => h("p", { class: "whole-line" }, `Das Sternbild „${c.title}“ ist vollständig.`)));
 }
