@@ -80,8 +80,8 @@ export function runTalk(view, ctx, { scene, stage = 1, onDone, onQuit, record = 
       if (code === "not-allowed" || code === "unsupported") typing.show();
     },
   });
-  const tip = h("button", { class: "btn", type: "button", onClick: () => { abortListening(); showHelp(); } }, icon("help"), "Hilfe");
-  const again = h("button", { class: "btn", type: "button", onClick: () => { abortListening(); sayThenListen(line); } }, icon("speaker"), "Nochmal");
+  const tip = h("button", { class: "btn", type: "button", onClick: () => { if (talk.node.end) return; abortListening(); showHelp(); } }, icon("help"), "Hilfe");
+  const again = h("button", { class: "btn", type: "button", onClick: () => { if (talk.node.end) return; abortListening(); sayThenListen(line); } }, icon("speaker"), "Nochmal");
 
   let line = null, spoken = 0; // `spoken` zählt mit: Nur wer zuletzt gesprochen hat, darf danach das Mikrofon öffnen.
   const sayThenListen = async (l) => { const mine = ++spoken; await say(l); if (mine === spoken) listenNow(); };

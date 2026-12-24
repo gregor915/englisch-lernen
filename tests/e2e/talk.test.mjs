@@ -130,3 +130,15 @@ test("Nochmal oder Hilfe, während die Figur spricht: Das Mikrofon geht nicht da
     assert.equal(await page.getByText("Lass dir Zeit.").count(), 0, "wer die Vorschläge liest, startet das Mikrofon selbst");
   } finally { await browser.close(); }
 });
+
+test("Am letzten Satz führt jeder Tipp zur Auswertung, nie in eine Sackgasse", async () => {
+  const scene = SCENES[0];
+  const { browser, page } = await openApp({ state: onboarded(), speech: script(scene, 1), hash: `#gespraeche/${scene.id}` });
+  try {
+    await page.route("**/audio/*", (r) => r.abort()); await page.evaluate(() => { window.__speakMs = 250; });
+    await button(page, "Gespräch beginnen").click();
+    await page.locator(".talk.ending").waitFor({ timeout: 20000 });
+    await page.evaluate(() => { for (const b of document.querySelectorAll(".talk-bar .btn")) b.click(); });
+    await page.getByRole("heading", { name: "Ziel erreicht" }).waitFor({ timeout: 5000 });
+  } finally { await browser.close(); }
+});
