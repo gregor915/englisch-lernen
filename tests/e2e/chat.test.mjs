@@ -178,3 +178,13 @@ test("kein seitliches Scrollen auf der Claude-Seite bei 360 px", async () => {
     }
   } finally { await browser.close(); }
 });
+
+test("Von der Übersicht der Claude-Seite führt ein Knopf zurück in die App", async () => {
+  const { browser, page } = await openPartner({ hash: "#start-l1" });
+  try {
+    assert.equal(await page.getByRole("link", { name: "Zurück zur App" }).getAttribute("href"), "https://gregor915.github.io/englisch-lernen/");
+    assert.equal(await page.getByRole("link", { name: "Zur App", exact: true }).getAttribute("href"), "https://gregor915.github.io/englisch-lernen/");
+    await page.getByRole("link", { name: /Lily/ }).click();
+    await page.getByRole("link", { name: "Zur Übersicht" }).click(); await page.getByText("Mit wem möchtest du heute reden?").waitFor();
+  } finally { await browser.close(); }
+});

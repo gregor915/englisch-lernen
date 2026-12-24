@@ -13,6 +13,7 @@ export function renderOnboarding(view, ctx) {
   ctx.setHeader("Willkommen");
   let step = 0;
   const finish = () => { ctx.state.settings.onboarded = true; ctx.save(); go("#heute"); };
+  const back = () => { step--; draw(); window.scrollTo(0, 0); };
   const next = () => { step++; draw(); window.scrollTo(0, 0); };
 
   const steps = [
@@ -64,7 +65,7 @@ export function renderOnboarding(view, ctx) {
     setChildren(view,
       h("div", { class: "steps", "aria-label": `Schritt ${step + 1} von ${steps.length}` },
         steps.map((_, i) => h("span", { class: "step" + (i <= step ? " on" : "") }))),
-      h("div", { class: "step-body" }, steps[step]()),
+      h("div", { class: "step-body" }, steps[step](), step > 0 && h("button", { class: "btn quiet", type: "button", onClick: back }, "Zurück")),
     );
   };
   draw();

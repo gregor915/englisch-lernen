@@ -1,3 +1,4 @@
+import { defaultState } from "../../js/storage.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -123,5 +124,26 @@ test("App in zwei Tabs: nichts wird überschrieben", async () => {
     await page.getByText("Ziel diese Woche: 6 Übungstage.").waitFor();
     await page.getByRole("link", { name: "Einstellungen" }).click(); await page.getByRole("group", { name: "Sprechtempo" }).getByRole("button", { name: "normal" }).click();
     const s = (await readState(page)).settings; assert.equal(s.weeklyGoal, 6); assert.equal(s.voiceRate, "normal");
+  } finally { await browser.close(); }
+});
+
+test("Ersteinrichtung: Ab dem zweiten Schritt geht es auch zurück", async () => {
+  const { browser, page } = await openApp({ state: defaultState() });
+  const button = (name) => page.getByRole("button", { name, exact: true });
+  try {
+    await button("Weiter").waitFor(); assert.equal(await button("Zurück").count(), 0);
+    await button("Weiter").click(); await page.getByLabel("Schritt 2 von 5").waitFor();
+    await button("Zurück").click(); await page.getByLabel("Schritt 1 von 5").waitFor();
+  } finally { await browser.close(); }
+});
+
+test("Im Prüfgespräch gibt es immer einen Ausgang", async () => {
+  const s = onboarded(); s.practiceDays = Array.from({ length: 25 }, (_, i) => `2026-01-${String(i + 1).padStart(2, "0")}`);
+  const { browser, page } = await openApp({ state: s, hash: "#pruefung" });
+  try {
+    await page.getByRole("button", { name: /beginnen|starten/i }).click();
+    await page.getByRole("button", { name: "Gespräch abbrechen" }).click();
+    await page.getByRole("button", { name: "Abbrechen", exact: true }).click();
+    await page.getByRole("button", { name: "Gespräch abbrechen" }).waitFor({ state: "detached" });
   } finally { await browser.close(); }
 });

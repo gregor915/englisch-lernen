@@ -21,6 +21,7 @@ export function renderStart(view, ctx, { level }) {
     h("div", { class: "deep" }, h("h2", {}, "Mit wem möchtest du heute reden?"),
     h("div", { class: "nav-list" }, Object.values(ctx.content.personas).filter((p) => !p.sceneOnly).map((p) => navRow({ href: partnerHash("plaudern", p.id, level), title: p.name, sub: p.roleDe, art: portrait(p.id) }))),
     h("a", { class: "btn big", href: partnerHash("sagen", "", level) }, "Wie sag ich …?"),
+    ctx.backButton("Zurück zur App", "btn big"),
     h("p", { class: "muted small" }, "Die Gespräche laufen über dein eigenes Claude-Konto. Ein kostenloses reicht. Alle Rollenspiele findest du in der App.")));
 }
 

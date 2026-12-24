@@ -27,12 +27,12 @@ const ctx = {
     const { phrases, words } = ctx.parcel;
     const n = phrases.length + words.length;
     const href = isEmptyParcel(ctx.parcel) ? APP_URL : parcelLink(ctx.parcel);
-    for (const b of [...buttons, parcelEl]) b.setAttribute("href", href);
+    for (const b of [...buttons, parcelEl, ...(document.body.dataset.route === "start" ? [backEl] : [])]) b.setAttribute("href", href);
     parcelEl.textContent = n ? `${n} gemerkt: in die App übernehmen` : "";
     parcelEl.hidden = !n;
   },
-  backButton(label) {
-    const link = h("a", { class: "btn primary big", target: "_blank", rel: "noopener", onClick: taken }, label);
+  backButton(label, cls = "btn primary big") {
+    const link = h("a", { class: cls, target: "_blank", rel: "noopener", onClick: taken }, label);
     buttons.push(link);
     queueMicrotask(ctx.changed);
     return link;
@@ -44,6 +44,7 @@ function taken() {
   setTimeout(() => { Object.assign(ctx.parcel, emptyParcel()); parcelEl.hidden = true; }, 0);
 }
 parcelEl.addEventListener("click", taken);
+backEl.addEventListener("click", () => { if (document.body.dataset.route === "start") taken(); });
 
 const VIEWS = {
   start: renderStart, sagen: renderHowTo, saetze: renderPhrases, erklaeren: renderExplain, uebungen: renderExercises,
@@ -60,7 +61,11 @@ function render() {
   stopSpeaking();
   document.body.dataset.route = route.kind;
   document.body.dataset.area = { erklaeren: "grammar", uebungen: "grammar", start: "heute" }[route.kind] ?? "speak";
-  backEl.hidden = route.kind === "start";
+  // Der Pfeil oben links: aus einem Gespräch zur Übersicht, von der Übersicht zurück in die App.
+  const top = route.kind === "start";
+  backEl.hidden = false;
+  backEl.setAttribute("aria-label", top ? "Zur App" : "Zur Übersicht");
+  backEl.toggleAttribute("target", top); if (top) backEl.setAttribute("target", "_blank"); else backEl.setAttribute("href", "#start-l1");
   view.replaceChildren();
   VIEWS[route.kind](view, ctx, route);
   ctx.changed();
