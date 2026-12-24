@@ -81,3 +81,35 @@ test("Verlassen mitten in der Aufnahme schaltet das Mikrofon aus", async () => {
     await page.waitForFunction(() => window.__mics[0].readyState === "ended");
   } finally { await browser.close(); }
 });
+
+test("Verrauschtes Zimmer, Mikrofon läuft langsam an: Der Satz kommt trotzdem bald zurück", async () => {
+  const { browser, page } = await open("#sprechen/geschichte/s01");
+  try {
+    await page.evaluate((b64) => { navigator.mediaDevices.getUserMedia = async () => {
+      const a = new AudioContext(), out = a.createMediaStreamDestination(), s = a.createBufferSource(), n = a.createBufferSource(), g = a.createGain();
+      s.buffer = await a.decodeAudioData(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)).buffer);
+      n.buffer = a.createBuffer(1, a.sampleRate * 20, a.sampleRate); const x = n.buffer.getChannelData(0); for (let i = 0, y = 0; i < x.length; i++) { y = 0.9 * y + 0.1 * (Math.random() * 2 - 1); x[i] = y * 0.07; }
+      g.gain.setValueAtTime(0.001, 0); g.gain.setValueAtTime(0.001, a.currentTime + 0.15); g.gain.linearRampToValueAtTime(1, a.currentTime + 0.4);
+      s.connect(g); n.connect(g); g.connect(out); n.start(); s.start(a.currentTime + 1); return out.stream;
+    }; }, says("This is Muffin."));
+    await speakNow(page); await page.locator(".mic.metered").waitFor();
+    await page.waitForFunction(() => Number(document.querySelector(".mic").style.getPropertyValue("--loud")) > 0.3);
+    await page.getByText(/^(Klingt richtig\.|Gut zu verstehen\.)$/).waitFor({ timeout: 7000 });
+  } finally { await browser.close(); }
+});
+
+test("Stummes Mikrofon: klare Meldung, danach hört die Spracherkennung zu", async () => {
+  const { browser, page } = await open("#sprechen/geschichte/s01", { mic: [null, null], speech: [["this is muffin"]] });
+  try {
+    for (let i = 0; i < 2; i++) { await speakNow(page); await page.getByText("Ich höre zu …").waitFor(); await page.getByRole("button", { name: "Sprechen" }).waitFor({ timeout: 9000 }); await page.getByText("Vom Mikrofon kommt kein Ton").waitFor(); }
+    await speakNow(page); await page.getByText(/^(Richtig\.|Das kannst du schon\.)$/).waitFor();
+  } finally { await browser.close(); }
+});
+
+test("Bricht der Browser das Zuhören ab, steht es da", async () => {
+  const { browser, page } = await open("#sprechen/geschichte/s01", { state: onboarded(), speech: [{ error: "aborted" }, { error: "aborted" }, { error: "aborted" }, ["this is muffin"]], ready: false });
+  try {
+    await speakNow(page); await page.getByText("Das Mikrofon ist kurz abgebrochen").waitFor();
+    await speakNow(page); await page.getByText(/^(Richtig\.|Das kannst du schon\.)$/).waitFor(); // zweiter Versuch im Hintergrund
+  } finally { await browser.close(); }
+});

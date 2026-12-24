@@ -83,3 +83,26 @@ test("Denkpause: Kommt nichts mehr, zählt der erste Teil; ein Tipp beendet sofo
   n = 0; fake((r) => { if (!n++) setTimeout(() => { r.onresult({ resultIndex: 0, results: [res("I would like")] }); r.onend(); }); });
   const q = listen({ more: () => true }); setTimeout(abortListening, 30); await assert.rejects(q, (e) => e.code === "aborted");
 });
+
+test("Bricht der Browser in der Denkpause ab, bleibt das schon Gesagte erhalten", async () => {
+  let n = 0;
+  fake((r) => setTimeout(() => { if (n++) { r.onerror({ error: "aborted" }); r.onend(); return; } r.onresult({ resultIndex: 0, results: [res("I would like to")] }); r.onend(); }));
+  assert.deepEqual(await listen({ more: () => true }), ["I would like to"]);
+});
+test("Bricht der Browser sofort ab, hört die App noch einmal hin und meldet es sonst", async () => {
+  let n = 0;
+  fake((r) => setTimeout(() => { if (n++) { r.onresult({ resultIndex: 0, results: [res("hello")] }); r.onend(); return; } r.onerror({ error: "aborted" }); r.onend(); }));
+  assert.deepEqual(await listen(), ["hello"]); assert.equal(n, 2);
+  const log = fake((r) => setTimeout(() => { r.onerror({ error: "aborted" }); r.onend(); }));
+  await assert.rejects(listen(), (e) => e.code === "interrupted"); assert.equal(log.filter((x) => x === "start").length, 2);
+});
+test("Abbrechen in der kurzen Pause vor dem zweiten Versuch gilt", async () => {
+  const log = fake((r) => setTimeout(() => { r.onerror({ error: "aborted" }); r.onend(); }));
+  const p = listen(); setTimeout(abortListening, 60); await assert.rejects(p, (e) => e.code === "aborted"); assert.equal(log.filter((x) => x === "start").length, 1);
+});
+test("Stimme gehört, aber keine Wörter: eigene Meldung; Fehler nach Gesagtem verwirft nichts", async () => {
+  fake((r) => setTimeout(() => { r.onspeechstart(); r.onend(); }));
+  await assert.rejects(listen(), (e) => e.code === "unclear");
+  fake((r) => setTimeout(() => { r.onresult({ resultIndex: 0, results: [res("good morning", false)] }); r.onerror({ error: "network" }); r.onend(); }));
+  assert.deepEqual(await listen(), ["good morning"]);
+});

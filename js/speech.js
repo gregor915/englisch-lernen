@@ -18,25 +18,45 @@ export function recognitionAvailable() {
   return !!Recognition();
 }
 
-const ERROR_CODES = { "not-allowed": "not-allowed", "service-not-allowed": "not-allowed", "audio-capture": "not-allowed", "no-speech": "no-speech", network: "network", aborted: "aborted" };
+const ERROR_CODES = { "not-allowed": "not-allowed", "service-not-allowed": "not-allowed", "audio-capture": "not-allowed", "no-speech": "no-speech", network: "network", aborted: "interrupted" }; // „interrupted“: vom Browser abgebrochen, „aborted“: von uns
 
 const MAX_LISTEN = 15000; // danach selbst beenden
 const PATIENCE = 5000; // so lange wartet das Mikrofon nach einem halben Satz auf den Rest
 const GRACE = 2500; // so lange darf die Erkennung zum Auswerten brauchen
+const AFTER_SPEECH = 3000; // so lange nach dem letzten Wort muss sie von selbst fertig sein
+const DEAD = 4000; // springt sie bis dahin nicht an, hängt sie
 
 // `more(text)`: Klingt das Gehörte unfertig? Dann hört die App nach einer Denkpause noch einmal hin. Die Erkennung selbst
 // hört auf Android schon nach kurzer Stille auf.
 export async function listen({ lang = "en-US", onPartial, max = MAX_LISTEN, more, parts = 3 } = {}) {
   const until = Date.now() + max;
-  let said = null, stopped = false;
+  let said = null, stopped = false, retried = false;
   const join = (alts) => (said ? alts.map((x) => joinText(said[0], x)) : alts);
   for (let part = 1; ; part++) {
     const left = said ? Math.min(PATIENCE, until - Date.now()) : max;
     try { said = join(await listenOnce({ lang, max: left, onPartial: onPartial && ((text) => onPartial(join([text])[0])), onStop: () => { stopped = true; } })); }
-    catch (err) { if (!said || err.code === "aborted") throw err; return said; }
+    catch (err) {
+      if (err.code === "aborted") throw err;
+      if (said) return said;
+      if (err.code !== "interrupted" || retried || stopped) throw err;
+      retried = true; part--; // war das Mikrofon noch belegt? Kurz warten und noch einmal
+      await breather(() => { stopped = true; });
+      if (stopped) throw new SpeechError("no-speech");
+      continue;
+    }
     if (stopped || part >= parts || until - Date.now() < 1500 || !more?.(said[0])) return said;
     onPartial?.(said[0]);
   }
+}
+
+// Kurze Pause, in der Beenden und Abbrechen weiter gelten
+function breather(onStop) {
+  return new Promise((resolve, reject) => {
+    const wait = setTimeout(() => { if (current === gap) current = null; resolve(); }, 250);
+    const end = (fn) => { clearTimeout(wait); if (current === gap) current = null; fn(); };
+    const gap = { stop: () => { onStop(); end(resolve); }, abort: () => end(() => reject(new SpeechError("aborted"))) };
+    current = gap;
+  });
 }
 
 function listenOnce({ lang, onPartial, max, onStop }) {
@@ -48,9 +68,9 @@ function listenOnce({ lang, onPartial, max, onStop }) {
     let segments = []; // Endergebnisse, je Abschnitt eine Liste von Alternativen
     let partial = "";
     let settled = false;
-    let timer = null;
+    let timer = null, dead = null, voiced = false;
 
-    const finish = (fn) => { if (settled) return; settled = true; clearTimeout(timer); if (current === session) current = null; fn(); };
+    const finish = (fn) => { if (settled) return; settled = true; clearTimeout(timer); clearTimeout(dead); if (current === session) current = null; fn(); };
     const heard = () => {
       if (segments.length) {
         const rest = segments.slice(1).map((s) => s[0]);
@@ -58,7 +78,7 @@ function listenOnce({ lang, onPartial, max, onStop }) {
       }
       return partial.trim() ? [partial.trim()] : null;
     };
-    const conclude = () => { const alts = heard(); finish(() => (alts ? resolve(alts) : reject(new SpeechError("no-speech")))); };
+    const conclude = () => { const alts = heard(); finish(() => (alts ? resolve(alts) : reject(new SpeechError(voiced ? "unclear" : "no-speech")))); };
     // Manche Geräte melden das Ende nie: nach kurzer Frist selbst abschließen.
     const stop = () => {
       if (settled) return;
@@ -73,6 +93,9 @@ function listenOnce({ lang, onPartial, max, onStop }) {
     rec.interimResults = true;
     rec.maxAlternatives = 5;
     rec.continuous = false;
+    rec.onstart = rec.onaudiostart = () => clearTimeout(dead);
+    rec.onspeechstart = () => { voiced = true; onPartial?.(""); };
+    rec.onspeechend = () => { if (settled) return; clearTimeout(timer); timer = setTimeout(stop, AFTER_SPEECH); };
     rec.onresult = (event) => {
       const finals = [];
       for (const result of Array.from(event.results)) {
@@ -84,12 +107,15 @@ function listenOnce({ lang, onPartial, max, onStop }) {
       if (finals.length) segments = finals;
     };
     rec.onerror = (event) => {
-      if (event.error === "no-speech" && heard()) return;
+      if (heard()) { conclude(); return; } // was ankam, zählt
+      if (event.error === "no-speech" && voiced) { conclude(); return; }
       finish(() => reject(new SpeechError(ERROR_CODES[event.error] ?? "other")));
     };
     rec.onend = conclude;
     current = session;
     timer = setTimeout(stop, max);
+    // Nur wenn das Mikrofon schon erlaubt ist, sonst wartet vielleicht noch die Frage des Browsers.
+    globalThis.navigator?.permissions?.query?.({ name: "microphone" }).then((p) => { if (p.state === "granted" && !settled) dead = setTimeout(() => { finish(() => reject(new SpeechError("interrupted"))); quiet(() => rec.abort()); }, DEAD); }, () => {});
     try { rec.start(); } catch { finish(() => reject(new SpeechError("other"))); }
   });
 }
@@ -222,6 +248,9 @@ const MESSAGES = {
   "not-allowed-installed": "Das Mikrofon ist noch gesperrt. Halte das Symbol der App auf dem Startbildschirm gedrückt, tippe auf „App-Info“, dann „Berechtigungen“, und erlaube das Mikrofon. Tippen geht auch.",
   "no-speech": "Ich habe nichts gehört. Tippe nochmal auf Sprechen.",
   network: "Für die Spracherkennung braucht das Handy Internet. Bitte prüfe die Verbindung.",
+  unclear: "Ich habe dich gehört, aber keine Wörter erkannt. Sprich etwas lauter und näher am Mikrofon.",
+  silent: "Vom Mikrofon kommt kein Ton. Ist es stumm, oder benutzt es gerade eine andere App?",
+  interrupted: "Das Mikrofon ist kurz abgebrochen. Tippe nochmal auf Sprechen.",
   aborted: "Das Zuhören wurde abgebrochen. Tippe nochmal auf Sprechen.",
   other: "Das hat nicht geklappt. Tippe nochmal auf Sprechen.",
 };

@@ -11,9 +11,11 @@ export const canAssess = (state) => wantsSounds(state) && soundsReady();
 // Für ganze Sätze: längere Denkpausen erlaubt als bei kurzen Wortgruppen.
 export function ownMic(text) {
   const words = text.split(/\s+/).length;
-  return { slowStart: true, stop: stopRecording, listen: ({ onReady } = {}) => record({ onReady, quiet: words > 4 ? 1.2 : 0.8, max: 4 + words * 1.1 }) };
+  return { slowStart: true, stop: stopRecording, listen: ({ onReady, onLevel } = {}) => record({ onReady, onLevel, quiet: words > 4 ? 1.2 : 0.8, max: 4 + words * 1.1 }) };
 }
 export { assessText };
+// Hängt das Auswerten, geht es trotzdem weiter.
+export const inTime = (job, ms = 20000) => Promise.race([job, new Promise((_, reject) => { setTimeout(() => reject(new Error("zu langsam")), ms); })]);
 
 // Der Satz, Wort für Wort: grün, einzelne Buchstaben markiert, oder nicht angekommen.
 export function marks(text, words) {

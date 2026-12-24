@@ -16,8 +16,8 @@ import { AREA_TITLES, LEVEL_NAMES, hintFor, levelOf, recordOutcome, strictness }
 import { FREE, judge, tellGoal } from "../judge.js";
 import { comeBack } from "../items.js";
 import { askDifficulty, stepBar, STEP_TEXT } from "./difficulty.js";
-import { listen, speak, stopListening, stopSpeaking, rateFor, speechErrorMessage, preload } from "../speech.js";
-import { assessText, canAssess, marks, notes, ownMic, wantsSounds, warmUp } from "./pronounce.js";
+import { listen, recognitionAvailable, speak, stopListening, stopSpeaking, rateFor, speechErrorMessage, preload } from "../speech.js";
+import { assessText, canAssess, inTime, marks, notes, ownMic, wantsSounds, warmUp } from "./pronounce.js";
 import { cancelRecording } from "../sounds/recorder.js";
 import { noteSlips } from "../sounds/pick.js";
 
@@ -75,7 +75,7 @@ export function runExercises(view, list, { ctx, title, label = title, back = "#h
     let done = false;
     let helped = false; // mit Hilfe zählt es nur halb
     // Steht der Satz fest, prüft die App die Aussprache selbst: beim Nachsprechen sofort, sonst nach der Lösung.
-    let deaf = false, busy = false;
+    let deaf = false, busy = false, misses = 0;
     const sounded = item.en && item.kind !== "tell";
     const bySound = () => sounded && !deaf && (done || item.kind === "repeat") && canAssess(state);
 
@@ -194,9 +194,12 @@ export function runExercises(view, list, { ctx, title, label = title, back = "#h
       if (!alive || busy) return;
       busy = true; mic.disabled = true;
       setFeedback("info", h("p", {}, "Ich höre genau hin …"));
-      const res = await assessText(sound, item.en).catch(() => null);
+      let failed = false;
+      const res = await inTime(assessText(sound, item.en)).catch(() => { failed = true; return null; });
       busy = false; mic.disabled = false;
       if (!alive || !root.isConnected) return;
+      misses = 0;
+      if (failed) { deaf = true; setFeedback("info", h("p", {}, "Das Auswerten hat nicht geklappt. Sprich noch einmal, dann höre ich auf die Wörter.")); return; }
       if (!res) { deaf = true; setFeedback("info", h("p", {}, "Diesen Satz kann ich nicht Laut für Laut prüfen. Sprich ihn noch einmal, dann höre ich auf die Wörter.")); return; }
       recordSpoken(state, ctx.today()); summary.spoken++;
       const again = h("button", { class: "btn", type: "button", onClick: () => { cancelRecording(); say(item.en); } }, icon("speaker"), "Vergleichen");
@@ -238,6 +241,7 @@ export function runExercises(view, list, { ctx, title, label = title, back = "#h
       onError: (code) => {
         if (!alive) return;
         light("");
+        if (bySound() && code !== "not-allowed" && ++misses >= 2 && recognitionAvailable()) deaf = true; // zweimal nichts: das andere Ohr probieren
         setFeedback("info", h("p", {}, speechErrorMessage(code)));
         if (code === "not-allowed" || code === "unsupported") typing.show();
       },

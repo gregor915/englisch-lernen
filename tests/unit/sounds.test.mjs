@@ -61,3 +61,20 @@ test("Gemischte Runde: erst was nicht geklappt hat, dann Neues aus verschiedenen
   assert.deepEqual(mixedSounds(content, {}, {}, 4).map((s) => s.unit), ["a", "b", "c", "a"]);
   assert.equal(mixedSounds(content, { a0: true, b4: false }, {}, 6)[0].en, "b4"); assert.equal(mixedSounds(content, { a0: true, b4: false }, {}, 6).at(-1).en, "a0");
 });
+// Ein Mikrofon, das leise anläuft, und ein Zimmer, das rauscht
+const room = (level, seed = 1) => { let s = seed; return () => Float32Array.from({ length: 1280 }, () => { s = (s * 16807) % 2147483647; return level * (s / 1073741823 - 1) * 1.7; }); };
+test("Leiser Anlauf und Rauschen: Das Ende wird trotzdem bald erkannt", () => {
+  const ear = endpointer({ quiet: 1.2, max: 12 }), noise = room(0.02); let out, n = 0;
+  for (const k of [0.002, 0.01, 0.1]) ear.push(noise().map((v) => v * k));
+  for (let i = 0; i < 8; i++) ear.push(noise());
+  for (let i = 0; i < 20; i++) ear.push(tone(i % 6 === 5 ? 0.03 : 0.2));
+  while (n++ < 60 && (out = ear.push(noise())) !== "end"); assert.equal(out, "end"); assert.ok(n * 0.08 < 1.8, `${n * 0.08} s`); assert.ok(ear.result().length > 20 * 1280);
+});
+test("Kurzes Wort ist kein Klicken; nach einem Klicken bleibt volle Geduld", () => {
+  assert.equal(run(endpointer(), [10, 0.002], [2, 0.2], [12, 0.002]), "end");
+  const ear = endpointer(); run(ear, [60, 0.002], [1, 0.3], [12, 0.002]); assert.equal(run(ear, [20, 0.002]), "wait"); assert.equal(run(ear, [6, 0.2], [12, 0.002]), "end");
+});
+test("Undeutlicher Anfang: Ton geht trotzdem zur Auswertung; toter Eingang wird erkannt", () => {
+  const ear = endpointer(); assert.equal(run(ear, [30, 0.0008], [10, 0.0035], [80, 0.0008]), "silence"); assert.ok(ear.result().length > 1280);
+  const dead = endpointer(); run(dead, [90, 0]); assert.equal(dead.result(), null); assert.equal(dead.dead(), true);
+});

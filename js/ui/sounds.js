@@ -9,6 +9,7 @@ import { confirmDialog } from "./modal.js";
 import { speak, stopSpeaking, rateFor, speechErrorMessage, preload } from "../speech.js";
 import { record, stopRecording, cancelRecording, recordingAvailable } from "../sounds/recorder.js";
 import { check, prepare } from "../sounds/index.js";
+import { inTime } from "./pronounce.js";
 import { mixedSounds, settleSlips, soundsOf } from "../sounds/pick.js";
 import { SOUND_HELP } from "../../data/sound-help.js";
 import { recordSpoken } from "../progress.js";
@@ -73,7 +74,7 @@ export function renderSounds(view, ctx, unit) {
         busy = true; mic.disabled = true;
         tell("info", h("p", {}, "Ich höre genau hin …"));
         let res;
-        try { res = await check(sound, item); } catch { res = null; }
+        try { res = await inTime(check(sound, item)); } catch { res = null; }
         if (!alive || !sentence.isConnected) return;
         busy = false; mic.disabled = false;
         if (!res) { tell("info", h("p", {}, "Das Auswerten hat nicht geklappt. Versuch es noch einmal.")); next.hidden = false; return; }
