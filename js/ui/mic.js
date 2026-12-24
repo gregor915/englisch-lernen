@@ -1,8 +1,9 @@
 import { h, icon } from "./dom.js";
 import { listen, stopListening, stopSpeaking } from "../speech.js";
+import { brokeOff } from "../match.js";
 
 // Der große Mikrofon-Knopf. Ruft onResult(alternativen) oder onError(code).
-export function micButton({ onResult, onError, onPartial, onListening, lang = "en-US", label = "Sprechen", max }) {
+export function micButton({ onResult, onError, onPartial, onListening, lang = "en-US", label = "Sprechen", max, parts, more = lang === "en-US" ? (text) => brokeOff(text) : undefined, source = { listen, stop: stopListening } }) {
   const text = h("span", { class: "mic-label" }, label);
   const btn = h("button", { type: "button", class: "mic", "aria-pressed": "false" }, h("span", { class: "mic-circle" }, h("span", { class: "mic-ring", "aria-hidden": "true" }), icon("mic"), h("span", { class: "mic-wave", "aria-hidden": "true" }, [0, 1, 2, 3, 4].map(() => h("i")))), text);
   let listening = false;
@@ -20,7 +21,7 @@ export function micButton({ onResult, onError, onPartial, onListening, lang = "e
     stopSpeaking();
     show(true);
     try {
-      const alternatives = await listen({ lang, max, onPartial: (heard) => { pulse(); onPartial?.(heard); } });
+      const alternatives = await source.listen({ lang, max, parts, more, onPartial: (heard) => { pulse(); onPartial?.(heard); } });
       show(false);
       onResult?.(alternatives);
     } catch (err) {
@@ -28,7 +29,7 @@ export function micButton({ onResult, onError, onPartial, onListening, lang = "e
       if (err.code !== "aborted") onError?.(err.code ?? "other");
     }
   };
-  btn.addEventListener("click", () => (listening ? stopListening() : start())); // zweiter Tipp: fertig gesprochen
+  btn.addEventListener("click", () => (listening ? source.stop() : start())); // zweiter Tipp: fertig gesprochen
   btn.start = start; // im Gespräch geht das Mikrofon von selbst auf
   return btn;
 }

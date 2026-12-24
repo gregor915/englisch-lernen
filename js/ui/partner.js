@@ -33,6 +33,7 @@ export function showPartner(view, ctx, { personaId, roleplay, back, after }) {
       onClick: () => { if (roleplay) { state.roleplays[roleplay.id] = ctx.today(); ctx.save(); } },
     }),
     h("p", { class: "muted small" }, "Das Gespräch öffnet sich bei Claude. Beim ersten Mal meldest du dich dort mit deinem kostenlosen Claude-Konto an und tippst auf „Erlauben“. Danach geht es immer direkt los."),
+    h("details", { class: "small" }, h("summary", {}, "Es öffnet sich die Claude-App statt Chrome?"), h("p", {}, "Dort ist das Mikrofon gesperrt. Halte den Knopf oben etwas länger gedrückt und wähle „In neuem Tab öffnen“ oder „In Chrome öffnen“.")),
     after,
     h("a", { class: "btn quiet", href: "#frei" }, "Lieber reden wie am Telefon?"));
 }

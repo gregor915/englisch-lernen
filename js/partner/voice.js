@@ -1,25 +1,25 @@
-// Eingabe auf der Claude-Seite: Mikrofon, wo es erlaubt ist, sonst die Tastatur mit ihrem eigenen Mikrofon.
+// Eingabe auf der Claude-Seite: das eigene Mikrofon der Seite. Ist es gesperrt, steht da, wie es angeht; tippen geht immer.
 import { h, icon, setChildren } from "../ui/dom.js";
 import { micButton } from "../ui/mic.js";
 import { typeBox } from "../ui/typing.js";
 import { recognitionAvailable, speak, speechErrorMessage, stopSpeaking, voice } from "../speech.js";
 
-const KEYBOARD = "Tippe in das Feld und dann auf das kleine Mikrofon deiner Tastatur. So kannst du auch hier sprechen.";
-let blocked = false; // gilt, bis die Seite neu geladen wird
+const IN_APP = "In der Claude-App ist das Mikrofon für diese Seite gesperrt. Geh zurück zur Englisch-App, halte dort den Knopf zum Gespräch gedrückt und öffne es in Chrome. Bis dahin kannst du tippen.";
+const inApp = () => !recognitionAvailable() || /; wv\)/.test(navigator.userAgent); // eingebettetes Fenster statt Chrome
 
 export function voiceInput({ id, label, button, lang = "en-US", open = false, onText, onError, onListening, onPartial }) {
   const typing = typeBox({ id, label, button, open, canSubmit: () => !mic.dataset.busy, onSubmit: onText });
-  const useKeyboard = () => { blocked = true; mic.hidden = true; typing.show(); };
   const mic = micButton({
     lang, onListening, onPartial,
     onResult: (alternatives) => onText(alternatives[0]),
     onError: (code) => {
       if (code !== "not-allowed" && code !== "unsupported") { onError(speechErrorMessage(code)); return; }
-      useKeyboard();
-      onError(KEYBOARD);
+      typing.show();
+      mic.hidden = inApp(); // in Chrome bleibt der Knopf: Nach dem Erlauben geht es gleich weiter
+      onError(inApp() ? IN_APP : speechErrorMessage(code));
     },
   });
-  if (blocked || !recognitionAvailable()) { useKeyboard(); queueMicrotask(() => onError(KEYBOARD)); }
+  if (!recognitionAvailable()) { mic.hidden = true; typing.show(); queueMicrotask(() => onError(IN_APP)); }
   const busy = (on) => { mic.disabled = on; if (on) mic.dataset.busy = "1"; else delete mic.dataset.busy; };
   return { mic, form: typing.form, toggle: typing.toggle, busy };
 }

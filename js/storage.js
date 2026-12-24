@@ -28,6 +28,7 @@ export function defaultState() {
     extraExercises: {},
     stories: {},
     pronunciation: {},
+    sounds: {}, // Ausspracheprüfung: Wortgruppe → zuletzt richtig?
     roleplays: {},
     parcels: [],
     level: emptyLevel(),

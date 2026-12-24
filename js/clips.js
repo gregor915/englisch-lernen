@@ -41,7 +41,7 @@ export function spokenTexts(content) {
     ...content.phrases.map((p) => p.en), ...content.missions.map((m) => m.en), ...content.words.flatMap((w) => [w.en, w.ex]),
     ...content.stories.flatMap((s) => s.sentences.map((x) => x.en)), ...content.pronunciation.flatMap((u) => u.items.map((x) => x.en)),
     ...content.lessons.flatMap((l) => [...l.examples.map((e) => e.en), ...l.exercises.flatMap((e) => (e.type === "choice" ? [solvedSentence(e)] : [e.en, e.from, e.questionEn]))]),
-    ...[...VARIATIONS.values()].map((v) => v.en), ...content.forms.map((f) => f.en),
+    ...[...VARIATIONS.values()].map((v) => v.en), ...content.forms.map((f) => f.en), ...content.sounds.map((s) => s.en),
   ].map((text) => ({ text }));
   const talks = [...content.scenes.flatMap((s) => s.stages.map((x) => ({ persona: s.persona, keys: x.keys, talk: x.talk }))), ...content.checks.map((c) => ({ ...c, keys: [] }))];
   const played = talks.flatMap(({ persona, keys, talk }) => [

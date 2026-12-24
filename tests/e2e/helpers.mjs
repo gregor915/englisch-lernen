@@ -10,7 +10,7 @@ import { buildPartner } from "../../tools/build-partner.mjs";
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require("playwright");
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".webmanifest": "application/manifest+json", ".png": "image/png", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".svg": "image/svg+xml" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".webmanifest": "application/manifest+json", ".png": "image/png", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".svg": "image/svg+xml", ".wasm": "application/wasm" };
 
 let server = null;
 let baseUrl = "";
@@ -88,9 +88,10 @@ export const openApp = ({ state, speech = [], hash = "", viewport, calm } = {}) 
 // Die Claude-Seite, wie sie auf claude.ai läuft. `ai`: Antworten der Reihe nach, { __error } für Fehler; null = nicht angemeldet.
 let built = null;
 // `tts`: Claude-Stimme, wie nur das Konto der Seite sie bekommt; Zeichenkette = Fehlercode.
-export async function openPartner({ hash = "", speech = [], ai = [], viewport, tts = null } = {}) {
+export async function openPartner({ hash = "", speech = [], ai = [], viewport, tts = null, noMic = false } = {}) {
   await (built ??= buildPartner());
-  return openPage({ speech, viewport, path: `dist/partner.html${hash}`, arg: { ai, tts }, init: ({ ai, tts }) => {
+  return openPage({ speech, viewport, path: `dist/partner.html${hash}`, arg: { ai, tts, noMic }, init: ({ ai, tts, noMic }) => {
+    if (noMic) { delete window.SpeechRecognition; delete window.webkitSpeechRecognition; }
     window.__calls = [];
     const json = async (input, options) => {
       window.__calls.push({ input, options });

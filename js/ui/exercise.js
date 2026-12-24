@@ -8,7 +8,7 @@ import { buzz, focusMode } from "./motion.js";
 import { micButton } from "./mic.js";
 import { typeBox } from "./typing.js";
 import { confirmDialog } from "./modal.js";
-import { alignWords, bestMatch } from "../match.js";
+import { alignWords, bestMatch, brokeOff } from "../match.js";
 import { solvedSentence, otherVoice } from "../clips.js";
 import { review } from "../srs.js";
 import { recordSpoken } from "../progress.js";
@@ -194,7 +194,7 @@ export function runExercises(view, list, { ctx, title, label = title, back = "#h
     const help = h("div", { class: "row centered" }, unknown, typing.toggle);
 
     const mic = item.kind === "choice" ? null : micButton({
-      ...(item.kind === "tell" ? { max: TELL_MAX } : {}),
+      ...(item.kind === "tell" ? { max: TELL_MAX, parts: 12, more: () => true } : { more: (text) => (free || !item.en ? brokeOff(text) : !bestMatch([text], [item.en, ...(item.alt ?? [])]).ok && brokeOff(text, item.en)) }),
       onResult: (alts) => handle(alts),
       onListening: (on) => { root.classList.toggle("listening", on); if (on) { light(""); sea.mood("listening"); } else sea.mood("idle"); },
       onPartial: light,

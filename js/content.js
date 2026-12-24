@@ -13,6 +13,7 @@ import { UNTERWEGS } from "../data/scenes/unterwegs.js";
 import { FAMILIE } from "../data/scenes/familie.js";
 import { CHECKS } from "../data/scenes/check.js";
 import { FORMS } from "../data/forms.js";
+import { SOUNDS } from "../data/sounds.js";
 
 // Abwechselnd aus jeder Gruppe: So wechselt das Thema jede Woche die Umgebung.
 export const SCENES = ALLTAG.flatMap((s, i) => [s, FAMILIE[i], UNTERWEGS[i]]);
@@ -20,7 +21,7 @@ export const SCENES = ALLTAG.flatMap((s, i) => [s, FAMILIE[i], UNTERWEGS[i]]);
 export const CONTENT = {
   topics: TOPICS, topicGroups: TOPIC_GROUPS, phrases: PHRASES, roleplays: ROLEPLAYS, missions: MISSIONS,
   groups: VOCAB_GROUPS, words: WORDS, lessons: LESSONS, personas: PERSONAS, stories: STORIES, pronunciation: PRON_UNITS,
-  scenes: SCENES, checks: CHECKS, forms: FORMS,
+  scenes: SCENES, checks: CHECKS, forms: FORMS, sounds: SOUNDS,
 };
 
 const index = (list) => new Map(list.map((x) => [x.id, x]));

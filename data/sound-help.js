@@ -1,0 +1,23 @@
+// Was zu hören war und wie es besser geht. Schlüssel: Fehler aus data/sounds.js.
+export const SOUND_HELP = {
+  "th-s": ["Das th klang eher wie ein s.", "Leg die Zungenspitze leicht zwischen die Zähne und lass nur Luft hindurch."],
+  "th-t": ["Das th klang eher wie ein t.", "Nicht anstoßen: Die Zungenspitze liegt locker zwischen den Zähnen, und die Luft fließt weiter."],
+  "th-d": ["Das th klang eher wie ein d.", "Die Zungenspitze berührt nur die Zähne, dabei summst du. Es darf leicht kitzeln."],
+  "th-z": ["Das th klang eher wie ein summendes s.", "Schieb die Zungenspitze weiter vor, bis zwischen die Zähne."],
+  "w-v": ["Das w klang eher wie ein deutsches w.", "Mach die Lippen rund wie bei „u“. Die Zähne berühren die Lippe nicht."],
+  "v-f": ["Das v klang eher wie ein f.", "Die Zähne liegen auf der Unterlippe, dabei summst du."],
+  "v-w": ["Das v klang eher wie das englische w.", "Hier brauchst du das deutsche w: Zähne auf die Unterlippe."],
+  "r-weg": ["Das r war kaum zu hören.", "In Amerika spricht man das r mit. Zieh die Zunge am Ende nach hinten."],
+  "i-lang": ["Das i klang zu lang.", "Kurz und locker, wie in „mit“."],
+  "i-kurz": ["Das i klang zu kurz.", "Lang und mit breiten Lippen, wie in „nie“."],
+  "u-lang": ["Das u klang zu lang.", "Kurz und locker, wie in „Mutter“."],
+  "s-z": ["Das s am Anfang klang weich.", "Hier ist es scharf wie in „Bus“, auch vor einem Vokal."],
+  "s-sch": ["Vor t und p klang das s wie sch.", "Im Englischen bleibt es ein reines s: st, sp."],
+  "z-s": ["Das z klang eher scharf.", "Es summt, wie das s in „Sonne“."],
+  "z-ts": ["Das z klang eher wie das deutsche z.", "Es summt, wie das s in „Sonne“."],
+  "a-e": ["Das a klang eher wie ein e.", "Mach den Mund weiter auf, zwischen „a“ und „ä“."],
+  "j-tsch": ["Das j klang eher wie tsch.", "Es ist weicher: Die Stimme summt mit, wie in „Dschungel“."],
+  "ng-k": ["Am Ende von ng war ein k zu hören.", "Lass den Laut einfach ausklingen, wie in „Ding“."],
+  "ng-g": ["In ng war ein g zu hören.", "Ein Laut, kein extra g, wie in „Ding“."],
+  "ende-hart": ["Das Ende klang zu hart.", "Halt den letzten Laut weich, und zieh den Vokal davor etwas länger."],
+};

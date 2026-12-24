@@ -67,12 +67,12 @@ test("Limit des kostenlosen Kontos erreicht", async () => {
   finally { await browser.close(); }
 });
 
-test("Mikrofon gesperrt → Tastatur mit Diktieren", async () => {
+test("Mikrofon gesperrt → Hinweis, wie es angeht; der Knopf bleibt, tippen geht", async () => {
   const { browser, page } = await openPartner({ speech: [{ error: "not-allowed" }], ai: [turn()], hash: "#plaudern-lily-l1" });
   try {
     await mic(page).click();
-    await page.getByText("Mikrofon deiner Tastatur").waitFor();
-    assert.equal(await mic(page).isVisible(), false);
+    await page.getByText("Das Mikrofon ist noch gesperrt").waitFor();
+    assert.equal(await mic(page).isVisible(), true);
     await page.getByLabel("Deine Antwort:").fill("What a nice picture"); await page.keyboard.press("Enter");
     await page.getByText("Thank you, Grandma! It's a dog.").waitFor();
   } finally { await browser.close(); }
@@ -199,4 +199,9 @@ test("Claude-Seite: spricht mit der Claude-Stimme, wo es sie gibt, sonst mit dem
   assert.equal((await run("unavailable")).phone.length, 1);
   assert.deepEqual((await run("not_granted")).phone, [], "wer das Vorlesen abgeschaltet hat, hört nichts");
   assert.equal((await run(null)).phone.length, 1);
+});
+test("In der Claude-App gesperrt → Weg zu Chrome steht da, tippen geht", async () => {
+  const { browser, page } = await openPartner({ ai: [turn()], hash: "#plaudern-lily-l1", noMic: true });
+  try { await page.getByText("öffne es in Chrome").waitFor(); assert.equal(await mic(page).isVisible(), false); await page.getByLabel("Deine Antwort:").waitFor(); }
+  finally { await browser.close(); }
 });

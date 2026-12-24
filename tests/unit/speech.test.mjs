@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bestVoice, listen, speak, stopListening, useVoiceEngine, voice } from "../../js/speech.js";
+import { abortListening, bestVoice, listen, speak, stopListening, useVoiceEngine, voice } from "../../js/speech.js";
 
 const res = (text, isFinal = true) => { const r = text === null ? [{ transcript: "" }] : [{ transcript: text }]; r.isFinal = isFinal; return r; };
 function fake(script) {
@@ -68,4 +68,18 @@ test("Eine bessere Stimme geht vor, das Handy springt nur ein, wenn sie nicht ka
   ok = true; asked.length = said.length = 0; await speak("Kid.", { who: "ben" }); await speak("Mom.", { who: "emily" });
   assert.deepEqual([said, asked], [["Kid."], [["Mom.", "emily"]]], "eine echte Kinderstimme geht vor");
   useVoiceEngine(null);
+});
+test("Denkpause: Bei halbem Satz hört die App weiter zu und setzt die Teile zusammen", async () => {
+  const parts = ["I would like", "a cup of coffee"], partials = [];
+  const log = fake((r) => setTimeout(() => { r.onresult({ resultIndex: 0, results: [res(parts.shift())] }); r.onend(); }));
+  assert.deepEqual(await listen({ more: (t) => t.endsWith("like"), onPartial: (t) => partials.push(t) }), ["I would like a cup of coffee"]); assert.equal(log.filter((x) => x === "start").length, 2); assert.equal(partials[0], "I would like");
+});
+test("Denkpause: Kommt nichts mehr, zählt der erste Teil; ein Tipp beendet sofort; Abbrechen verwirft", async () => {
+  let n = 0;
+  fake((r) => setTimeout(() => { if (n++) { r.onerror({ error: "no-speech" }); r.onend(); } else { r.onresult({ resultIndex: 0, results: [res("I would like")] }); r.onend(); } }));
+  assert.deepEqual(await listen({ more: () => true }), ["I would like"]);
+  n = 0; fake((r) => { r.onStop = () => r.onend(); if (!n++) setTimeout(() => { r.onresult({ resultIndex: 0, results: [res("I would like")] }); r.onend(); }); });
+  const p = listen({ more: () => true }); setTimeout(stopListening, 30); assert.deepEqual(await p, ["I would like"]); assert.equal(n, 2);
+  n = 0; fake((r) => { if (!n++) setTimeout(() => { r.onresult({ resultIndex: 0, results: [res("I would like")] }); r.onend(); }); });
+  const q = listen({ more: () => true }); setTimeout(abortListening, 30); await assert.rejects(q, (e) => e.code === "aborted");
 });

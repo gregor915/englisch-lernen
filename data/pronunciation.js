@@ -74,4 +74,13 @@ export const PRON_UNITS = [
       item("Have a nice day!", "NICE, DAY"), item("Where are you going?", "WHERE, GOING"),
     ],
   },
+  {
+    id: "u9", title: "a, j, st und ng – man, job, stone",
+    explainDe: "Vier Laute, die im Deutschen anders klingen: Das a in man liegt zwischen „a“ und „ä“, mit weit offenem Mund. Das j in job ist weich, nicht „tsch“. Vor t und p bleibt das s ein s, also stone und nicht „schtone“. Und bei ring hört man am Ende kein g und kein k.",
+    items: [
+      item("man", "nicht „men“"), item("bad", "nicht „bed“"), item("black"), item("job", "weich, nicht „tschob“"), item("jacket"), item("orange"),
+      item("stone", "s, nicht sch"), item("spoon"), item("street"), item("ring", "ohne g am Ende"), item("singing"),
+      item("The old man is singing."), item("There is a spoon on the street."),
+    ],
+  },
 ];

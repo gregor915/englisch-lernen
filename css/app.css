@@ -915,6 +915,15 @@ body[data-route="himmel"] #view { padding-bottom: 0; }
 
 .wait, .wait *, .wait *::before { animation-play-state: paused !important; }
 
+/* Ausspracheprüfung: die geprüften Laute im Satz */
+.snd { padding: 0 0.06em; margin: 0 -0.06em; border-radius: 0.14em; text-decoration: underline 0.07em; text-underline-offset: 0.13em; text-decoration-skip-ink: none; transition: background-color 0.3s, color 0.3s; }
+.snd.good { background: var(--mint); color: var(--loon); text-decoration: none; }
+.snd.off { background: var(--loon); color: #fff; text-decoration: underline wavy var(--sun) 0.06em; animation: snd-off 0.45s var(--glide); }
+.sounds:has(.feedback.almost, .feedback .btn) .ex-task .row { display: none; } /* der Knopf steht dann unten beim Hinweis */
+.sounds .de { margin-bottom: 14px; }
+.panel > .bar { margin: 14px 0; }
+@keyframes snd-off { 40% { background: var(--red); } }
+
 /* Zuwachs nach der Runde */
 .gain { display: grid; gap: 18px; margin: 26px 0; }
 .ask ~ .mission { margin-top: 84px; }

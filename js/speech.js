@@ -21,9 +21,25 @@ export function recognitionAvailable() {
 const ERROR_CODES = { "not-allowed": "not-allowed", "service-not-allowed": "not-allowed", "audio-capture": "not-allowed", "no-speech": "no-speech", network: "network", aborted: "aborted" };
 
 const MAX_LISTEN = 15000; // danach selbst beenden
+const PATIENCE = 5000; // so lange wartet das Mikrofon nach einem halben Satz auf den Rest
 const GRACE = 2500; // so lange darf die Erkennung zum Auswerten brauchen
 
-export function listen({ lang = "en-US", onPartial, max = MAX_LISTEN } = {}) {
+// `more(text)`: Klingt das Gehörte unfertig? Dann hört die App nach einer Denkpause noch einmal hin. Die Erkennung selbst
+// hört auf Android schon nach kurzer Stille auf.
+export async function listen({ lang = "en-US", onPartial, max = MAX_LISTEN, more, parts = 3 } = {}) {
+  const until = Date.now() + max;
+  let said = null, stopped = false;
+  const join = (alts) => (said ? alts.map((x) => joinText(said[0], x)) : alts);
+  for (let part = 1; ; part++) {
+    const left = said ? Math.min(PATIENCE, until - Date.now()) : max;
+    try { said = join(await listenOnce({ lang, max: left, onPartial: onPartial && ((text) => onPartial(join([text])[0])), onStop: () => { stopped = true; } })); }
+    catch (err) { if (!said || err.code === "aborted") throw err; return said; }
+    if (stopped || part >= parts || until - Date.now() < 1500 || !more?.(said[0])) return said;
+    onPartial?.(said[0]);
+  }
+}
+
+function listenOnce({ lang, onPartial, max, onStop }) {
   return new Promise((resolve, reject) => {
     const R = Recognition();
     if (!R) { reject(new SpeechError("unsupported")); return; }
@@ -51,7 +67,7 @@ export function listen({ lang = "en-US", onPartial, max = MAX_LISTEN } = {}) {
       quiet(() => rec.stop());
     };
     const abort = () => { finish(() => reject(new SpeechError("aborted"))); quiet(() => rec.abort()); };
-    const session = { stop, abort };
+    const session = { stop: () => { onStop(); stop(); }, abort };
 
     rec.lang = lang;
     rec.interimResults = true;
@@ -202,7 +218,8 @@ export const rateFor = (settings) => (settings.voiceRate === "normal" ? 1 : 0.75
 
 const MESSAGES = {
   unsupported: "Dieses Gerät kann hier keine Sprache erkennen. Öffne die App bitte in Chrome – du kannst die Antwort auch tippen.",
-  "not-allowed": "Das Mikrofon ist nicht erlaubt. Du kannst die Antwort auch tippen – oder das Mikrofon in Chrome erlauben.",
+  "not-allowed": "Das Mikrofon ist noch gesperrt. Tippe oben links neben der Adresse auf das kleine Zeichen und schalte es ein. Tippen geht auch.",
+  "not-allowed-installed": "Das Mikrofon ist noch gesperrt. Halte das Symbol der App auf dem Startbildschirm gedrückt, tippe auf „App-Info“, dann „Berechtigungen“, und erlaube das Mikrofon. Tippen geht auch.",
   "no-speech": "Ich habe nichts gehört. Tippe nochmal auf Sprechen.",
   network: "Für die Spracherkennung braucht das Handy Internet. Bitte prüfe die Verbindung.",
   aborted: "Das Zuhören wurde abgebrochen. Tippe nochmal auf Sprechen.",
@@ -210,5 +227,6 @@ const MESSAGES = {
 };
 
 export function speechErrorMessage(code) {
+  if (code === "not-allowed" && globalThis.matchMedia?.("(display-mode: standalone)").matches) return MESSAGES["not-allowed-installed"];
   return MESSAGES[code] ?? MESSAGES.other;
 }

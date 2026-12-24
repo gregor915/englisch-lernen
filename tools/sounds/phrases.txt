@@ -1,0 +1,64 @@
+# Einheit | Wortgruppe mit [Buchstaben:Prüfung] | Deutsch
+u1 | I [th:th]ink | Ich denke
+u1 | oh [th:th]ank you | oh danke
+u1 | about [th:th]ree | ungefähr drei
+u1 | on [Th:th]ursday | am Donnerstag
+u1 | a bir[th:th]day | ein Geburtstag
+u1 | my mou[th:th] | mein Mund
+u1 | I like [th:th]is | Ich mag das hier
+u1 | who is [th:th]at | Wer ist das
+u1 | my mo[th:th]er | meine Mutter
+u1 | my bro[th:th]er | mein Bruder
+u1 | bo[th:th] of us | wir beide
+u2 | some [w:w]ater | etwas Wasser
+u2 | the [w:w]indow | das Fenster
+u2 | I [w:w]ant one | Ich will eins
+u2 | nice [w:w]ea[th:th]er | schönes Wetter
+u2 | so [w:w]onderful | so wunderbar
+u2 | next [w:w]inter | nächsten Winter
+u2 | it's [v:v]ery good | es ist sehr gut
+u2 | a [v:v]ideo | ein Video
+u2 | on [v:v]acation | im Urlaub
+u2 | a short [v:v]isit | ein kurzer Besuch
+u2 | I ha[ve:v] one | Ich habe eins
+u2 | all fi[ve:v] | alle fünf
+u3 | my ca[r:r] | mein Auto
+u3 | the doo[r:r] | die Tür
+u3 | right he[re:r] | genau hier
+u3 | over the[re:r] | dort drüben
+u3 | very fa[r:r] | sehr weit
+u3 | a little bi[r:er]d | ein kleiner Vogel
+u3 | my gi[r:er]l | mein Mädchen
+u5 | go to be[d:hart] | geh ins Bett
+u5 | a big do[g:hart] | ein großer Hund
+u5 | my ba[g:hart] | meine Tasche
+u5 | hold my han[d:hart] | halt meine Hand
+u5 | too bi[g:hart] | zu groß
+u5 | so goo[d:hart] | so gut
+u5 | a new jo[b:hart] | eine neue Arbeit
+u5 | my frien[d:hart] | mein Freund
+u6 | a big sh[i:ih]p | ein großes Schiff
+u6 | the sh[ee:iy]p | das Schaf
+u6 | please s[i:ih]t | bitte setz dich
+u6 | my s[ea:iy]t | mein Platz
+u6 | I l[i:ih]ve here | Ich wohne hier
+u6 | I l[ea:iy]ve now | Ich gehe jetzt
+u6 | I'm f[u:uh]ll | Ich bin satt
+u6 | a good b[oo:uh]k | ein gutes Buch
+u7 | the [s:s]un | die Sonne
+u7 | my [s:s]on | mein Sohn
+u7 | [s:s]even | sieben
+u7 | the [z:z]oo | der Zoo
+u7 | two dog[s:hart] | zwei Hunde
+u7 | a pri[ze:hart] | ein Preis (Gewinn)
+u7 | red ro[ses:hart] | rote Rosen
+u9 | a bl[a:ae]ck cat | eine schwarze Katze
+u9 | that's b[a:ae]d | das ist schlecht
+u9 | the old m[a:ae]n | der alte Mann
+u9 | my [j:jh]acket | meine Jacke
+u9 | a big [j:jh]ob | eine große Aufgabe
+u9 | a [s:sch]tone | ein Stein
+u9 | a [s:sch]poon | ein Löffel
+u9 | on the [s:sch]treet | auf der Straße
+u9 | I'm si[ng:ng]ing | ich singe
+u9 | a gold ri[ng:ng] | ein goldener Ring

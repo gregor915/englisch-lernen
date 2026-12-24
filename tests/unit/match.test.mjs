@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { normalize, bestMatch, alignWords, THRESHOLD } from "../../js/match.js";
+import { normalize, bestMatch, alignWords, brokeOff, THRESHOLD } from "../../js/match.js";
 
 test("Schwelle", () => assert.equal(THRESHOLD, 0.8));
 test("Kurzformen und Satzzeichen", () => assert.deepEqual(normalize("I'm fine, thanks!"), ["i", "am", "fine", "thanks"]));
@@ -71,4 +71,10 @@ test("beim Nachsprechen langer Sätze darf die Erkennung sich einmal verhören",
   assert.equal(bestMatch(["she was wearing her new pink kittens and a very warm hat"], [long]).ok, false);
   assert.equal(bestMatch(["she was wearing her new pink kittens and a very warm hat"], [long], 0.8, { lenient: true }).ok, true);
   assert.equal(bestMatch(["bad job"], ["Good job!"], 0.8, { lenient: true }).ok, false);
+});
+test("Unfertige Sätze erkennen", () => {
+  for (const [heard, target] of [["I would like", "I would like a cup of coffee."], ["where is", "Where is the grocery store?"]]) assert.equal(brokeOff(heard, target), true, heard);
+  for (const [heard, target] of [["I would like a cup of coffee", "I would like a cup of coffee."], ["I would like a cup of", "I would like a cup of coffee."], ["something else entirely", "Where is the grocery store?"], ["the store", "Where is the grocery store?"]]) assert.equal(brokeOff(heard, target), false, heard);
+  for (const heard of ["I can't come because", "I'd like to see my", "yes and", "It was very"]) assert.equal(brokeOff(heard), true, heard);
+  for (const heard of ["that's what I'm looking for", "yes I am", "I'd love to", "no thank you", "call her", ""]) assert.equal(brokeOff(heard), false, heard);
 });

@@ -37,7 +37,7 @@ test("Mikrofon verweigert → Tippen", async () => {
   try {
     await practice(page);
     await speakBtn(page).click();
-    await page.getByText("Das Mikrofon ist nicht erlaubt").waitFor();
+    await page.getByText("Das Mikrofon ist noch gesperrt").waitFor();
     const firstEn = await page.locator("[data-target-en]").getAttribute("data-target-en");
     await page.getByLabel("Oder tippen:").fill(firstEn);
     await page.keyboard.press("Enter");

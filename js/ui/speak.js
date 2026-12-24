@@ -11,6 +11,8 @@ import { motif, portrait, figure, wave, canoeScene } from "./art.js";
 import { claudeButton } from "./partner.js";
 import { speak, stopSpeaking, rateFor } from "../speech.js";
 import { topicById } from "../content.js";
+import { renderSounds, canCheckSounds } from "./sounds.js";
+import { ENOUGH, soundsOf } from "../sounds/pick.js";
 
 const topicCards = (ctx, topicId) => [...ctx.content.phrases, ...ctx.state.custom].filter((p) => p.topic === topicId);
 const knownIn = (ctx, cards) => cards.filter((c) => isKnown(ctx.state.cards[c.id])).length;
@@ -37,6 +39,7 @@ export function renderSpeak(view, ctx, params) {
   if (section === "geschichten") return renderStories(view, ctx);
   if (section === "geschichte") { const s = ctx.content.stories.find((x) => x.id === id); if (s) return renderStory(view, ctx, s); }
   if (section === "aussprache") { const u = ctx.content.pronunciation.find((x) => x.id === id); return u ? renderUnit(view, ctx, u) : renderUnits(view, ctx); }
+  if (section === "laute") return renderSounds(view, ctx, ctx.content.pronunciation.find((x) => x.id === id));
   return renderOverview(view, ctx);
 }
 
@@ -164,7 +167,12 @@ function renderStory(view, ctx, story) {
 
 function renderUnits(view, ctx) {
   ctx.setHeader("Aussprache", "#sprechen");
-  setChildren(view, h("div", { class: "nav-list" }, ctx.content.pronunciation.map((u) => {
+  const { state, content } = ctx, right = content.sounds.filter((s) => state.sounds?.[s.en]).length;
+  setChildren(view, canCheckSounds() && h("section", { class: "panel" }, h("h2", {}, "Genau hinhören"),
+    h("p", {}, "Sprich kurze Wortgruppen. Die App erkennt einzelne Laute und zeigt dir, welcher noch nicht passt."),
+    right > 0 && h("p", { class: "muted small" }, `${right} von ${content.sounds.length} klingen schon richtig.`),
+    h("a", { class: "btn primary big", href: "#sprechen/laute" }, "Aussprache prüfen")),
+  h("div", { class: "nav-list" }, content.pronunciation.map((u) => {
     const done = !!ctx.state.pronunciation[u.id]?.done;
     return navRow({ href: `#sprechen/aussprache/${u.id}`, title: u.title, status: done ? "Geübt" : null, done });
   })));
@@ -173,9 +181,11 @@ function renderUnits(view, ctx) {
 function renderUnit(view, ctx, unit) {
   const back = "#sprechen/aussprache";
   ctx.setHeader("Aussprache", back);
+  const checked = canCheckSounds() && soundsOf(ctx.content, unit.id).length >= ENOUGH;
   setChildren(view,
     h("h2", { class: "display" }, unit.title),
     h("p", {}, unit.explainDe),
-    h("button", { class: "btn primary big", type: "button", onClick: () => runExercises(view, unit.items.map((i) => ({ kind: "repeat", area: "speak", en: i.en, note: i.note })), { ctx, title: "Aussprache", back, onFinish: () => { ctx.state.pronunciation[unit.id] = { done: true }; ctx.save(); ctx.render(); } }) }, "Üben"),
+    checked && h("a", { class: "btn primary big", href: `#sprechen/laute/${unit.id}` }, "Aussprache prüfen"),
+    h("button", { class: checked ? "btn big" : "btn primary big", type: "button", onClick: () => runExercises(view, unit.items.map((i) => ({ kind: "repeat", area: "speak", en: i.en, note: i.note })), { ctx, title: "Aussprache", back, onFinish: () => { ctx.state.pronunciation[unit.id] = { done: true }; ctx.save(); ctx.render(); } }) }, "Üben"),
     h("ul", { class: "plain" }, unit.items.map((i) => listenRow(ctx, i))));
 }

@@ -135,6 +135,15 @@ export function alignWords(heard, target) {
   return { score, words, replaced, length: total };
 }
 
+// Hat sie mitten im Satz aufgehört? Mit Zielsatz: Der Anfang stimmt, aber mindestens zwei Wörter fehlen am Ende.
+// Ohne: Das letzte Wort verlangt eine Fortsetzung.
+const OPEN_END = /(^|\s)(and|but|or|because|the|a|an|my|your|our|his|their|if|very|really|i|i'm|i'd|i'll|it's|uh|um)$/i;
+export function brokeOff(heard, target) {
+  if (!target) return OPEN_END.test(String(heard).replace(/[’‘]/g, "'").replace(/[.,!?…\s]+$/, ""));
+  const h = compareTokens(heard), t = compareTokens(target), { hit } = align(h, t), last = hit.lastIndexOf(true);
+  return last >= 0 && hit[0] && h.at(-1) === t[last] && t.length - 1 - last >= 2;
+}
+
 // `lenient`: beim Nachsprechen langer Sätze darf sich die Erkennung einmal verhören.
 export function bestMatch(heardAlternatives, targets, threshold = THRESHOLD, { lenient = false } = {}) {
   let best = null;
