@@ -5,11 +5,10 @@ import { wave } from "../ui/art.js";
 import { enText } from "../ui/follow.js";
 import { burst, buzz } from "../ui/motion.js";
 import { chatTurn, suggestReplies, aiErrorMessage } from "./ask.js";
-import { voiceInput } from "./voice.js";
+import { voiceInput, sayButton, RATE } from "./voice.js";
 import { speak, stopSpeaking } from "../speech.js";
 import { lessonById, roleplayById } from "../content.js";
 
-const RATE = 0.85;
 const ROLEPLAY_TURNS = 6;
 
 export function openChat(view, ctx, { personaId, roleplayId, level = 1 }) {
@@ -28,7 +27,7 @@ export function openChat(view, ctx, { personaId, roleplayId, level = 1 }) {
   ctx.onLeave(() => { alive = false; stopSpeaking(); });
 
   const stage = callStage(persona, { onLeave: ctx.onLeave, sub: persona.roleDe });
-  const voice = { rate: RATE, pitch: persona.pitch };
+  const voice = { rate: RATE, who: persona.id };
   const log = h("div", { class: "chat", role: "log", "aria-label": "Gespräch" });
   const line = h("div", { class: "note", role: "status" });
   const inner = h("div", { class: "lake-body" });
@@ -43,7 +42,7 @@ export function openChat(view, ctx, { personaId, roleplayId, level = 1 }) {
     return h("div", { class: "bubble them" },
       enText(text, "", "p"),
       h("div", { class: "row tight" },
-        h("button", { class: "icon-btn", type: "button", "aria-label": "Anhören", onClick: () => speak(text, voice) }, icon("speaker")),
+        sayButton(text, { who: persona.id, label: "Anhören" }),
         de && h("button", { class: "link-btn", type: "button", onClick: () => { translation.hidden = !translation.hidden; } }, "Übersetzung")),
       translation);
   };
@@ -116,7 +115,7 @@ export function openChat(view, ctx, { personaId, roleplayId, level = 1 }) {
       const res = await suggestReplies({ persona, scenario: roleplay, history: [{ role: "assistant", text: opening }, ...history] });
       if (!alive) return;
       setChildren(line, h("p", {}, "Du könntest zum Beispiel sagen:"), h("ul", { class: "plain" }, res.options.slice(0, 2).map((o) => h("li", { class: "listen-row" },
-        h("button", { class: "icon-btn", type: "button", "aria-label": `Anhören: ${o.en}`, onClick: () => speak(o.en, { rate: voice.rate }) }, icon("speaker")),
+        sayButton(o.en),
         h("span", { class: "nav-text" }, h("span", { class: "en" }, o.en), h("span", { class: "de small" }, o.de))))));
     } catch (err) { if (alive) line.textContent = aiErrorMessage(err.code); }
     help.disabled = false;

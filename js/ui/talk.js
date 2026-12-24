@@ -97,7 +97,7 @@ export function runTalk(view, ctx, { scene, stage = 1, onDone, onQuit, record = 
     const s = sit(who);
     s.says(l.en);
     drawCaption(reading === "now");
-    await speak(l.en, { rate, who, pitch: ctx.content.personas[who].pitch });
+    await speak(l.en, { rate, who });
     if (alive && line === l && reading === "after") drawCaption(true);
   }
   const listenNow = () => {

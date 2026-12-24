@@ -87,9 +87,10 @@ export const openApp = ({ state, speech = [], hash = "", viewport, calm } = {}) 
 
 // Die Claude-Seite, wie sie auf claude.ai läuft. `ai`: Antworten der Reihe nach, { __error } für Fehler; null = nicht angemeldet.
 let built = null;
-export async function openPartner({ hash = "", speech = [], ai = [], viewport } = {}) {
+// `tts`: Claude-Stimme, wie nur das Konto der Seite sie bekommt; Zeichenkette = Fehlercode.
+export async function openPartner({ hash = "", speech = [], ai = [], viewport, tts = null } = {}) {
   await (built ??= buildPartner());
-  return openPage({ speech, viewport, path: `dist/partner.html${hash}`, arg: { ai }, init: ({ ai }) => {
+  return openPage({ speech, viewport, path: `dist/partner.html${hash}`, arg: { ai, tts }, init: ({ ai, tts }) => {
     window.__calls = [];
     const json = async (input, options) => {
       window.__calls.push({ input, options });
@@ -98,7 +99,9 @@ export async function openPartner({ hash = "", speech = [], ai = [], viewport } 
       if (next.__error) throw next.__error;
       return next;
     };
-    window.claude = { use: async (name) => (name === "sample" && ai ? Object.assign(() => {}, { json }) : null) };
+    window.__tts = [];
+    const claudeVoice = { active: () => false, stop: async () => { window.__tts.push("stop"); }, onPosition: () => () => {}, speak: async (text, o) => { window.__tts.push({ text, ...o }); if (typeof tts === "string") throw { code: tts }; } };
+    window.claude = { use: async (name) => (name === "tts" && tts ? claudeVoice : name === "sample" && ai ? Object.assign(() => {}, { json }) : null) };
   } });
 }
 export const calls = (page) => page.evaluate(() => window.__calls);

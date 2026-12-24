@@ -188,3 +188,15 @@ test("Von der Übersicht der Claude-Seite führt ein Knopf zurück in die App", 
     await page.getByRole("link", { name: "Zur Übersicht" }).click(); await page.getByText("Mit wem möchtest du heute reden?").waitFor();
   } finally { await browser.close(); }
 });
+
+test("Claude-Seite: spricht mit der Claude-Stimme, wo es sie gibt, sonst mit dem Handy", async () => {
+  const run = async (tts) => {
+    const { browser, page } = await openPartner({ hash: "#plaudern-lily-l1", tts });
+    try { await page.getByText("Guess what I did today!").waitFor(); await page.waitForTimeout(400); return await page.evaluate(() => ({ tts: window.__tts.filter((x) => x.text), phone: window.__spoken })); } finally { await browser.close(); }
+  };
+  const good = await run(true);
+  assert.equal(good.tts.length, 1); assert.equal(good.tts[0].language, "en-US"); assert.ok(good.tts[0].voice); assert.deepEqual(good.phone, []);
+  assert.equal((await run("unavailable")).phone.length, 1);
+  assert.deepEqual((await run("not_granted")).phone, [], "wer das Vorlesen abgeschaltet hat, hört nichts");
+  assert.equal((await run(null)).phone.length, 1);
+});

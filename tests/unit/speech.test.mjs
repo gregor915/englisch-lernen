@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { listen, speak, stopListening } from "../../js/speech.js";
+import { bestVoice, listen, speak, stopListening, useVoiceEngine } from "../../js/speech.js";
 
 const res = (text, isFinal = true) => { const r = text === null ? [{ transcript: "" }] : [{ transcript: text }]; r.isFinal = isFinal; return r; };
 function fake(script) {
@@ -31,4 +31,26 @@ test("selbst beenden liefert, was gehört wurde", async () => {
 test("Vorlesen beendet das Zuhören", async () => {
   const log = fake(() => {}); globalThis.speechSynthesis = { cancel() {}, getVoices: () => [], speak: (u) => u.onend() }; globalThis.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
   const p = listen(); await speak("Hello"); await assert.rejects(p, (e) => e.code === "aborted"); assert.ok(log.includes("abort"));
+});
+test("Handystimme: nie Deutsch für Englisch, amerikanisch vor britisch, gute Stimmen vor blechernen", () => {
+  const v = (name, lang) => ({ name, lang });
+  const all = [v("Google Deutsch", "de-DE"), v("Microsoft David", "en-US"), v("Google UK English Female", "en-GB"), v("Google US English", "en-US"), v("Microsoft Aria Online (Natural)", "en-US")];
+  assert.equal(bestVoice(all, "en-US").name, "Microsoft Aria Online (Natural)");
+  assert.equal(bestVoice(all.slice(0, 4), "en-US").name, "Google US English");
+  assert.equal(bestVoice(all.slice(0, 3), "en-US").name, "Microsoft David");
+  assert.equal(bestVoice([v("x", "de_DE"), v("y", "en_US")], "en-US").name, "y");
+  assert.equal(bestVoice(all.slice(0, 1), "en-US"), undefined);
+});
+test("Die Stimmen laden erst nach: der erste Satz wartet darauf", async () => {
+  const said = []; let voices = []; const bus = new EventTarget();
+  globalThis.speechSynthesis = { cancel() {}, getVoices: () => voices, speak: (u) => { said.push(u.voice?.name); u.onend(); }, addEventListener: (...a) => bus.addEventListener(...a) };
+  setTimeout(() => { voices = [{ name: "Google US English", lang: "en-US" }]; bus.dispatchEvent(new Event("voiceschanged")); }, 20);
+  await speak("Hello"); assert.deepEqual(said, ["Google US English"]);
+});
+test("Eine bessere Stimme geht vor, das Handy springt nur ein, wenn sie nicht kann", async () => {
+  const said = []; globalThis.speechSynthesis = { cancel() {}, getVoices: () => [], speak: (u) => { said.push(u.text); u.onend(); } };
+  let ok = true; const asked = []; useVoiceEngine({ say: async (text, { who }) => { asked.push([text, who]); return ok; }, stop() {} });
+  await speak("I made this up.", { who: "lily" }); assert.deepEqual([asked, said], [[["I made this up.", "lily"]], []]);
+  ok = false; await speak("Still here.", { who: "lily" }); assert.deepEqual(said, ["Still here."]);
+  useVoiceEngine(null);
 });

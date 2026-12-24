@@ -97,21 +97,40 @@ export function abortListening() {
   current?.abort();
 }
 
-function pickVoice(lang) {
-  const voices = globalThis.speechSynthesis?.getVoices?.() ?? [];
-  const exact = voices.filter((v) => v.lang?.replace("_", "-") === lang);
-  return exact.find((v) => /google/i.test(v.name)) ?? exact[0] ?? voices.find((v) => v.lang?.startsWith(lang.slice(0, 2)));
+// Die beste Stimme des Geräts: erst die Sprache, dann das Land, dann der Klang.
+const quality = (name) => (/natural|neural|premium|enhanced|siri/i.test(name) ? 3 : /google/i.test(name) ? 2 : /david|zira|mark|espeak|compact|eloquence/i.test(name) ? 0 : 1);
+export function bestVoice(voices, lang) {
+  const code = (v) => (v.lang ?? "").replace("_", "-");
+  const score = (v) => (code(v) === lang ? 10 : 0) + quality(v.name ?? "");
+  return voices.filter((v) => code(v).slice(0, 2) === lang.slice(0, 2)).sort((a, b) => score(b) - score(a))[0];
 }
+
+// Browser laden ihre Stimmen erst nach. Der erste Satz wartet kurz darauf, sonst spricht irgendeine.
+let waited = false;
+const deviceVoices = () => globalThis.speechSynthesis?.getVoices?.() ?? [];
+deviceVoices();
+async function voicesLoaded() {
+  const synth = globalThis.speechSynthesis;
+  if (waited || !synth?.addEventListener || deviceVoices().length) return;
+  await new Promise((resolve) => { synth.addEventListener("voiceschanged", resolve, { once: true }); setTimeout(resolve, 1000); });
+  waited = true;
+}
+
+// Auf der Claude-Seite: eine bessere Stimme als die des Handys. say() liefert false, wenn das Handy einspringen soll.
+let engine = null;
+export const useVoiceEngine = (e) => { engine = e; };
 
 // Liest vor: feste Texte als Aufnahme, alles andere mit der Stimme des Handys.
 // `who`: Figur mit eigener Aufnahme (siehe data/personas.js).
-export function speak(text, { rate = 1, pitch = 1, lang = "en-US", who } = {}) {
+export function speak(text, { rate = 1, lang = "en-US", who } = {}) {
   if (!text) return Promise.resolve();
   abortListening(); // nie in das offene Mikrofon sprechen
   stopSpeaking();
-  const url = lang === "en-US" && (who || pitch === 1) && globalThis.Audio ? clipUrl(text, who) : null;
+  const url = lang === "en-US" && globalThis.Audio ? clipUrl(text, who) : null;
   const mine = ++turn;
-  const spoken = url ? playClip(text, url, rate).catch(() => synthesize(text, { rate, pitch, lang })) : synthesize(text, { rate, pitch, lang });
+  const device = () => synthesize(text, { rate, lang });
+  const better = async () => { const ok = await engine.say(text, { rate, who, onStart: (progress) => { if (mine === turn) announce(text, progress); } }); if (!ok && mine === turn) await device(); };
+  const spoken = url ? playClip(text, url, rate).catch(device) : engine && lang === "en-US" ? better() : device();
   return spoken.finally(() => { if (mine === turn) silence(); });
 }
 
@@ -140,13 +159,16 @@ function playClip(text, url, rate) {
   });
 }
 
-function synthesize(text, { rate, pitch, lang }) {
-  return new Promise((resolve) => {
+async function synthesize(text, { rate, lang }) {
+  const mine = stops;
+  await voicesLoaded();
+  if (mine !== stops) return; // inzwischen gestoppt
+  await new Promise((resolve) => {
     const synth = globalThis.speechSynthesis;
     if (!synth) { resolve(); return; }
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = lang; u.rate = rate; u.pitch = pitch;
-    const voice = pickVoice(lang);
+    u.lang = lang; u.rate = rate; // die Tonhöhe bleibt, wie sie ist: verstellt klingt jede Handystimme blechern
+    const voice = bestVoice(deviceVoices(), lang);
     if (voice) u.voice = voice;
     const fallback = setTimeout(resolve, 2000 + text.length * 120);
     // Handystimmen melden selten jedes Wort, darum wird die Dauer geschätzt.
@@ -157,7 +179,10 @@ function synthesize(text, { rate, pitch, lang }) {
   });
 }
 
+let stops = 0;
 export function stopSpeaking() {
+  stops++;
+  engine?.stop();
   if (clip) { const { audio, resolve } = clip; clip = null; audio.onerror = null; audio.pause(); resolve(); }
   globalThis.speechSynthesis?.cancel?.();
   silence();

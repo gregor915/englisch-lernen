@@ -2,7 +2,8 @@
 import { h, icon } from "../ui/dom.js";
 import { CONTENT } from "../content.js";
 import { parsePartnerHash, emptyParcel, isEmptyParcel, parcelLink, APP_URL } from "../bridge.js";
-import { abortListening, stopSpeaking } from "../speech.js";
+import { abortListening, stopSpeaking, useVoiceEngine } from "../speech.js";
+import { claudeVoice } from "./claude-voice.js";
 import { changePage, setTitle } from "../ui/motion.js";
 import "../ui/follow.js";
 import { openChat } from "./chat.js";
@@ -13,6 +14,8 @@ const titleEl = document.getElementById("title");
 const backEl = document.getElementById("back");
 const parcelEl = document.getElementById("parcel");
 backEl.append(icon("back"));
+
+useVoiceEngine(claudeVoice);
 
 let leaveHandlers = [];
 let buttons = [];

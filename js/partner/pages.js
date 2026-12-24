@@ -3,15 +3,14 @@ import { h, icon, setChildren } from "../ui/dom.js";
 import { portrait, canoeScene } from "../ui/art.js";
 import { navRow } from "../ui/rows.js";
 import { enText } from "../ui/follow.js";
-import { voiceInput } from "./voice.js";
+import { voiceInput, sayButton, RATE } from "./voice.js";
 import { howToSay, explainAgain, generatePhrases, generateExercises, aiErrorMessage } from "./ask.js";
 import { cleanExercises } from "../lessons.js";
 import { speak } from "../speech.js";
 import { lessonById, topicById } from "../content.js";
 import { partnerHash } from "../bridge.js";
 
-const RATE = 0.85;
-const listen = (en) => h("button", { class: "icon-btn", type: "button", "aria-label": `Anhören: ${en}`, onClick: () => speak(en, { rate: RATE }) }, icon("speaker"));
+const listen = (en) => sayButton(en);
 const row = ({ en, de }) => h("li", { class: "listen-row" }, listen(en), h("span", { class: "nav-text" }, enText(en), h("span", { class: "de small" }, de)));
 
 export function renderStart(view, ctx, { level }) {
@@ -22,6 +21,14 @@ export function renderStart(view, ctx, { level }) {
     h("div", { class: "nav-list" }, Object.values(ctx.content.personas).filter((p) => !p.sceneOnly).map((p) => navRow({ href: partnerHash("plaudern", p.id, level), title: p.name, sub: p.roleDe, art: portrait(p.id) }))),
     h("a", { class: "btn big", href: partnerHash("sagen", "", level) }, "Wie sag ich …?"),
     ctx.backButton("Zurück zur App", "btn big"),
+    h("details", {}, h("summary", {}, "Klingt die Stimme schlecht?"),
+      h("p", {}, "Hier spricht meistens die Stimme deines Handys. So stellst du eine gute ein:"),
+      h("ol", {},
+        h("li", {}, "Handy-Einstellungen öffnen und nach „Text-in-Sprache“ suchen (auch „Sprachausgabe“)."),
+        h("li", {}, "Als Modul „Google“ auswählen, nicht das des Herstellers."),
+        h("li", {}, "Bei den Sprachdaten „Englisch (USA)“ herunterladen und eine Stimme aussuchen."),
+        h("li", {}, "Diese Seite neu laden.")),
+      h("p", {}, "Am natürlichsten klingt Claude im Sprachmodus: in der App unter „Sprechen“, „Frei reden“.")),
     h("p", { class: "muted small" }, "Die Gespräche laufen über dein eigenes Claude-Konto. Ein kostenloses reicht. Alle Rollenspiele findest du in der App.")));
 }
 
