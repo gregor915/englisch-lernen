@@ -42,7 +42,7 @@ export function renderSounds(view, ctx, unit) {
   const bar = h("span", { style: "width:0%" }), line = h("p", { role: "status" }, "Einen Moment, die Ausspracheprüfung wird geladen.");
   const load = async () => {
     setChildren(view, h("section", { class: "panel" }, h("h2", {}, "Ausspracheprüfung"), line, h("div", { class: "bar", role: "presentation" }, bar),
-      h("p", { class: "muted small" }, "Beim ersten Mal sind das rund 8 MB, danach startet sie sofort. Was du sagst, wird nur auf diesem Gerät ausgewertet und nicht gespeichert.")));
+      h("p", { class: "muted small" }, "Beim ersten Mal sind das rund 9 MB, danach startet sie sofort. Was du sagst, wird nur auf diesem Gerät ausgewertet und nicht gespeichert.")));
     try { await prepare((p) => { bar.style.width = `${Math.round(p * 100)}%`; }); }
     catch {
       if (alive) setChildren(view, h("p", { class: "note" }, "Das Laden hat nicht geklappt. Bitte prüfe die Verbindung."), h("div", { class: "row" }, h("button", { class: "btn primary", type: "button", onClick: load }, "Noch einmal"), h("a", { class: "btn", href: back }, "Zurück")));

@@ -81,3 +81,12 @@ test("Ohne Tonzugriff keine Prüfung, nur Nachsprechen", async () => {
     assert.equal(await page.getByRole("link", { name: "Aussprache prüfen" }).count(), 0);
   } finally { await browser.close(); }
 });
+test("Einmal geladen, läuft die Prüfung auch ohne Netz", async () => {
+  const { browser, page, url } = await openApp({ state: onboarded(), hash: "?sw" });
+  try {
+    await page.evaluate(() => navigator.serviceWorker.ready); await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+    await page.goto(`${url}?sw#sprechen/laute/u7`); await page.getByRole("button", { name: "Sprechen" }).waitFor({ timeout: 20000 });
+    await page.context().setOffline(true); await page.reload();
+    await page.getByRole("button", { name: "Sprechen" }).waitFor({ timeout: 20000 });
+  } finally { await browser.close(); }
+});

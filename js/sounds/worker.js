@@ -4,22 +4,18 @@ import { createModel } from "./model.js";
 import { measure } from "./judge.js";
 
 const BASE = new URL("../../lautmodell/", import.meta.url).href;
-const SIZES = { "ort-wasm-simd-threaded.wasm": 14848852, "encoder.onnx": 4599656, "decoder.onnx": 759829, "joiner.onnx": 86629 };
+const SIZES = { "ort-wasm.gz.bin": 3799557, "encoder.onnx": 4599656, "decoder.onnx": 759829, "joiner.onnx": 86629 }; // gepackt, sonst wären es 20 MB
 const total = Object.values(SIZES).reduce((a, b) => a + b, 0);
 let got = 0;
 
 async function bytes(name) {
   const res = await fetch(BASE + name);
   if (!res.ok) throw new Error(name);
-  const out = new Uint8Array(SIZES[name]), reader = res.body.getReader();
-  let at = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    out.set(value, at); at += value.length; got += value.length;
-    postMessage({ progress: got / total });
-  }
-  if (at !== out.length) throw new Error(`${name} unvollständig`);
+  let size = 0;
+  const counted = res.body.pipeThrough(new TransformStream({ transform(chunk, out) { size += chunk.length; got += chunk.length; postMessage({ progress: got / total }); out.enqueue(chunk); } }));
+  const plain = name.includes(".gz") ? counted.pipeThrough(new DecompressionStream("gzip")) : counted;
+  const out = new Uint8Array(await new Response(plain).arrayBuffer());
+  if (size !== SIZES[name]) throw new Error(`${name} unvollständig`);
   return out;
 }
 

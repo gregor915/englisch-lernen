@@ -2,13 +2,14 @@
 import * as ort from "../../lautmodell/ort.wasm.min.mjs";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { gunzipSync } from "node:zlib";
 import { createModel } from "../../js/sounds/model.js";
 import { measure } from "../../js/sounds/judge.js";
 
 const [items, dir, out, part, parts] = [JSON.parse(readFileSync(process.argv[2])), process.argv[3], process.argv[4], +process.argv[5], +process.argv[6]];
 const VOICES = [2, 16, 4, 11, 9, 14, 1, 18];
 ort.env.wasm.numThreads = 1;
-ort.env.wasm.wasmBinary = readFileSync(new URL("../../lautmodell/ort-wasm-simd-threaded.wasm", import.meta.url));
+ort.env.wasm.wasmBinary = gunzipSync(readFileSync(new URL("../../lautmodell/ort-wasm.gz.bin", import.meta.url)));
 const file = (n) => new Uint8Array(readFileSync(new URL(`../../lautmodell/${n}.onnx`, import.meta.url)));
 const model = await createModel(ort, { encoder: file("encoder"), decoder: file("decoder"), joiner: file("joiner") });
 
