@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bestVoice, listen, speak, stopListening, useVoiceEngine } from "../../js/speech.js";
+import { bestVoice, listen, speak, stopListening, useVoiceEngine, voice } from "../../js/speech.js";
 
 const res = (text, isFinal = true) => { const r = text === null ? [{ transcript: "" }] : [{ transcript: text }]; r.isFinal = isFinal; return r; };
 function fake(script) {
@@ -40,12 +40,18 @@ test("Handystimme: nie Deutsch für Englisch, amerikanisch vor britisch, gute St
   assert.equal(bestVoice(all.slice(0, 3), "en-US").name, "Microsoft David");
   assert.equal(bestVoice([v("x", "de_DE"), v("y", "en_US")], "en-US").name, "y");
   assert.equal(bestVoice(all.slice(0, 1), "en-US"), undefined);
+  assert.equal(bestVoice([v("Albert", "en-US"), v("Eddy (Englisch (USA))", "en-US"), v("Anna", "de-DE"), v("Samantha", "en-US")], "en-US").name, "Samantha");
 });
 test("Die Stimmen laden erst nach: der erste Satz wartet darauf", async () => {
   const said = []; let voices = []; const bus = new EventTarget();
   globalThis.speechSynthesis = { cancel() {}, getVoices: () => voices, speak: (u) => { said.push(u.voice?.name); u.onend(); }, addEventListener: (...a) => bus.addEventListener(...a) };
   setTimeout(() => { voices = [{ name: "Google US English", lang: "en-US" }]; bus.dispatchEvent(new Event("voiceschanged")); }, 20);
   await speak("Hello"); assert.deepEqual(said, ["Google US English"]);
+});
+test("Ohne englische Stimme liest keine deutsche den englischen Satz, es gibt einen Hinweis", async () => {
+  const said = []; let missing = 0; voice.addEventListener("missing", () => missing++);
+  globalThis.speechSynthesis = { cancel() {}, getVoices: () => [{ name: "Google Deutsch", lang: "de-DE" }], speak: (u) => { said.push(u.text); u.onend(); } };
+  await speak("Hello"); assert.deepEqual([said, missing], [[], 1]);
 });
 test("Eine bessere Stimme geht vor, das Handy springt nur ein, wenn sie nicht kann", async () => {
   const said = []; globalThis.speechSynthesis = { cancel() {}, getVoices: () => [], speak: (u) => { said.push(u.text); u.onend(); } };

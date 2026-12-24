@@ -98,10 +98,11 @@ export function abortListening() {
 }
 
 // Die beste Stimme des Geräts: erst die Sprache, dann das Land, dann der Klang.
-const quality = (name) => (/natural|neural|premium|enhanced|siri/i.test(name) ? 3 : /google/i.test(name) ? 2 : /david|zira|mark|espeak|compact|eloquence/i.test(name) ? 0 : 1);
+const TINNY = /david|zira|mark|espeak|eloquence|speech\.synthesis\.voice|\b(albert|bad news|bahh|bells|boing|bubbles|cellos|eddy|flo|fred|good news|grandma|grandpa|jester|junior|kathy|organ|ralph|reed|rocko|sandy|shelley|superstar|trinoids|whisper|wobble|zarvox)\b/i; // Windows alt, Apple-Spaßstimmen
+const quality = (v) => { const id = `${v.name ?? ""} ${v.voiceURI ?? ""}`; return TINNY.test(id) ? 0 : /natural|neural|premium|enhanced|siri/i.test(id) ? 3 : /google|samantha|ava|allison|evan|nathan|joelle|zoe/i.test(id) ? 2 : 1; };
 export function bestVoice(voices, lang) {
   const code = (v) => (v.lang ?? "").replace("_", "-");
-  const score = (v) => (code(v) === lang ? 10 : 0) + quality(v.name ?? "");
+  const score = (v) => (code(v) === lang ? 10 : 0) + quality(v);
   return voices.filter((v) => code(v).slice(0, 2) === lang.slice(0, 2)).sort((a, b) => score(b) - score(a))[0];
 }
 
@@ -163,13 +164,14 @@ async function synthesize(text, { rate, lang }) {
   const mine = stops;
   await voicesLoaded();
   if (mine !== stops) return; // inzwischen gestoppt
+  const voices = deviceVoices(), chosen = bestVoice(voices, lang);
+  if (voices.length && !chosen) { voice.dispatchEvent(new Event("missing")); return; } // sonst läse eine deutsche Stimme Englisch vor
   await new Promise((resolve) => {
     const synth = globalThis.speechSynthesis;
     if (!synth) { resolve(); return; }
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang; u.rate = rate; // die Tonhöhe bleibt, wie sie ist: verstellt klingt jede Handystimme blechern
-    const voice = bestVoice(deviceVoices(), lang);
-    if (voice) u.voice = voice;
+    if (chosen) u.voice = chosen;
     const fallback = setTimeout(resolve, 2000 + text.length * 120);
     // Handystimmen melden selten jedes Wort, darum wird die Dauer geschätzt.
     const length = 350 + (text.length * 62) / rate;

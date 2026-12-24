@@ -6,7 +6,7 @@ import { enText } from "../ui/follow.js";
 import { burst, buzz } from "../ui/motion.js";
 import { chatTurn, suggestReplies, aiErrorMessage } from "./ask.js";
 import { voiceInput, sayButton, RATE } from "./voice.js";
-import { speak, stopSpeaking } from "../speech.js";
+import { speak, stopSpeaking, voice as voiceEvents } from "../speech.js";
 import { lessonById, roleplayById } from "../content.js";
 
 const ROLEPLAY_TURNS = 6;
@@ -100,6 +100,10 @@ export function openChat(view, ctx, { personaId, roleplayId, level = 1 }) {
       h("a", { class: "btn quiet", href: "#start-l1" }, "Noch ein Gespräch"));
     scrollDown();
   }
+
+  const mute = () => { if (alive) setChildren(line, h("p", {}, "Auf diesem Gerät fehlt eine englische Stimme. Du kannst mitlesen. "), h("a", { href: "#start-l1" }, "Unter „Klingt die Stimme schlecht?“ steht, wie du eine einrichtest.")); };
+  voiceEvents.addEventListener("missing", mute);
+  ctx.onLeave(() => voiceEvents.removeEventListener("missing", mute));
 
   const voiceIn = voiceInput({
     id: "chat-text", label: "Deine Antwort:", button: "Senden",
