@@ -10,7 +10,7 @@ test("Ersteinrichtung führt zu Heute", async () => {
     await page.waitForURL(/#start$/);
     await page.getByRole("button", { name: "Weiter" }).click();
     await page.getByRole("button", { name: "Sprechen" }).click();
-    await page.getByText("Super, das hat geklappt!").waitFor();
+    await page.getByText(/^Das hat geklappt\./).waitFor();
     await page.getByRole("button", { name: "Weiter" }).click();
     await page.getByRole("button", { name: "Überspringen" }).click();
     await page.getByRole("button", { name: "Weiter" }).click();
@@ -120,7 +120,7 @@ test("App in zwei Tabs: nichts wird überschrieben", async () => {
   try {
     const other = await page.context().newPage(); await other.addInitScript(() => sessionStorage.setItem("__seeded", "1")); await other.goto(url + "#einstellungen");
     await other.getByRole("group", { name: "Tage pro Woche" }).getByRole("button", { name: "6" }).click();
-    await page.getByText("Ziel sind 6.").waitFor();
+    await page.getByText("Ziel diese Woche: 6 Übungstage.").waitFor();
     await page.getByRole("link", { name: "Einstellungen" }).click(); await page.getByRole("group", { name: "Sprechtempo" }).getByRole("button", { name: "normal" }).click();
     const s = (await readState(page)).settings; assert.equal(s.weeklyGoal, 6); assert.equal(s.voiceRate, "normal");
   } finally { await browser.close(); }

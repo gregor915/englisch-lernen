@@ -239,7 +239,11 @@ export function runExercises(view, list, { ctx, title, label = title, back = "#h
 
     // Weitersagen: welche Punkte schon vorkamen. Erzählen: wie viel schon zusammengekommen ist.
     const points = h("ul", { class: "points" }), told = h("p", { class: "told", role: "status" });
-    const drawPoints = (names) => setChildren(points, item.points.map((p, i) => h("li", { class: memo.points?.[i] ? "ok" : "" }, memo.points?.[i] && icon("check"), names || memo.points?.[i] ? p.label : `Punkt ${i + 1}`)));
+    const drawPoints = (names) => {
+      const hit = item.points.map((_, i) => !!memo.points?.[i]), n = hit.filter(Boolean).length;
+      setChildren(points, h("li", { class: "sum" }, n || names ? `${n} von ${hit.length} Punkten gesagt` : `${hit.length} Punkte sind wichtig`),
+        item.points.map((p, i) => (names || hit[i]) && h("li", { class: hit[i] ? "ok" : "" }, hit[i] && icon("check"), p.label)));
+    };
     const drawTell = () => { told.textContent = memo.words ? `${memo.words} Wörter bisher, Ziel ${tellGoal(step)}` : `Ziel: etwa ${tellGoal(step)} Wörter, auch in mehreren Anläufen`; };
     if (item.points) drawPoints(false);
     drawTell();
@@ -254,7 +258,7 @@ export function runExercises(view, list, { ctx, title, label = title, back = "#h
       react: () => scene(item.lead ?? "Was sagst du?"),
       ask: () => scene("Wie fragst du?"),
       describe: () => scene("Erklär das Wort auf Englisch, ohne es zu nennen", item.word),
-      retell: () => [h("p", { class: "task" }, `${item.title}. Worum ging es?`), veiled(item.text), points, listenButtons(item.text)],
+      retell: () => [h("p", { class: "task" }, "Hör zu und sag in deinen Worten, worum es geht"), h("p", { class: "big prompt" }, item.title), veiled(item.text), points, listenButtons(item.text)],
       tell: () => [h("p", { class: "task" }, "Erzähl auf Englisch"), says(item.en), h("p", { class: "de" }, item.de), step <= 4 && h("ul", { class: "starters en" }, item.starters.map((s) => h("li", {}, s))), told],
       fill: () => [h("p", { class: "task" }, "Sag den ganzen Satz mit dem passenden Wort"), h("p", { class: "en big" }, item.question), h("p", { class: "word-choice en" }, item.options.map((o) => h("span", {}, o)), hintBtn), hint],
       transform: () => [h("p", { class: "task" }, item.instructionDe), byEar ? veiled(item.from) : says(item.from), hint, listenButtons(item.from)],

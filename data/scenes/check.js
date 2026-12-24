@@ -10,7 +10,7 @@ export const CHECKS = [
 ~ Would you like to order something? = Möchten Sie etwas bestellen?
 @b Oh, we found two today. What does yours look like? = Oh, wir haben heute zwei gefunden. Wie sieht Ihres aus?
 ? Beschreib es.
-> black|white|blue|red|case|old|small|big|picture|photo|green|silver|pink|cover|screen
+> #color|case|old|small|big|picture|photo|silver|pink|cover|screen
 * It's black, and it has a blue case. = Es ist schwarz und hat eine blaue Hülle.
 * There's a photo of my grandkids on it. = Es ist ein Foto von meinen Enkeln darauf.
 ~ What color is it? = Welche Farbe hat es?
@@ -61,7 +61,7 @@ export const CHECKS = [
 ~ How often, and which one doesn't need water? = Wie oft, und welche braucht kein Wasser?
 @e Exactly. When could you come over to get the key? = Genau. Wann könnten Sie den Schlüssel holen kommen?
 ? Schlag eine Zeit vor.
-> tomorrow|today|tonight|monday|tuesday|wednesday|thursday|friday|saturday|sunday|morning|afternoon|evening|clock|now
+> #when|tomorrow|today|tonight|morning|afternoon|evening|clock|now
 * Tomorrow afternoon, if that's okay. = Morgen Nachmittag, wenn das passt.
 * I can take it now. = Ich kann ihn jetzt mitnehmen.
 ~ Tomorrow, maybe? = Vielleicht morgen?

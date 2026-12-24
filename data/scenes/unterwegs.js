@@ -8,7 +8,7 @@ export const UNTERWEGS = [
       talk: `
 @a Hello! Where are you flying today? = Guten Tag! Wohin fliegen Sie heute?
 ? Sag, wohin du fliegst.
-> frankfurt|germany|munich|berlin|home|hamburg
+> #town|fly|flying
 * I'm flying to Frankfurt. = Ich fliege nach Frankfurt.
 * To Germany, to Munich. = Nach Deutschland, nach München.
 ~ What city are you flying to? = In welche Stadt fliegen Sie?
@@ -70,7 +70,7 @@ export const UNTERWEGS = [
       talk: `
 @a Next, please. Hi, what can I do for you? = Der Nächste, bitte. Hallo, was kann ich für Sie tun?
 ? Erkläre, dass du deinen Flug nach Frankfurt verpasst hast.
-> missed|miss|late|gone|left|frankfurt
+> missed|miss|late|gone|left|away|without me|frankfurt
 * I missed my flight to Frankfurt. = Ich habe meinen Flug nach Frankfurt verpasst.
 * My plane to Germany left without me. = Mein Flugzeug nach Deutschland ist ohne mich abgeflogen.
 ~ Did something happen with your flight? = Ist etwas mit Ihrem Flug passiert?
@@ -189,7 +189,7 @@ export const UNTERWEGS = [
 ~ Check-out is at six. Any problem with that? = Auschecken ist um sechs. Ist das ein Problem?
 @f You're right, that makes no sense. I'll change it to two nights. Is there anybody we should let know? = Sie haben recht, das ergibt keinen Sinn. Ich ändere es auf zwei Nächte. Sollen wir jemandem Bescheid geben?
 ? Dein Sohn wohnt drei Stunden entfernt. Überleg laut, ob du lieber zu ihm fährst.
-> son|family|drive|hours|call|stay with|pick|maybe|could|daughter
+> #family|drive|hours|call|stay with|pick|maybe|could
 * My son lives three hours away. Maybe he could pick me up instead. = Mein Sohn wohnt drei Stunden entfernt. Vielleicht könnte er mich stattdessen abholen.
 * I'd like to call my family first. Then I'll decide. = Ich möchte erst meine Familie anrufen. Dann entscheide ich mich.
 ~ Do you have family in the area? = Haben Sie Familie in der Gegend?
@@ -216,7 +216,7 @@ export const UNTERWEGS = [
 ~ Are you missing a bag? = Fehlt Ihnen eine Tasche?
 @b I'm sorry. What color is it? = Das tut mir leid. Welche Farbe hat er?
 ? Beschreib die Farbe.
-> blue|red|black|green|gray|brown|white|yellow|dark|orange|silver
+> #color|dark|orange|silver
 * It's blue. = Er ist blau.
 * It's black with a red ribbon. = Er ist schwarz mit einem roten Band.
 ~ Is it black, blue, red? = Ist er schwarz, blau, rot?
@@ -228,7 +228,7 @@ export const UNTERWEGS = [
 ~ What size is it? = Welche Größe hat er?
 @d Okay. Where are you staying? = Okay. Wo wohnen Sie?
 ? Sag, wo du wohnst.
-> son|daughter|family|hotel|house|street|friend|with
+> #family|hotel|house|street|friend|with
 * With my son's family. = Bei der Familie meines Sohnes.
 * I'm staying at a hotel. = Ich wohne in einem Hotel.
 ~ Are you staying at a hotel? = Wohnen Sie in einem Hotel?
@@ -244,7 +244,7 @@ export const UNTERWEGS = [
 ~ Which flight were you on? = Mit welchem Flug kamen Sie?
 @b Can you describe the suitcase for me? = Können Sie mir den Koffer beschreiben?
 ? Beschreib Farbe, Größe oder was sonst auffällt.
-> blue|red|black|green|gray|brown|big|small|large|wheels|old|new|hard|soft|tag|handle
+> #color|big|small|large|wheels|old|new|hard|soft|tag|handle
 * It's a big gray suitcase with four wheels. = Es ist ein großer grauer Koffer mit vier Rollen.
 * It's red and quite old. = Er ist rot und ziemlich alt.
 ~ What does it look like? = Wie sieht er aus?
@@ -278,13 +278,13 @@ export const UNTERWEGS = [
 ~ It's black, just like you said. Is it yours? = Er ist schwarz, wie Sie gesagt haben. Ist es Ihrer?
 @b Oh. But this was the last one on the belt. = Oh. Aber das war der letzte auf dem Band.
 ? Vermute, was passiert ist.
-> somebody|someone|took|wrong|maybe|mistake|person|mixed|other
+> somebody|someone|took|wrong|maybe|mistake|person|mixed|other|another|think|has mine|has my|stolen
 * Maybe somebody took mine by mistake. = Vielleicht hat jemand aus Versehen meinen genommen.
 * I think someone has the wrong suitcase. = Ich glaube, jemand hat den falschen Koffer.
 ~ What do you think happened? = Was ist Ihrer Meinung nach passiert?
 @c That makes sense. There's a name in this one: Mr. Miller. Did you talk to him on the plane? = Das ergibt Sinn. Hier steht ein Name: Mr. Miller. Haben Sie im Flugzeug mit ihm gesprochen?
 ? Ein älterer Herr saß neben dir. Erzähl davon.
-> man|next to|sat|sitting|old|older|#yes|gentleman|maybe -> d
+> man|next to|sat|sitting|old|older|#yes|gentleman|maybe|talked|spoke|friendly|nice -> d
 > #no -> d
 * Yes, maybe. An older man was sitting next to me. = Ja, vielleicht. Neben mir saß ein älterer Herr.
 * No, I don't know him. = Nein, ich kenne ihn nicht.
@@ -460,7 +460,7 @@ export const UNTERWEGS = [
       talk: `
 @a Hmm, I can't find a reservation under that name. = Hm, unter diesem Namen finde ich keine Reservierung.
 ? Bitte ihn, noch einmal nachzusehen, oder buchstabiere.
-> again|check|spell|look|booked|online|sure|other|last name|first name
+> again|check|spell|#spelled|look|booked|online|internet|sure|other|last name|first name|name
 * Could you check again, please? I booked it online. = Könnten Sie bitte noch einmal nachsehen? Ich habe online gebucht.
 * Maybe you spelled it wrong. = Vielleicht haben Sie es falsch geschrieben.
 ~ Are you sure you booked with us? = Sind Sie sicher, dass Sie bei uns gebucht haben?
@@ -592,7 +592,7 @@ export const UNTERWEGS = [
 ~ Your passport? = Ihren Pass?
 @b Why are you visiting the United States? = Warum besuchen Sie die USA?
 ? Du besuchst deine Familie.
-> family|son|daughter|grandchildren|visit|vacation|holiday
+> #family|visit|vacation|holiday
 * I'm visiting my family. = Ich besuche meine Familie.
 * To see my grandchildren. = Um meine Enkel zu sehen.
 ~ Vacation, business, or family? = Urlaub, Arbeit oder Familie?
@@ -604,7 +604,7 @@ export const UNTERWEGS = [
 ~ How many days or weeks? = Wie viele Tage oder Wochen?
 @d And where are you staying? = Und wo wohnen Sie?
 ? Bei deinem Sohn in Michigan.
-> son|daughter|family|ann arbor|michigan|house|hotel
+> #family|ann arbor|michigan|house|hotel
 * With my son in Ann Arbor. = Bei meinem Sohn in Ann Arbor.
 * At my son's house. = Im Haus meines Sohnes.
 ~ At a hotel, or with family? = Im Hotel oder bei der Familie?
@@ -614,13 +614,13 @@ export const UNTERWEGS = [
       talk: `
 @a Hello. What's the purpose of your trip? = Guten Tag. Was ist der Zweck Ihrer Reise?
 ? „Purpose“ heißt Zweck. Sag, warum du kommst.
-> visit|family|son|daughter|grandchildren|christmas|birthday|vacation|holiday
+> #family|visit|christmas|birthday|vacation|holiday
 * I'm visiting my son and his family. = Ich besuche meinen Sohn und seine Familie.
 * I want to spend Christmas with my family. = Ich möchte Weihnachten mit meiner Familie verbringen.
 ~ Why did you come here? = Warum sind Sie hergekommen?
 @b That's nice. When are you going back? = Das ist schön. Wann fliegen Sie zurück?
 ? Sag, wann du zurückfliegst.
-> tenth|january|weeks|flying|fly|back|on|ticket|days|sunday|saturday
+> #when|tenth|flying|fly|back|on|ticket
 * I'm flying back on January tenth. = Ich fliege am zehnten Januar zurück.
 * In three weeks. I already have a ticket. = In drei Wochen. Ich habe schon ein Ticket.
 ~ Do you have a return ticket? = Haben Sie ein Rückflugticket?
@@ -654,7 +654,7 @@ export const UNTERWEGS = [
 ~ No food at all? = Gar keine Lebensmittel?
 @b Then what's this apple in your bag? = Und was ist dann dieser Apfel in Ihrer Tasche?
 ? Oh! Entschuldige dich und erkläre es.
-> sorry|forgot|plane|apple|know|mistake
+> sorry|forgot|forgotten|plane|airplane|apple|know|knew|mistake
 * Oh, I'm sorry! I forgot about it. = Oh, Entschuldigung! Den habe ich vergessen.
 * It's from the plane. I didn't think about it. = Der ist aus dem Flugzeug. Daran habe ich nicht gedacht.
 ~ Where does the apple come from? = Woher kommt der Apfel?
@@ -666,13 +666,13 @@ export const UNTERWEGS = [
 ~ A fine means you have to pay money. Do you understand? = Strafe heißt, dass Sie Geld zahlen müssen. Verstehen Sie das?
 @d Is there anything else in there that I should know about? Think carefully. = Ist noch etwas darin, von dem ich wissen sollte? Überlegen Sie genau.
 ? Überleg laut: Schokolade und selbst gemachte Marmelade.
-> jam|chocolate|honey|cookies|cake|homemade|think|present|tea|bread
+> jam|marmalade|sweets|candy|nothing else|chocolate|honey|cookies|cake|homemade|think|present|tea|bread
 * Yes, some homemade jam and chocolate. = Ja, selbst gemachte Marmelade und Schokolade.
 * Let me think. There's a jar of jam for my son. = Lassen Sie mich überlegen. Da ist ein Glas Marmelade für meinen Sohn.
 ~ Any other food, maybe a present? = Andere Lebensmittel, vielleicht ein Geschenk?
 @e Jam is fine. I appreciate your honesty. I'll have to take the apple, though. = Marmelade ist in Ordnung. Danke für Ihre Ehrlichkeit. Den Apfel muss ich aber behalten.
 ? Sag, dass das natürlich in Ordnung ist.
-> course|okay|fine|#yes|understand|take|thank|sure
+> course|okay|fine|#yes|understand|take|thank|sure|have it|problem|sorry
 * Of course, please take it. = Natürlich, bitte nehmen Sie ihn.
 * That's fine. Thank you for your help. = Das ist in Ordnung. Danke für Ihre Hilfe.
 ~ Is that okay with you? = Ist das für Sie in Ordnung?

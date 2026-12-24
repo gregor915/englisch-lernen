@@ -14,13 +14,13 @@ export const FAMILIE = [
 ~ What's up? Are you planning a trip? = Was gibt's? Planst du eine Reise?
 @b Oh, that would be great! When? = Oh, das wäre toll! Wann?
 ? Sag, wann.
-> january|february|march|april|may|june|july|august|september|october|november|december|spring|summer|fall|winter|month|easter|christmas|week
+> #when|spring|summer|fall|winter|month|easter|christmas|week
 * In April. = Im April.
 * Maybe in the summer. = Vielleicht im Sommer.
 ~ Which month? = In welchem Monat?
 @c Perfect. How long can you stay? = Perfekt. Wie lange kannst du bleiben?
 ? Sag, wie lange.
-> week|day|month|two|three|long
+> week|day|month|two|three|four|until|end|#when|long
 * For two weeks. = Für zwei Wochen.
 * Ten days. = Zehn Tage.
 ~ One week, two weeks? = Eine Woche, zwei Wochen?
@@ -36,7 +36,7 @@ export const FAMILIE = [
       talk: `
 @a So, did you book your flight? = Und, hast du deinen Flug gebucht?
 ? Ja. Sag, an welchem Tag du ankommst.
-> saturday|sunday|monday|tuesday|wednesday|thursday|friday|april|arrive|booked|come
+> #when|arrive|booked|come
 * Yes, I'll arrive on Saturday, April fifth. = Ja, ich komme am Samstag an, dem fünften April.
 * Yes! I'm coming on a Friday. = Ja! Ich komme an einem Freitag.
 ~ What day do you get here? = An welchem Tag kommst du an?
@@ -434,7 +434,7 @@ export const FAMILIE = [
 ~ [ben] Can I go now? = Kann ich jetzt gehen?
 @e Okay. Sorry, Ben. Do you want to build a new tower with me? = Okay. Entschuldige, Ben. Willst du mit mir einen neuen Turm bauen?
 ? Lob die beiden.
-> proud|good|great|nice|well done|better|lovely|see
+> proud|good|great|nice|well done|better|lovely|see|like|love|happy|wonderful|super
 * I'm so proud of you two. = Ich bin so stolz auf euch beide.
 * That's much better. = Das ist viel besser.
 ~ Look, Grandma, we're friends again. = Schau, Oma, wir sind wieder Freunde.
@@ -468,7 +468,7 @@ export const FAMILIE = [
 ~ What should I do? = Was soll ich machen?
 @e What if she's still mad at me? = Und wenn sie immer noch böse auf mich ist?
 ? Mach ihr Mut.
-> try|brave|friend|time|then|help|proud|still|maybe|worry|together|wait
+> try|brave|friend|time|then|help|proud|still|maybe|worry|together|wait|happy|think|sure|will|like you|love
 * Then give her some time. You were brave to tell me. = Dann gib ihr etwas Zeit. Es war mutig, mir das zu sagen.
 * Just try it. I'll help you. = Versuch es einfach. Ich helfe dir.
 ~ I'm scared, Grandma. = Ich habe Angst, Oma.
@@ -609,7 +609,7 @@ export const FAMILIE = [
 ~ He was the last one there. = Er war der Letzte dort.
 @c He's fine. The teacher is reading him a story. = Es geht ihm gut. Die Erzieherin liest ihm eine Geschichte vor.
 ? Biete an, sofort loszufahren.
-> go|now|drive|right away|pick|walk|leave|get him|minutes
+> go|now|drive|right away|immediately|on my way|pick|walk|leave|get him|bring|minutes|will
 * I'll go and get him right now. = Ich gehe ihn sofort holen.
 * I can be there in ten minutes. = Ich kann in zehn Minuten da sein.
 ~ Somebody has to get him. = Jemand muss ihn holen.

@@ -802,6 +802,11 @@ body.focus:has(.talk) { --page: var(--bg); }
 .helping .chat-controls { padding-top: 6px; }
 .helping .mic-circle.mic-circle { width: 64px; height: 64px; }
 .ending .chat-controls { visibility: hidden; }
+/* Auf kleinen Handys macht das Bild den Vorschlägen Platz, die Frage bleibt lesbar. */
+@media (max-height: 720px) {
+  .helping .seat, .helping .talk-task, .helping .mine { display: none; }
+  .helping .talk-body { padding-top: 14px; }
+}
 .facts { display: grid; gap: 2px; margin: 18px 0; }
 .facts > div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 2px solid var(--line); }
 .facts dd { margin: 0; font-weight: 750; text-align: right; }
@@ -811,6 +816,9 @@ body.focus:has(.talk) { --page: var(--bg); }
 .points, .starters { margin: 14px 0; padding: 0; list-style: none; }
 .points li { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 0; border-top: 2px solid color-mix(in srgb, currentColor 18%, transparent); font-weight: 600; opacity: 0.75; }
 .points li.ok { opacity: 1; }
+.points .sum { border: 0; }
+.kind-retell:not(.done) .veiled { display: none; }
+@media (max-height: 720px) { .kind-tell .lake > .swimmer { display: none; } .kind-tell .ex-task { padding-bottom: 34px; --fit-scale: 0.68; } .kind-tell :is(.starters, .told) { margin: 8px 0; } }
 .points .icon { width: 22px; height: 22px; stroke-width: 3; }
 .starters { display: flex; flex-wrap: wrap; gap: 8px; }
 .starters li { padding: 7px 15px; border-radius: 20px; background: color-mix(in srgb, var(--stage-ink) 13%, transparent); font-weight: 600; }
@@ -873,9 +881,10 @@ body.focus:has(.talk) { --page: var(--bg); }
 @keyframes star-rise { from { transform: translateY(46px) scale(0.2); opacity: 0; } }
 @keyframes star-ring { from { transform: scale(0.4); opacity: 0.9; } to { transform: scale(3.4); opacity: 0; } }
 .sky-page { position: relative; margin: -12px -18px 0; padding: 14px 20px 270px; overflow: hidden; }
-[data-route="himmel"] { --page: #0b4450; --area: #061522; }
-[data-route="himmel"] #top { color: #fff; }
-[data-route="himmel"] #view { padding-bottom: 0; }
+body[data-route="himmel"] { --page: #0b4450; --area: #061522; }
+body[data-route="himmel"] #top { color: #fff; }
+body[data-route="himmel"] #tabs { --area: #ffe9a6; }
+body[data-route="himmel"] #view { padding-bottom: 0; }
 .sky-page > p { max-width: 24em; margin: 0 0 10px; }
 .sky-page .sky-count { margin: 0 0 8px; font-size: 1.6rem; font-weight: 700; }
 .sky-count .num { font-size: 4.4rem; font-weight: 800; line-height: 0.95; letter-spacing: -0.05em; }
@@ -901,6 +910,7 @@ body.focus:has(.talk) { --page: var(--bg); }
 
 /* Zuwachs nach der Runde */
 .gain { display: grid; gap: 18px; margin: 26px 0; }
+.ask ~ .mission { margin-top: 84px; }
 .gain-row { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 4px 12px; --tone: var(--water); }
 .gain-row[data-area="vocab"], .course[data-area="vocab"] { --tone: #e0a100; }
 .gain-row[data-area="grammar"], .course[data-area="grammar"] { --tone: #8f74e8; }

@@ -5,7 +5,7 @@ import { weekDays } from "../dates.js";
 export function weekText(ctx) {
   const { done, goal } = weekProgress(ctx.state, ctx.today());
   if (done >= goal) return `Wochenziel erreicht: ${done} von ${goal} Tagen.`;
-  if (!done) return `Diese Woche noch kein Übungstag, Ziel sind ${goal}.`;
+  if (!done) return `Ziel diese Woche: ${goal} Übungstage.`;
   return `${done} von ${goal} Übungstagen diese Woche.`;
 }
 

@@ -8,13 +8,13 @@ export const ALLTAG = [
       talk: `
 @a Hi there! How can I help you? = Hallo! Wie kann ich Ihnen helfen?
 ? Sag, dass du etwas zurückgeben möchtest.
-> return|bring back|give back|take back|exchange|refund|money back
+> return|bring back|give back|take back|exchange|change|refund|money back|wrong size
 * I'd like to return this sweater. = Ich möchte diesen Pullover zurückgeben.
 * Can I return this, please? = Kann ich das bitte zurückgeben?
 ~ Do you want to return the sweater? = Möchten Sie den Pullover zurückgeben?
 @b Sure. Is there something wrong with it? = Klar. Stimmt etwas nicht damit?
 ? Sag, was nicht passt.
-> small|big|large|tight|size|fit|long|short|color|broken|hole|like
+> small|big|large|tight|size|fit|long|short|color|colour|broken|hole|like|already|has one|nice|too
 * It's too small. = Er ist zu klein.
 * It doesn't fit me. = Er passt mir nicht.
 ~ What's the problem? The size? The color? = Was ist das Problem? Die Größe? Die Farbe?
@@ -44,7 +44,7 @@ export const ALLTAG = [
 ~ Is there a problem with the lamp? = Gibt es ein Problem mit der Lampe?
 @b Oh, I'm sorry about that. When did you buy it? = Oh, das tut mir leid. Wann haben Sie sie gekauft?
 ? Sag, wann du sie gekauft hast.
-> yesterday|week|monday|tuesday|wednesday|thursday|friday|saturday|sunday|ago|day|month|last|weekend
+> #when|yesterday|week|ago|day|month|last|weekend
 * I bought it last week. = Ich habe sie letzte Woche gekauft.
 * Three days ago. = Vor drei Tagen.
 ~ Was it this week or last week? = War es diese oder letzte Woche?
@@ -87,13 +87,13 @@ export const ALLTAG = [
 ~ You don't have the receipt with you? = Haben Sie den Bon nicht dabei?
 @c Hmm. I can't take it back without a receipt. = Hm. Ohne Bon kann ich es nicht zurücknehmen.
 ? Widersprich höflich oder frag nach einer anderen Möglichkeit.
-> card|paid|pay|look up|find|computer|system|check|but|other|way|manager|please|bought|here|anything
+> card|paid|pay|look up|look|find|computer|system|possibility|possible|chance|check|but|other|way|manager|please|bought|here|anything
 * But I paid by card. Can you look it up? = Aber ich habe mit Karte bezahlt. Können Sie das nachsehen?
 * Is there another way? I bought it here. = Gibt es eine andere Möglichkeit? Ich habe es hier gekauft.
 ~ Without the receipt it's difficult. How did you pay? = Ohne Bon ist es schwierig. Wie haben Sie bezahlt?
 @d If you paid by card, I can look for it. What day was it? = Wenn Sie mit Karte bezahlt haben, kann ich danach suchen. An welchem Tag war es?
 ? Nenn den Tag, so gut du kannst.
-> monday|tuesday|wednesday|thursday|friday|saturday|sunday|yesterday|week|ago|day|think|remember|morning|afternoon|weekend
+> #when|yesterday|week|ago|day|think|remember|morning|afternoon|weekend
 * I think it was on Saturday. = Ich glaube, es war am Samstag.
 * It was about a week ago. = Es war vor etwa einer Woche.
 ~ Do you remember the day? The weekend, maybe? = Erinnern Sie sich an den Tag? Vielleicht am Wochenende?
@@ -266,7 +266,7 @@ export const ALLTAG = [
 ~ Is there anything you can't eat? = Gibt es etwas, das Sie nicht essen dürfen?
 @c Good to know. The salad comes with walnuts, but we can leave them out. = Gut zu wissen. Im Salat sind Walnüsse, aber wir können sie weglassen.
 ? Bitte darum.
-> #yes|leave|without|no nuts|out
+> #yes|leave|without|no nuts|out|nice|thank|no walnuts
 * Yes, please leave them out. = Ja, bitte lassen Sie sie weg.
 * That would be great. Without nuts, please. = Das wäre toll. Ohne Nüsse, bitte.
 ~ So no walnuts, right? = Also keine Walnüsse, richtig?
@@ -285,7 +285,7 @@ export const ALLTAG = [
 ~ Which one would you like? = Welches hätten Sie gern?
 @e And to drink? = Und zu trinken?
 ? Bestell ein Getränk.
-> water|tea|coffee|juice|lemonade|coke|beer|wine|soda|nothing
+> #drink
 * Just water, please. = Nur Wasser, bitte.
 * An iced tea without sugar, please. = Einen Eistee ohne Zucker, bitte.
 ~ Water, tea, a soda? = Wasser, Tee, eine Limo?
@@ -295,7 +295,7 @@ export const ALLTAG = [
       talk: `
 @a Here we go, one cheeseburger with fries. Enjoy! = Bitte sehr, ein Cheeseburger mit Pommes. Guten Appetit!
 ? Das ist falsch. Du hattest Suppe bestellt.
-> soup|ordered|wrong|mistake|not what|not my|sorry|excuse
+> soup|ordered|wrong|mistake|not what|not my|not mine|not this|sorry|excuse|but
 * Excuse me, this isn't what I ordered. = Entschuldigung, das habe ich nicht bestellt.
 * I'm sorry, I ordered the soup. = Entschuldigung, ich habe die Suppe bestellt.
 ~ Is something wrong? = Stimmt etwas nicht?
@@ -319,7 +319,7 @@ export const ALLTAG = [
 ~ Would you like the grilled cheese? = Möchten Sie das Käsesandwich?
 @e About ten minutes. Would you like something while you wait? It's on us. = Etwa zehn Minuten. Möchten Sie in der Zwischenzeit etwas? Das geht aufs Haus.
 ? „On us“ heißt: Es kostet nichts. Nimm etwas oder lehne ab.
-> #yes|coffee|tea|water|drink|juice|bread|kind|nice|thank -> f
+> #drink|#yes|drink|bread|kind|nice|thank -> f
 > #no -> f
 * That's very kind. A coffee, please. = Das ist sehr nett. Einen Kaffee, bitte.
 * No, thank you. I'm fine. = Nein, danke. Alles gut.
@@ -382,7 +382,7 @@ export const ALLTAG = [
 ~ Do you have a reservation? = Haben Sie reserviert?
 @b I don't see anything under tonight. When did you call, and who did you speak to? = Für heute sehe ich nichts. Wann haben Sie angerufen, und mit wem haben Sie gesprochen?
 ? Antworte auf beide Fragen, so gut du kannst.
-> week|monday|tuesday|wednesday|thursday|friday|saturday|sunday|ago|man|woman|name|remember|lady|online
+> #when|week|ago|man|woman|name|remember|lady|online
 * I called two weeks ago. I spoke to a man, but I don't remember his name. = Ich habe vor zwei Wochen angerufen. Ich habe mit einem Mann gesprochen, aber ich weiß seinen Namen nicht mehr.
 * It was on a Monday, and I talked to a young woman. = Es war an einem Montag, und ich habe mit einer jungen Frau gesprochen.
 ~ Do you remember when you called? = Wissen Sie noch, wann Sie angerufen haben?
@@ -433,7 +433,7 @@ export const ALLTAG = [
 ~ How do you feel? Do you have any pain? = Wie fühlen Sie sich? Haben Sie Schmerzen?
 @b I'm sorry to hear that. How long have you had it? = Das tut mir leid. Wie lange haben Sie das schon?
 ? Sag, seit wann.
-> day|week|monday|tuesday|wednesday|thursday|friday|saturday|sunday|yesterday|since|for|ago
+> #when|day|week|yesterday|since|for|ago
 * For three days. = Seit drei Tagen.
 * It started on Monday. = Es hat am Montag angefangen.
 ~ Since when? Two days, a week? = Seit wann? Zwei Tage, eine Woche?
@@ -608,7 +608,7 @@ export const ALLTAG = [
 ~ Is there anything you'd like to ask first? = Möchten Sie vorher etwas fragen?
 @e Good question. Sometimes it comes back after a few hours, so we want to be careful. Is there someone who can pick you up later? = Gute Frage. Manchmal kommt es nach ein paar Stunden wieder, darum sind wir vorsichtig. Kann Sie später jemand abholen?
 ? Dein Sohn kann kommen, muss aber erst angerufen werden.
-> son|daughter|call|family|pick|phone|#yes
+> #family|call|pick|phone|#yes
 * My son can pick me up, but I have to call him first. = Mein Sohn kann mich abholen, aber ich muss ihn erst anrufen.
 * Yes, my son. Could I use a phone? = Ja, mein Sohn. Könnte ich ein Telefon benutzen?
 ~ Is your family here? = Ist Ihre Familie hier?
@@ -641,7 +641,7 @@ export const ALLTAG = [
 ~ Would you like to make an appointment? = Möchten Sie einen Termin machen?
 @b Sure. Is Tuesday okay for you? = Gern. Passt Ihnen Dienstag?
 ? Sag ja oder nenn einen anderen Tag.
-> #yes|tuesday|monday|wednesday|thursday|friday
+> #when|#yes
 * Yes, Tuesday is fine. = Ja, Dienstag passt.
 * Wednesday would be better. = Mittwoch wäre besser.
 ~ Which day is good for you? = Welcher Tag passt Ihnen?
@@ -669,7 +669,7 @@ export const ALLTAG = [
 ~ Do you need an appointment? What's the problem? = Brauchen Sie einen Termin? Was ist das Problem?
 @b Oh dear. The next free appointment is on Friday at four. = Oje. Der nächste freie Termin ist am Freitag um vier.
 ? Frag, ob es früher geht.
-> earlier|sooner|before|today|tomorrow|pain|long|other|#yes
+> earlier|sooner|before|today|tomorrow|pain|hurt|long|late|other|another|possible|#yes
 * Do you have anything earlier? = Haben Sie etwas früher?
 * That's a long time. Is there something tomorrow? = Das ist lang hin. Geht morgen etwas?
 ~ Friday at four. Would that work? = Freitag um vier. Würde das gehen?
