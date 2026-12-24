@@ -190,7 +190,7 @@ Wer wenig Zeit hat, macht nur Aufwärmen und Gespräch.
 - **Mehr Neues:** Wörter werden in ganzen Sätzen geübt, und in jeder Runde ist Platz für Neues reserviert. Ziel in 26 Wochen bei 4 Tagen pro Woche: mindestens 110 Sätze und 120 Wörter. Dazu kommen die Umbau-Varianten.
 - **Grammatik hört nicht auf:** Nach den Lektionen übt sie das, was ihr in Gesprächen wirklich passiert, zum Beispiel die Vergangenheit.
 - **Ein Prüfgespräch im Monat:** eine Situation, die sie noch nicht kennt, ohne Vorbereitung. Die App vergleicht mit dem Vormonat: Ziel erreicht, Hilfe gebraucht, gezögert. **Es wird nichts aufgenommen oder gespeichert, was sie sagt.**
-- **Kurze Einstufung alle sechs Wochen** mit neuen Aufgaben, damit das Niveau stimmt.
+- **Niveau aus jeder Antwort:** Die App rechnet nach jeder Aufgabe mit. Eine Pflicht-Einstufung alle paar Wochen ist deshalb unnötig. Wer mag, wiederholt sie, dafür gibt es fast doppelt so viele Aufgaben.
 
 ## 7. Ton: erwachsen und ruhig
 

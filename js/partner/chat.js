@@ -96,7 +96,7 @@ export function openChat(view, ctx, { personaId, roleplayId, level = 1 }) {
     burst(stage.el.querySelector(".figure"), 30);
     buzz(30);
     quit.remove();
-    setChildren(inner, h("div", { class: "feedback ok" }, h("p", { class: "praise" }, "Gut gemacht!"), h("p", {}, "Das war ein ganzes Gespräch auf Englisch.")),
+    setChildren(inner, h("div", { class: "feedback ok" }, h("p", { class: "praise" }, "Fertig."), h("p", {}, "Das war ein ganzes Gespräch auf Englisch.")),
       ctx.backButton("Zurück zur App"),
       h("a", { class: "btn quiet", href: "#start-l1" }, "Noch ein Gespräch"));
     scrollDown();

@@ -44,7 +44,7 @@ test("Rollenspiel endet nach sechs Beiträgen", async () => {
   const { browser, page } = await openPartner({ speech: Array(6).fill(["hello"]), ai: Array(6).fill(0).map((_, i) => turn({ reply: `Answer ${i + 1}` })), hash: "#rolle-food-r1-l2" });
   try {
     for (let i = 1; i <= 6; i++) { await mic(page).click(); await page.getByText(`Answer ${i}`).waitFor(); }
-    await page.getByText("Gut gemacht!").waitFor();
+    await page.getByText("Fertig.", { exact: true }).waitFor();
     assert.equal(await mic(page).count(), 0);
     await page.getByRole("link", { name: "Noch ein Gespräch" }).click();
     await page.getByText("Mit wem möchtest du heute reden?").waitFor();

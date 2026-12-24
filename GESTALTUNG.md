@@ -1,6 +1,6 @@
 # Gestaltung: Lous See
 
-**Versprechen:** Jeden Tag zehn Minuten, und du hast Englisch laut gesprochen.
+**Versprechen:** Jeden Tag gut zehn Minuten, und du hast Englisch laut gesprochen.
 
 **Leitbild:** Alles spielt an einem See in Michigan. Oben ist Luft mit großen Sätzen, unten ist Wasser mit dem Mikrofon. Dazwischen schwimmt **Lou, ein Eistaucher**. Eistaucher leben auf diesen Seen und sind berühmt für ihre Stimme.
 
@@ -11,7 +11,10 @@
 | Boje | ein Übungstag, leuchtet rot |
 | Leuchtturm | das Wochenziel |
 | Welle vom Finger aus | Antippen und Seitenwechsel |
-| Flaschenpost | die Mission der Woche |
+| Flaschenpost | ein Satz für den nächsten Anruf |
+| Stern | ein Satz; je sicherer er sitzt, desto heller |
+| Sternbild | ein Thema, 18 Figuren in `data/figures.js` |
+| Fünf Punkte unter „Richtig.“ | so fest sitzt der Satz, dazu wann er wiederkommt |
 
 ## Lou
 
@@ -45,7 +48,8 @@ Jeder Bereich hat eine Farbe. Kopf, Leiste, Übungsbildschirm und die Statusleis
 | Seitenwechsel | Die neue Seite öffnet sich als Kreis vom Finger aus, das angetippte Bild wandert mit |
 | Vorlesen | Wort für Wort leuchtet auf, Lou bewegt den Schnabel |
 | Zuhören | Lou reckt den Hals, das Mikrofon zeigt Balken |
-| Richtig | Der See steigt grün an, Lou tanzt, Konfetti, kurzes Vibrieren |
+| Richtig | Der See steigt grün an, Lou freut sich, kurzes Vibrieren. Konfetti nur beim Wochenziel |
+| Ende der Runde | Neue Sterne steigen nacheinander auf, der Weg zur nächsten Stufe wächst um das Stück von heute |
 | Neue Stufe | Eine dunkle Tafel springt auf, die Becken füllen sich nacheinander |
 | Nur hören | Die Wörter liegen verdeckt da und tauchen auf, sobald sie gesagt sind |
 | Nächste Aufgabe | Das Wasser läuft wieder ab |
@@ -60,10 +64,12 @@ Jeder Bereich hat eine Farbe. Kopf, Leiste, Übungsbildschirm und die Statusleis
 
 | So klingt die App | Ja | Nein |
 |---|---|---|
-| ermutigend | „Fast! Hör nochmal.“ | „Falsch.“ |
-| klar | „Noch 3, dann geht der Leuchtturm an.“ | „0 von 4 Tagen geschafft“ |
+| sachlich, unter Erwachsenen | „Richtig.“ „Noch nicht ganz.“ | „Super!!“ „Mega!“ „Falsch.“ |
+| klar | „3 von 4 Übungstagen diese Woche.“ | „0 von 4 Tagen geschafft“ |
 | ohne Urteil | „Hören wird wieder etwas leichter.“ | „Du bist abgestiegen.“ |
 | ruhig | „13 Tage in den letzten 12 Wochen.“ | „Du verlierst deine Serie!“ |
+
+**Belohnung** zeigt immer echten Zuwachs: ein Satz, der jetzt sitzt, ein Stück Weg, ein Gespräch ohne Hilfe. Keine Punkte, keine Münzen, keine Serien. Wird etwas schwächer, steht es da, ohne Kommentar.
 
 ## App-Symbol
 
