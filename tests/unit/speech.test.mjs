@@ -64,5 +64,8 @@ test("Eine bessere Stimme geht vor, das Handy springt nur ein, wenn sie nicht ka
   let ok = true; const asked = []; useVoiceEngine({ say: async (text, { who }) => { asked.push([text, who]); return ok; }, stop() {} });
   await speak("I made this up.", { who: "lily" }); assert.deepEqual([asked, said], [[["I made this up.", "lily"]], []]);
   ok = false; await speak("Still here.", { who: "lily" }); assert.deepEqual(said, ["Still here."]);
+  globalThis.speechSynthesis.getVoices = () => [{ name: "Microsoft Ana Online (Natural)", lang: "en-US" }, { name: "Microsoft Aria Online (Natural)", lang: "en-US" }];
+  ok = true; asked.length = said.length = 0; await speak("Kid.", { who: "ben" }); await speak("Mom.", { who: "emily" });
+  assert.deepEqual([said, asked], [["Kid."], [["Mom.", "emily"]]], "eine echte Kinderstimme geht vor");
   useVoiceEngine(null);
 });

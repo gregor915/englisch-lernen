@@ -136,8 +136,9 @@ export function speak(text, { rate = 1, lang = "en-US", who } = {}) {
   const url = lang === "en-US" && globalThis.Audio ? clipUrl(text, who) : null;
   const mine = ++turn;
   const device = () => synthesize(text, { rate, lang, like: PERSONAS[who]?.voice });
+  const kidHere = () => PERSONAS[who]?.voice === "child" && LIKE.child.test(bestVoice(deviceVoices(), lang, "child")?.name ?? ""); // echte Kinderstimme geht vor
   const better = async () => { const ok = await engine.say(text, { rate, who, onStart: (progress) => { if (mine === turn) announce(text, progress); } }); if (!ok && mine === turn) await device(); };
-  const spoken = url ? playClip(text, url, rate).catch(device) : engine && lang === "en-US" ? better() : device();
+  const spoken = url ? playClip(text, url, rate).catch(device) : engine && lang === "en-US" && !(kidHere() && !engine.off) ? better() : device();
   return spoken.finally(() => { if (mine === turn) silence(); });
 }
 
@@ -176,7 +177,8 @@ async function synthesize(text, { rate, lang, like }) {
     const synth = globalThis.speechSynthesis;
     if (!synth) { resolve(); return; }
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = lang; u.rate = rate; // die Tonhöhe bleibt, wie sie ist: verstellt klingt jede Handystimme blechern
+    u.lang = lang; u.rate = rate;
+    if (like === "child" && !LIKE.child.test(chosen?.name ?? "")) u.pitch = 1.15; // nur leicht: stärker verstellt klingt jede Stimme blechern
     if (chosen) u.voice = chosen;
     const fallback = setTimeout(resolve, 2000 + text.length * 120);
     // Handystimmen melden selten jedes Wort, darum wird die Dauer geschätzt.
