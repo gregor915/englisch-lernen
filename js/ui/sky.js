@@ -1,7 +1,7 @@
 // „Dein Himmel“: Sternbilder zeichnen, Seite, Streifen auf „Heute“ und der Zuwachs nach der Runde.
 import { h, setChildren } from "./dom.js";
 import { svgEl, swimmingLou, wave } from "./art.js";
-import { countUp } from "./motion.js";
+import { countUp, whenSeen } from "./motion.js";
 import { gained, sky } from "../sky.js";
 
 const SIZE = [0, 2, 2.7, 3.4];
@@ -29,8 +29,8 @@ export function renderSky(view, ctx) {
     h("p", { class: "sky-count" }, countUp(lit), h("span", {}, lit === 1 ? " Stern" : " Sterne")),
     h("p", {}, "Jeder Stern ist ein Satz. Je sicherer er sitzt, desto heller leuchtet er. Jedes Sternbild ist ein Thema."),
     bright > 0 && h("p", { class: "small" }, `${bright} ${bright === 1 ? "leuchtet" : "leuchten"} schon ganz hell.`),
-    h("div", { class: "sky-map" }, list.map((c) => h("a", { class: `sky-spot${c.lit === c.total ? " whole" : ""}`, href: `#sprechen/thema/${c.id}` },
-      figure(c), h("strong", {}, c.title), h("span", { class: "small" }, `${c.lit} von ${c.total}`)))),
+    h("div", { class: "sky-map" }, list.map((c) => whenSeen(h("a", { class: `sky-spot${c.lit === c.total ? " whole" : ""}`, href: `#sprechen/thema/${c.id}` },
+      figure(c), h("strong", {}, c.title), h("span", { class: "small" }, `${c.lit} von ${c.total}`))))),
     h("div", { class: "sky-lake", "aria-hidden": "true" }, wave("w-back"), swimmingLou({ mood: "idle" }), wave("w-front"))));
 }
 
@@ -50,8 +50,8 @@ export function skyGain(ctx, before) {
   if (!g.ids.size) return null;
   const shown = [...g.whole, ...g.figures.filter((c) => !g.whole.some((w) => w.id === c.id))].slice(0, 2), done = (c) => g.whole.some((w) => w.id === c.id);
   const parts = [g.fresh && `${g.fresh} ${g.fresh === 1 ? "neuer Stern" : "neue Sterne"}`, g.brighter && `${g.brighter} ${g.brighter === 1 ? "leuchtet" : "leuchten"} heller`].filter(Boolean);
-  return h("a", { class: "night sky-gain", href: "#himmel" },
+  return whenSeen(h("a", { class: "night sky-gain", href: "#himmel" },
     h("div", { class: "strip-row" }, shown.map((c) => h("div", { class: `sky-spot${done(c) ? " whole just" : ""}` }, figure(c, { fresh: g.ids }), h("strong", {}, c.title), h("span", { class: "small" }, `${c.lit} von ${c.total}`)))),
     h("p", { class: "big-line" }, parts.join(", ")),
-    g.whole.map((c) => h("p", { class: "whole-line" }, `Das Sternbild „${c.title}“ ist vollständig.`)));
+    g.whole.map((c) => h("p", { class: "whole-line" }, `Das Sternbild „${c.title}“ ist vollständig.`))), 0.6);
 }

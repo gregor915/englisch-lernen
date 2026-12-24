@@ -912,6 +912,8 @@ body[data-route="himmel"] #view { padding-bottom: 0; }
 .deep .sky-strip { background: linear-gradient(#061522, #0b2c42); }
 .sky-gain .big-line { margin: 6px 0 0; text-align: center; }
 
+.wait, .wait *, .wait *::before { animation-play-state: paused !important; }
+
 /* Zuwachs nach der Runde */
 .gain { display: grid; gap: 18px; margin: 26px 0; }
 .ask ~ .mission { margin-top: 84px; }

@@ -1,3 +1,4 @@
+import { turnScore } from "../../js/dialogue.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { CONTENT, SCENES } from "../../js/content.js";
@@ -120,4 +121,10 @@ test("Prüfgespräch: nach den ersten Tagen, dann alle vier Wochen eine andere",
   const s = at(2); assert.equal(dueCheck(s, CONTENT.checks, T), null);
   s.practiceDays = ["1", "2", "3", "4", "5", "6"]; assert.equal(dueCheck(s, CONTENT.checks, T).id, CONTENT.checks[0].id);
   s.checks = [{ day: T }]; assert.equal(dueCheck(s, CONTENT.checks, addDays(T, 27)), null); assert.equal(dueCheck(s, CONTENT.checks, addDays(T, 28)).id, CONTENT.checks[1].id);
+});
+
+test("Vorschlag benutzt und richtig gesagt zählt fast halb, übersprungen zählt nichts", () => {
+  assert.equal(turnScore({ helped: true, tries: 1, said: "I'd like a refund." }), 0.4);
+  assert.equal(turnScore({ helped: true, tries: 2, said: "" }), 0);
+  assert.equal(turnScore({ helped: false, tries: 0, said: "Yes, please." }), 1);
 });

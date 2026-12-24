@@ -68,8 +68,8 @@ export function startTalk(nodes, { play = 0 } = {}) {
   };
 }
 
-// 1 = allein geschafft, 0.6 = erst nach einer Nachfrage, 0 = mit Vorschlag.
-export const turnScore = (t) => (t.helped ? 0 : t.tries ? 0.6 : 1);
+// 1 = allein geschafft, 0.6 = erst nach einer Nachfrage, 0.4 = mit Vorschlag gesagt, 0 = übersprungen.
+export const turnScore = (t) => (!t.said ? 0 : t.helped ? 0.4 : t.tries ? 0.6 : 1);
 
 export function talkResult(talk) {
   const turns = talk.turns;

@@ -8,7 +8,7 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
 const mic = (page) => page.getByRole("button", { name: "Sprechen", exact: true });
 const next = (page) => page.getByRole("button", { name: "Weiter", exact: true });
 const sayIt = async (page) => { const en = await page.locator("[data-target-en]").getAttribute("data-target-en"); await page.evaluate((t) => window.__speechQueue.push([t]), en); await mic(page).click(); };
-const wholeRound = async (page) => { for (let i = 0; i < 14 && !(await page.getByText("Fertig für heute").count()); i++) { if (await page.locator("[data-target-en]").count()) { await sayIt(page); await next(page).waitFor(); } await next(page).click(); await page.waitForTimeout(40); } };
+const wholeRound = async (page) => { await page.locator(".ex").waitFor(); for (let i = 0; i < 14 && !(await page.getByText("Fertig für heute").count()); i++) { if (await page.locator("[data-target-en]").count()) { await sayIt(page); await next(page).waitFor(); } await next(page).click(); await page.waitForTimeout(40); } };
 const focus = (s, speak, vocab, grammar) => { s.settings.focus = { speak, vocab, grammar }; return s; };
 
 test("Runde nur Sprechen", async () => {
@@ -118,5 +118,15 @@ test("Nach der Runde: neue Sterne, der Weg zur nächsten Stufe, ein Meilenstein;
     await page.locator(".sky-count", { hasText: "2 Sterne" }).waitFor();
     assert.equal(await page.locator(".sky-spot").count(), 18);
     await page.getByRole("link", { name: /Einkaufen/ }).click(); await page.waitForURL(/#sprechen\/thema\/shopping$/);
+  } finally { await browser.close(); }
+});
+
+test("Sterne gehen erst auf, wenn man sie sieht", async () => {
+  const s = onboarded(); for (const p of PHRASES) s.cards[p.id] = { box: 6, due: "2099-01-01", streak: 3, seen: 3 };
+  const { browser, page } = await openApp({ state: s, hash: "#himmel" });
+  try {
+    const spot = page.getByRole("link", { name: /Rettungssätze/ }), size = () => spot.locator(".star").first().evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a);
+    await page.waitForTimeout(900); assert.equal(await size(), 0);
+    await spot.scrollIntoViewIfNeeded(); await page.waitForTimeout(1200); assert.equal(await size(), 1);
   } finally { await browser.close(); }
 });

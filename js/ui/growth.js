@@ -1,5 +1,6 @@
 // Zuwachs sichtbar machen: Weg zur nächsten Stufe, Verlauf über Monate, Festigkeit eines Satzes, neue Meilensteine.
 import { h } from "./dom.js";
+import { whenSeen } from "./motion.js";
 import { buoy, svgEl } from "./art.js";
 import { AREA_TITLES, LEVEL_AREAS, LEVEL_NAMES, STEPS, growsAlong, growth, levelOf, skillOf } from "../level.js";
 import { KNOWN_BOX } from "../srs.js";
@@ -18,19 +19,19 @@ export function areaGain({ state }, before, practiced) {
   if (!growsAlong(state)) return null;
   const list = ORDER.filter((a) => practiced.has(a));
   if (!list.length) return null;
-  return h("section", { class: "gain" }, list.map((a, i) => {
+  return whenSeen(h("section", { class: "gain" }, list.map((a, i) => {
     const was = before.areas[a], step = levelOf(state, a), part = growth(state, a) ?? 1, up = step > was.step;
     const from = up ? 0 : was.step === step ? Math.min(was.part, part) : part;
     return h("div", { class: `gain-row${up ? " up" : ""}`, "data-area": a, style: `--n:${i}` },
       h("strong", {}, AREA_TITLES[a]),
       h("span", { class: "small" }, up ? `Jetzt Stufe ${step}, ${LEVEL_NAMES[step]}` : step === STEPS ? "Höchste Stufe" : `Noch ${Math.max(1, Math.round((1 - part) * 100))} % bis „${LEVEL_NAMES[step + 1]}“`),
       h("span", { class: "gain-track", "aria-hidden": "true" }, h("i", { class: "had", style: `width:${from * 100}%` }), h("i", { class: "new", style: `left:${from * 100}%;width:${(part - from) * 100}%` })));
-  }));
+  })), 0.6);
 }
 
 export function newMilestones({ state, content }, before) {
   const list = milestones(state, content).filter((m) => m.reached && !before.reached.has(m.id));
-  return list.length ? h("section", { class: "reached-now" }, list.map((m) => h("div", {}, buoy(true), h("p", {}, h("span", { class: "small" }, "Meilenstein"), h("strong", {}, m.titleDe))))) : null;
+  return list.length ? whenSeen(h("section", { class: "reached-now" }, list.map((m) => h("div", {}, buoy(true), h("p", {}, h("span", { class: "small" }, "Meilenstein"), h("strong", {}, m.titleDe))))), 0.6) : null;
 }
 
 const again = (days) => (days <= 1 ? "Kommt morgen wieder." : days < 14 ? `Kommt in ${days} Tagen wieder.` : days < 60 ? `Kommt in ${Math.round(days / 7)} Wochen wieder.` : `Kommt in ${Math.round(days / 30)} Monaten wieder.`);
@@ -52,9 +53,9 @@ export function courses({ state }) {
     const d = points.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join("");
     const weeks = points.length - 1;
     const says = Math.abs(diff) < 0.15 ? "gleich geblieben" : `${diff > 0 ? "+" : "−"}${Math.abs(diff).toFixed(1).replace(".", ",")} Stufen`;
-    return h("div", { class: "course", "data-area": a, style: `--n:${n}` },
+    return whenSeen(h("div", { class: "course", "data-area": a, style: `--n:${n}` },
       h("strong", {}, AREA_TITLES[a]), h("span", { class: "muted small" }, `${LEVEL_NAMES[levelOf(state, a)]}, in ${weeks} ${weeks === 1 ? "Woche" : "Wochen"} ${says}`),
-      svgEl(`${[1, 2, 3, 4, 5].map((v) => `<path class="grid" d="M4 ${y(v)}H${W - 10}"/>`).join("")}<path class="line" pathLength="1" d="${d}"/><circle class="end" cx="${x(points.length - 1)}" cy="${y(points.at(-1))}" r="6"/>`, `0 0 ${W} ${H}`, `${AREA_TITLES[a]}: ${says}`));
+      svgEl(`${[1, 2, 3, 4, 5].map((v) => `<path class="grid" d="M4 ${y(v)}H${W - 10}"/>`).join("")}<path class="line" pathLength="1" d="${d}"/><circle class="end" cx="${x(points.length - 1)}" cy="${y(points.at(-1))}" r="6"/>`, `0 0 ${W} ${H}`, `${AREA_TITLES[a]}: ${says}`)));
   }));
 }
 

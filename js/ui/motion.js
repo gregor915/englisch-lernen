@@ -139,3 +139,12 @@ function tintStatusBar() {
 }
 new MutationObserver(tintStatusBar).observe(document.body, { attributes: true, attributeFilter: ["class", "style", "data-area", "data-route"] });
 new MutationObserver(tintStatusBar).observe(document.getElementById("view"), { childList: true });
+
+// Hält die Bewegung an, bis das Bild wirklich zu sehen ist: Sonst ist sie beim Scrollen schon vorbei.
+export function whenSeen(el, share = 0.35) {
+  if (!el || !globalThis.IntersectionObserver || reduced()) return el;
+  el.classList.add("wait");
+  const watch = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { el.classList.remove("wait"); watch.disconnect(); } }, { threshold: share });
+  watch.observe(el);
+  return el;
+}
