@@ -16,7 +16,10 @@ import { AREA_TITLES, LEVEL_NAMES, hintFor, levelOf, recordOutcome, strictness }
 import { FREE, judge, tellGoal } from "../judge.js";
 import { comeBack } from "../items.js";
 import { askDifficulty, stepBar, STEP_TEXT } from "./difficulty.js";
-import { speak, stopSpeaking, rateFor, speechErrorMessage, preload } from "../speech.js";
+import { listen, speak, stopListening, stopSpeaking, rateFor, speechErrorMessage, preload } from "../speech.js";
+import { assessText, canAssess, marks, notes, ownMic, wantsSounds, warmUp } from "./pronounce.js";
+import { cancelRecording } from "../sounds/recorder.js";
+import { noteSlips } from "../sounds/pick.js";
 
 // Diese Antworten zeigen, ob die Stufe passt. Nachsprechen und offene Fragen nicht.
 const RATED = new Set(["say", "hear", "transform", "choice", "fill", "build", "react", "ask", "describe", "retell"]);
@@ -34,7 +37,8 @@ export function runExercises(view, list, { ctx, title, label = title, back = "#h
   let shownWidth = 0;
   let wasRight = false;
   focusMode(true);
-  ctx.onLeave(() => { alive = false; focusMode(false); });
+  warmUp(state);
+  ctx.onLeave(() => { alive = false; cancelRecording(); focusMode(false); });
   if (title) ctx.setHeader(title, back);
 
   const gradeCard = (id, correct, quick) => {
@@ -70,10 +74,14 @@ export function runExercises(view, list, { ctx, title, label = title, back = "#h
     let attempts = 0;
     let done = false;
     let helped = false; // mit Hilfe zählt es nur halb
+    // Steht der Satz fest, prüft die App die Aussprache selbst: beim Nachsprechen sofort, sonst nach der Lösung.
+    let deaf = false, busy = false;
+    const sounded = item.en && item.kind !== "tell";
+    const bySound = () => sounded && !deaf && (done || item.kind === "repeat") && canAssess(state);
 
     const feedback = h("div", { class: "feedback", role: "status" });
     const heardLine = h("p", { class: "heard", "aria-hidden": "true" });
-    const nextBtn = h("button", { class: "btn primary big next", type: "button", hidden: true, onClick: () => { stopSpeaking(); show(index + 1); } }, "Weiter");
+    const nextBtn = h("button", { class: "btn primary big next", type: "button", hidden: true, onClick: () => { stopSpeaking(); cancelRecording(); show(index + 1); } }, "Weiter");
     // Beim Hören gehört das Tempo zur Stufe, und ab „Mittel“ sprechen verschiedene Stimmen.
     const who = item.who ?? (item.kind === "hear" && item.cardId && step >= 3 ? otherVoice(item.en) : undefined);
     const say = (text, r = byEar ? (step <= 2 ? 0.75 : 1) : rate) => speak(text, { rate: r, who: byEar && !done ? who : undefined });
@@ -107,6 +115,7 @@ export function runExercises(view, list, { ctx, title, label = title, back = "#h
       hintBtn?.remove(); hint.remove();
       typing.form.hidden = true;
       nextBtn.hidden = false;
+      if (correct && sounded && mic && item.kind !== "repeat" && canAssess(state)) feedback.append(h("p", { class: "small invite" }, "Sprich den Satz nach, dann prüfe ich deine Aussprache."));
     };
     const wordsView = (words) => h("p", { class: "en words" }, words.flatMap((w) => [h("span", { class: w.ok ? "" : "miss" }, w.text), " "]));
     const model = (cls = "") => [enText(item.en, cls, "p"), item.de && !["say", "build"].includes(item.kind) && h("p", { class: "small" }, item.de)];
@@ -181,6 +190,33 @@ export function runExercises(view, list, { ctx, title, label = title, back = "#h
       }
     }
 
+    async function handleSound(sound) {
+      if (!alive || busy) return;
+      busy = true; mic.disabled = true;
+      setFeedback("info", h("p", {}, "Ich höre genau hin …"));
+      const res = await assessText(sound, item.en).catch(() => null);
+      busy = false; mic.disabled = false;
+      if (!alive || !root.isConnected) return;
+      if (!res) { deaf = true; setFeedback("info", h("p", {}, "Diesen Satz kann ich nicht Laut für Laut prüfen. Sprich ihn noch einmal, dann höre ich auf die Wörter.")); return; }
+      recordSpoken(state, ctx.today()); summary.spoken++;
+      const again = h("button", { class: "btn", type: "button", onClick: () => { cancelRecording(); say(item.en); } }, icon("speaker"), "Vergleichen");
+      if (res.other) {
+        if (!done) attempts++;
+        ctx.save();
+        if (!done && attempts >= 3) { reveal(); return; }
+        setFeedback("almost", h("p", { class: "praise" }, "Das habe ich nicht verstanden."), h("p", { class: "small" }, "Sprich den ganzen Satz, nah am Handy und in Ruhe."), h("div", { class: "row" }, again));
+        return;
+      }
+      noteSlips(state, res.words);
+      const clean = res.words.every((w) => w.state === "ok"), view = h("p", { class: "en words" }, marks(item.en, res.words));
+      const praise = h("p", { class: "praise" }, clean ? "Klingt richtig." : res.understood ? "Gut zu verstehen." : "Fast.");
+      setFeedback(res.understood ? "ok" : "almost", praise, view, notes(res), clean ? null : h("div", { class: "row" }, again));
+      ctx.save();
+      if (done) { if (clean) { buzz(); sea.mood("happy", 1600); } return; }
+      if (res.understood) { complete(true); return; }
+      if (++attempts >= 3) reveal(); else say(item.en);
+    }
+
     const typing = typeBox({ id: "type-answer", label: "Oder tippen:", onSubmit: (text) => handle([text], true) });
 
     // Tipp: beim Hören die Übersetzung, sonst die Anfangsbuchstaben.
@@ -195,7 +231,8 @@ export function runExercises(view, list, { ctx, title, label = title, back = "#h
 
     const mic = item.kind === "choice" ? null : micButton({
       ...(item.kind === "tell" ? { max: TELL_MAX, parts: 12, more: () => true } : { more: (text) => (free || !item.en ? brokeOff(text) : !bestMatch([text], [item.en, ...(item.alt ?? [])]).ok && brokeOff(text, item.en)) }),
-      onResult: (alts) => handle(alts),
+      source: () => (bySound() ? ownMic(item.en) : { listen, stop: stopListening }),
+      onResult: (got) => (got instanceof Float32Array ? handleSound(got) : handle(got)),
       onListening: (on) => { root.classList.toggle("listening", on); if (on) { light(""); sea.mood("listening"); } else sea.mood("idle"); },
       onPartial: light,
       onError: (code) => {

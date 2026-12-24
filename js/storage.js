@@ -12,6 +12,7 @@ export function defaultState() {
       voiceRate: "slow",
       weeklyGoal: 4,
       autoLevel: true,
+      sounds: true, // Aussprache in den Übungen mitprüfen
       autoMic: true, // im Gespräch geht das Mikrofon von selbst auf
       onboarded: false,
       freeReady: false, // Chat für den Sprachmodus eingerichtet
@@ -29,6 +30,7 @@ export function defaultState() {
     stories: {},
     pronunciation: {},
     sounds: {}, // Ausspracheprüfung: Wortgruppe → zuletzt richtig?
+    slips: {}, // Laute, die in ganzen Sätzen noch nicht passen: Fehler → wie oft zuletzt
     roleplays: {},
     parcels: [],
     level: emptyLevel(),

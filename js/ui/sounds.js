@@ -9,7 +9,7 @@ import { confirmDialog } from "./modal.js";
 import { speak, stopSpeaking, rateFor, speechErrorMessage, preload } from "../speech.js";
 import { record, stopRecording, cancelRecording, recordingAvailable } from "../sounds/recorder.js";
 import { check, prepare } from "../sounds/index.js";
-import { mixedSounds, soundsOf } from "../sounds/pick.js";
+import { mixedSounds, settleSlips, soundsOf } from "../sounds/pick.js";
 import { SOUND_HELP } from "../../data/sound-help.js";
 import { recordSpoken } from "../progress.js";
 
@@ -29,7 +29,7 @@ function marked(item, found) {
 export function renderSounds(view, ctx, unit) {
   const back = unit ? `#sprechen/aussprache/${unit.id}` : "#sprechen/aussprache", { state, content } = ctx;
   const results = (state.sounds ??= {});
-  const items = unit ? soundsOf(content, unit.id) : mixedSounds(content, results);
+  const items = unit ? soundsOf(content, unit.id) : mixedSounds(content, results, state.slips);
   ctx.setHeader("Aussprache", back);
   if (!recordingAvailable()) { setChildren(view, h("p", { class: "note" }, "Dieser Browser kann den Ton nicht auswerten. Öffne die App bitte in Chrome."), h("a", { class: "btn", href: back }, "Zurück")); return; }
 
@@ -42,7 +42,7 @@ export function renderSounds(view, ctx, unit) {
   const bar = h("span", { style: "width:0%" }), line = h("p", { role: "status" }, "Einen Moment, die Ausspracheprüfung wird geladen.");
   const load = async () => {
     setChildren(view, h("section", { class: "panel" }, h("h2", {}, "Ausspracheprüfung"), line, h("div", { class: "bar", role: "presentation" }, bar),
-      h("p", { class: "muted small" }, "Beim ersten Mal sind das rund 9 MB, danach startet sie sofort. Was du sagst, wird nur auf diesem Gerät ausgewertet und nicht gespeichert.")));
+      h("p", { class: "muted small" }, "Beim ersten Mal sind das rund 11 MB, danach startet sie sofort. Was du sagst, wird nur auf diesem Gerät ausgewertet und nicht gespeichert.")));
     try { await prepare((p) => { bar.style.width = `${Math.round(p * 100)}%`; }); }
     catch {
       if (alive) setChildren(view, h("p", { class: "note" }, "Das Laden hat nicht geklappt. Bitte prüfe die Verbindung."), h("div", { class: "row" }, h("button", { class: "btn primary", type: "button", onClick: load }, "Noch einmal"), h("a", { class: "btn", href: back }, "Zurück")));
@@ -65,7 +65,7 @@ export function renderSounds(view, ctx, unit) {
     const next = h("button", { class: "btn primary big next", type: "button", hidden: true, onClick: () => { stopSpeaking(); cancelRecording(); show(index + 1); } }, "Weiter");
     const tell = (kind, ...children) => { feedback.className = `feedback ${kind}`; setChildren(feedback, ...children); };
     const mic = micButton({
-      label: "Sprechen", source: { listen: record, stop: stopRecording },
+      label: "Sprechen", source: { listen: record, stop: stopRecording, slowStart: true },
       onListening: (on) => { if (on) tell(""); },
       onError: (code) => { if (alive) { tell("info", h("p", {}, speechErrorMessage(code).replace(" Tippen geht auch.", ""))); if (code === "not-allowed" || code === "unsupported") next.hidden = false; } },
       onResult: async (sound) => {
@@ -84,6 +84,7 @@ export function renderSounds(view, ctx, unit) {
         if (first && ok) good++;
         first = false;
         results[item.en] = ok;
+        if (ok) settleSlips(state, item.checks.flatMap((c) => c.alts.map((a) => a.kind)));
         ctx.save();
         if (ok) { buzz(); sea.mood("happy", 1600); tell("ok", h("p", { class: "praise" }, "Klingt richtig.")); }
         else tell("almost", off.map((k) => [h("p", {}, h("strong", {}, SOUND_HELP[k][0])), h("p", { class: "small" }, SOUND_HELP[k][1])]),

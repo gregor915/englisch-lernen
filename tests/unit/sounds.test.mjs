@@ -58,6 +58,6 @@ test("Alle Wortgruppen: Buchstaben, Laute, Hilfetexte und Aufnahme passen", () =
 });
 test("Gemischte Runde: erst was nicht geklappt hat, dann Neues aus verschiedenen Einheiten", () => {
   const content = { sounds: ["a", "a", "a", "b", "b", "c"].map((unit, i) => ({ unit, en: `${unit}${i}` })) };
-  assert.deepEqual(mixedSounds(content, {}, 4).map((s) => s.unit), ["a", "b", "c", "a"]);
-  assert.equal(mixedSounds(content, { a0: true, b4: false }, 6)[0].en, "b4"); assert.equal(mixedSounds(content, { a0: true, b4: false }, 6).at(-1).en, "a0");
+  assert.deepEqual(mixedSounds(content, {}, {}, 4).map((s) => s.unit), ["a", "b", "c", "a"]);
+  assert.equal(mixedSounds(content, { a0: true, b4: false }, {}, 6)[0].en, "b4"); assert.equal(mixedSounds(content, { a0: true, b4: false }, {}, 6).at(-1).en, "a0");
 });

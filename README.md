@@ -12,7 +12,8 @@ Wochenziel den Leuchtturm.
 - **Dein Himmel:** Jeder geübte Satz ist ein Stern, jedes Thema ein Sternbild. Dazu Verlauf je Bereich und Meilensteine
 - **Offline:** Nach dem ersten Öffnen startet die App auch ohne Netz (die Spracherkennung braucht Internet)
 - **Außerdem zum Sprechen:** 388 Sätze nach Thema, 34 Rollenspiele, freies Plaudern, 12 Geschichten zum Vorlesen
-- **Aussprache prüfen:** 48 kurze Wortgruppen, die App erkennt einzelne Laute und zeigt, welcher noch nicht passt
+- **Aussprache prüfen:** Beim Nachsprechen und nach jeder gelösten Sprechaufgabe zeigt die App Wort für Wort, was ankam, was
+  fehlte und welcher Laut noch nicht passt. Dazu 48 kurze Wortgruppen für einzelne Laute
 - **Vokabeln:** 697 Wörter in 24 Gruppen
 - **Grammatik:** 26 kurze Lektionen
 - **Natürliche Stimme:** alle festen Sätze und Wörter sind vertont
@@ -96,6 +97,9 @@ Die Claude-Seite (`js/partner`) wird als Artifact auf claude.ai veröffentlicht,
 
 - Stimme: [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), Apache-2.0, erzeugt mit [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)
 - Lautmodell: icefall-kws-zipformer-zh-en-3M aus [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx/releases/tag/kws-models) (Apache-2.0 laut Modellkarte), ausgeführt mit [onnxruntime-web](https://www.npmjs.com/package/onnxruntime-web) (MIT)
+- Trainingsdaten der Satzprüfung: [speechocean762](https://github.com/jimbozhang/speechocean762) (CC BY 4.0), Speech Commands (Google, CC BY 4.0),
+  deutsche [Piper](https://github.com/rhasspy/piper)-Stimmen Karlsson (M-AILABS) und Kerstin (CC0)
+- Aussprachewörterbuch: aus dem Lautmodell-Paket (`en.phone`), ergänzt in `tools/sounds/words.py`
 - Schrift: Parkinsans (SIL OFL, Lizenz in `fonts/`)
 - Gestaltungsregeln angeregt durch [unslop](https://github.com/heydamir/unslop) von Damir Sokolovsky (CC BY 4.0)
   und [unslop-ui](https://github.com/felipebasurto/unslop-ui) (MIT)
@@ -109,5 +113,23 @@ deutschen Fehler, etwa „sink“ statt „think“. Die Grenzwerte in `data/sou
 2. `export.py` und `measure.mjs` messen alles mit dem Code der App, sauber und mit Raumhall und Rauschen.
 3. `thresholds.mjs` legt die Grenzwerte fest und wirft Prüfungen heraus, die nicht klar trennen.
 
-Stand: Bei fremden Computerstimmen 1 von 520 Fehlalarm, 255 von 260 Fehlern erkannt. Bei 225 richtig gesprochenen Einzelwörtern
-echter Menschen (Speech Commands, Google, CC BY 4.0) lagen 12 falsch. Mit Lernenden ist es noch nicht getestet.
+Stand der Wortgruppen: Bei fremden Computerstimmen 1 von 520 Fehlalarm, 255 von 260 Fehlern erkannt. Bei 225 richtig gesprochenen Einzelwörtern
+echter Menschen (Speech Commands, Google, CC BY 4.0) lagen 12 falsch.
+
+**Ganze Sätze** (`js/sounds/assess.js`): Ein Wörterbuch liefert die Laute zu jedem Text, das Lautmodell sucht sie im Ton, ein kleines
+Netz (`noten.bin`) benotet jeden Laut. Zwei Gegenproben kommen dazu: gegen den typischen deutschen Fehler und gegen den Laut, der
+stattdessen zu hören war. Trainiert wurde es mit Aufnahmen echter Lernender und mit Computerstimmen, die deutsche Fehler machen
+(`tools/sounds/training/`).
+
+Gemessen mit Stimmen, die im Training nicht vorkamen:
+
+| | |
+|---|---|
+| Richtig gesprochene Wörter, zu Unrecht markiert | 2 % (englische Computerstimmen), 6 % (einzelne Wörter echter Menschen) |
+| Fehlende Wörter erkannt | 92 % |
+| Falsche Wörter erkannt | 89 % |
+| Ganz anderer Satz erkannt | 90 % |
+| Eingebaute deutsche Lautfehler in Sätzen gefunden | 64 %, davon die meisten mit Namen |
+| „s“ oder „t“ statt th in kurzen Wortgruppen erkannt | 28 von 28 |
+
+Betonung und Satzmelodie werden nicht beurteilt: Im Test fand das Modell nur 6 % der falsch betonten Wörter.

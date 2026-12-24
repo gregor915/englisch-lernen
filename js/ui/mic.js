@@ -6,7 +6,8 @@ import { brokeOff } from "../match.js";
 export function micButton({ onResult, onError, onPartial, onListening, lang = "en-US", label = "Sprechen", max, parts, more = lang === "en-US" ? (text) => brokeOff(text) : undefined, source = { listen, stop: stopListening } }) {
   const text = h("span", { class: "mic-label" }, label);
   const btn = h("button", { type: "button", class: "mic", "aria-pressed": "false" }, h("span", { class: "mic-circle" }, h("span", { class: "mic-ring", "aria-hidden": "true" }), icon("mic"), h("span", { class: "mic-wave", "aria-hidden": "true" }, [0, 1, 2, 3, 4].map(() => h("i")))), text);
-  let listening = false;
+  let listening = false, using = null;
+  const pick = () => (typeof source === "function" ? source() : source); // welches Ohr gerade zuhört
   const show = (on) => {
     listening = on;
     btn.classList.toggle("listening", on);
@@ -19,17 +20,21 @@ export function micButton({ onResult, onError, onPartial, onListening, lang = "e
   const start = async () => {
     if (listening) return;
     stopSpeaking();
-    show(true);
+    using = pick();
+    // Erst „Ich höre zu“, wenn wirklich Ton ankommt. Sonst fehlt der Anfang des Satzes.
+    if (using.slowStart) { listening = true; btn.classList.add("opening"); text.textContent = "Moment …"; } else show(true);
+    const onReady = () => { btn.classList.remove("opening"); if (listening) show(true); };
     try {
-      const alternatives = await source.listen({ lang, max, parts, more, onPartial: (heard) => { pulse(); onPartial?.(heard); } });
+      const alternatives = await using.listen({ lang, max, parts, more, onReady, onPartial: (heard) => { pulse(); onPartial?.(heard); } });
       show(false);
       onResult?.(alternatives);
     } catch (err) {
+      btn.classList.remove("opening");
       show(false);
       if (err.code !== "aborted") onError?.(err.code ?? "other");
     }
   };
-  btn.addEventListener("click", () => (listening ? source.stop() : start())); // zweiter Tipp: fertig gesprochen
+  btn.addEventListener("click", () => (listening ? using?.stop() : start())); // zweiter Tipp: fertig gesprochen
   btn.start = start; // im Gespräch geht das Mikrofon von selbst auf
   return btn;
 }

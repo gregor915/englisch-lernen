@@ -6,7 +6,7 @@ import { createFakeStorage } from "../helpers/fake-storage.mjs";
 test("Standardzustand", () => {
   const s = defaultState();
   assert.equal(STORAGE_KEY, "englisch-app.v1");
-  assert.deepEqual(s.settings, { focus: { speak: 3, vocab: 2, grammar: 2 }, voiceRate: "slow", weeklyGoal: 4, autoLevel: true, autoMic: true, onboarded: false, freeReady: false });
+  assert.deepEqual(s.settings, { focus: { speak: 3, vocab: 2, grammar: 2 }, voiceRate: "slow", weeklyGoal: 4, autoLevel: true, sounds: true, autoMic: true, onboarded: false, freeReady: false });
   assert.deepEqual(s.stats, { spokenTotal: 0, history: {} });
   assert.deepEqual(s.mission, { week: "", index: -1, done: false });
   for (const k of ["cards", "grammar", "mistakes", "suggested", "extraExercises", "stories", "pronunciation", "roleplays"]) assert.deepEqual(s[k], {}, k);

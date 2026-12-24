@@ -32,7 +32,8 @@ export async function startServer() {
   return baseUrl;
 }
 
-export function onboarded() { const s = defaultState(); s.settings.onboarded = true; return s; }
+// Die Aussprachepr00fcfung in den 00dcbungen ist hier aus, sonst wechselt mitten im Test das Ohr. Eigene Tests: pronounce.test.mjs
+export function onboarded({ sounds = false } = {}) { const s = defaultState(); s.settings.onboarded = true; s.settings.sounds = sounds; return s; }
 
 // Wird vor jedem Seitenstart im Browser ausgeführt.
 function installMocks() {

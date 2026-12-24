@@ -2,9 +2,12 @@
 import * as ort from "../../lautmodell/ort.wasm.min.mjs";
 import { createModel } from "./model.js";
 import { measure } from "./judge.js";
+import { readNet } from "./grade.js";
+import { readLexicon, wordsOf } from "./words.js";
+import { assess } from "./assess.js";
+import { SIZES } from "./sizes.js";
 
 const BASE = new URL("../../lautmodell/", import.meta.url).href;
-const SIZES = { "ort-wasm.gz.bin": 3799557, "encoder.onnx": 4599656, "decoder.onnx": 759829, "joiner.onnx": 86629 }; // gepackt, sonst wären es 20 MB
 const total = Object.values(SIZES).reduce((a, b) => a + b, 0);
 let got = 0;
 
@@ -20,17 +23,21 @@ async function bytes(name) {
 }
 
 async function load() {
-  const [wasm, encoder, decoder, joiner] = await Promise.all(Object.keys(SIZES).map(bytes));
+  got = 0;
+  const [wasm, encoder, decoder, joiner, lexicon, net] = await Promise.all(Object.keys(SIZES).map(bytes));
   ort.env.wasm.numThreads = 1;
   ort.env.wasm.wasmPaths = BASE;
   ort.env.wasm.wasmBinary = wasm;
-  return createModel(ort, { encoder, decoder, joiner });
+  return { model: await createModel(ort, { encoder, decoder, joiner }), lexicon: readLexicon(new TextDecoder().decode(lexicon)), net: readNet(net) };
 }
-let model = null;
+let tools = null;
 
-onmessage = async ({ data: { id, sound, item } }) => {
+onmessage = async ({ data: { id, sound, item, text } }) => {
   try {
-    const m = await (model ??= load());
-    postMessage({ id, result: sound ? await measure(m, sound, item) : true });
-  } catch (err) { if (!sound) { model = null; got = 0; } postMessage({ id, error: String(err?.message ?? err) }); }
+    const { model, net, lexicon } = await (tools ??= load());
+    let result = true;
+    if (sound && item) result = await measure(model, sound, item);
+    else if (sound) { const words = wordsOf(lexicon, text); result = words && (await assess(model, net, sound, words)); } // null: ein Wort steht nicht im Wörterbuch
+    postMessage({ id, result });
+  } catch (err) { if (!sound) tools = null; postMessage({ id, error: String(err?.message ?? err) }); }
 };

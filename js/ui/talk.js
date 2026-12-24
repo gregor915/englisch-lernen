@@ -13,6 +13,7 @@ import { startTalk } from "../dialogue.js";
 import { recordTalk, sceneState, talkOf } from "../scenes.js";
 import { recordSpoken } from "../progress.js";
 import { levelOf } from "../level.js";
+import { wantsSounds, warmUp } from "./pronounce.js";
 import { speak, preload, stopSpeaking, abortListening, recognitionAvailable, rateFor, speechErrorMessage } from "../speech.js";
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -50,6 +51,7 @@ export function runTalk(view, ctx, { scene, stage = 1, onDone, onQuit, record = 
   const rate = step <= 1 ? 0.75 : 1;
   let alive = true, helped = false, openedAt = 0, waited = null, shown = 0, stuck = 0;
   focusMode(true);
+  warmUp(state);
   ctx.onLeave(() => { alive = false; focusMode(false); });
 
   const stages = new Map();
@@ -170,6 +172,7 @@ export function runTalk(view, ctx, { scene, stage = 1, onDone, onQuit, record = 
     ctx.save();
     const alone = r.turns - r.helped;
     const spots = r.repair.map((id) => nodes.get(id));
+    const lines = [...new Map(talk.turns.map((t) => nodes.get(t.node)?.help[0]).filter(Boolean).map((x) => [x.en, x])).values()].slice(0, 5);
     const next = () => { if (spots.length) repair(spots); else onDone(r); };
     setChildren(view, h("div", { class: "talk-result" },
       h("section", { class: "ringing calm", style: `--person:${personaColor(scene.persona)}` }, h("div", { class: "ringing-face" }, figure(scene.persona)), wave("w-front")),
@@ -182,9 +185,15 @@ export function runTalk(view, ctx, { scene, stage = 1, onDone, onQuit, record = 
       extraSummary?.(r),
       r.unlocked && h("p", { class: "note" }, `Ab morgen wartet hier Stufe ${stage + 1}.`),
       !r.passed && r.passed !== undefined && h("p", { class: "note" }, "Mit höchstens einer Hilfe geht es zur nächsten Stufe. Beim zweiten Mal fällt es meistens leichter."),
+      wantsSounds(state) && lines.length > 0 && h("button", { class: "btn big", type: "button", onClick: () => pronounce(lines, next) }, "Aussprache der Sätze üben"),
       h("button", { class: "btn primary big", type: "button", onClick: next }, spots.length ? (spots.length === 1 ? "Eine Stelle noch einmal" : "Zwei Stellen noch einmal") : "Weiter")));
     focusMode(false);
     window.scrollTo(0, 0);
+  }
+
+  // Die Antworten des Gesprächs nachsprechen, die App prüft jeden Laut.
+  function pronounce(lines, next) {
+    runExercises(view, lines.map((x) => ({ kind: "repeat", area: "speak", en: x.en, de: x.de })), { ctx, title: "", label: "Aussprache", showSummary: false, onQuit: next, onFinish: next });
   }
 
   // Erst selbst verbessern, dann die Lösung sehen. Morgen kommen die Sätze noch einmal dran.

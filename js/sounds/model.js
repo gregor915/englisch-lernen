@@ -5,6 +5,9 @@ import { fbank, RATE, BINS } from "./fbank.js";
 const PHONES = "AA0 AA1 AA2 AE0 AE1 AE2 AH0 AH1 AH2 AO0 AO1 AO2 AW0 AW1 AW2 AY0 AY1 AY2 B CH D DH EH0 EH1 EH2 ER0 ER1 ER2 EY0 EY1 EY2 F G HH IH0 IH1 IH2 IY0 IY1 IY2 JH K L M N NG OW0 OW1 OW2 OY0 OY1 OY2 P R S SH T TH UH0 UH1 UH2 UW0 UW1 UW2 V W Y Z ZH".split(" ");
 const ID = new Map(PHONES.map((p, i) => [p, i + 3]));
 const LAST = PHONES.length + 2, DIM = 320;
+export const bare = (p) => p.replace(/\d/, "");
+export const FAMILIES = [...new Set(PHONES.map(bare))].sort(); // 39 Laute ohne Betonung
+const GROUPS = FAMILIES.map((f) => PHONES.filter((p) => bare(p) === f).map((p) => ID.get(p)));
 const CONTEXT = 0.5; // so viel von der Erwartung „das wird schon ein echtes Wort sein“ wird herausgerechnet
 
 const add = (a, b) => { const m = Math.max(a, b); return m === -Infinity ? m : m + Math.log1p(Math.exp(-Math.abs(a - b))); };
@@ -65,6 +68,83 @@ export async function createModel(ort, files) {
     return { score: a[U - 1], expected };
   }
 
+  // Legt die Laute über den Ton: Wann kam welcher, und was war dort zu hören? → { at, cues: [Zeile je Laut] }
+  // Gleiche Rechnung wie in tools/sounds/training/, sonst passt das Notennetz nicht.
+  async function align(enc, phones) {
+    const ids = phones.map((p) => ID.get(p)), n = ids.length, U = n + 1, frames = enc.length / DIM;
+    if (frames <= n) return null;
+    const dec = await context(ids), e = new Float32Array(frames * U * DIM), d = new Float32Array(frames * U * DIM);
+    for (let t = 0; t < frames; t++) for (let u = 0; u < U; u++) { e.set(enc.subarray(t * DIM, (t + 1) * DIM), (t * U + u) * DIM); d.set(dec.subarray(u * DIM, (u + 1) * DIM), (t * U + u) * DIM); }
+    const heard = await join(e, d, frames * U), V = heard.dims[1], L = heard.data;
+    const start = new Float32Array(frames * DIM);
+    for (let t = 0; t < frames; t++) start.set(dec.subarray(0, DIM), t * DIM);
+    const free = (await join(enc, start, frames)).data;
+    const soften = (x, rows) => { for (let r = 0; r < rows; r++) { let s = -Infinity; for (let v = 0; v < V; v++) s = add(s, x[r * V + v]); for (let v = 0; v < V; v++) x[r * V + v] -= s; } };
+    soften(L, frames * U); soften(free, frames);
+    let cur = new Float64Array(U).fill(-1e9);
+    cur[0] = 0;
+    const step = new Uint8Array(frames * U);
+    for (let t = 0; t < frames; t++) {
+      const next = new Float64Array(U);
+      for (let u = 0; u < U; u++) {
+        const stay = cur[u] + L[(t * U + u) * V], go = u ? cur[u - 1] + L[(t * U + u - 1) * V + ids[u - 1]] : -1e9;
+        step[t * U + u] = go > stay ? 1 : 0;
+        next[u] = Math.max(stay, go);
+      }
+      cur = next;
+    }
+    const at = new Array(n).fill(0);
+    for (let t = frames - 1, q = U - 1; t >= 0 && q > 0; t--) if (step[t * U + q]) at[--q] = t;
+    const G = GROUPS.length, cues = [];
+    for (let i = 0; i < n; i++) {
+      const lo = Math.max(0, at[i] - 2), hi = Math.min(frames, at[i] + 3), row = new Float32Array(2 * G + 4 + 3 * DIM);
+      let blank = Infinity;
+      for (let t = lo; t < hi; t++) {
+        const o = (t * U + i) * V;
+        blank = Math.min(blank, Math.exp(L[o]));
+        for (let g = 0; g < G; g++) {
+          let a = 0, b = 0;
+          for (const v of GROUPS[g]) { a += Math.exp(L[o + v]); b += Math.exp(free[t * V + v]); }
+          row[g] = Math.max(row[g], a); row[G + g] = Math.max(row[G + g], b);
+        }
+      }
+      for (let g = 0; g < 2 * G; g++) row[g] = Math.log(row[g] + 1e-4);
+      row.set([L[(at[i] * U + i) * V + ids[i]], Math.log(blank + 1e-4), at[i] - (i ? at[i - 1] : at[i] - 3), (i + 1 < n ? at[i + 1] : at[i] + 3) - at[i]], 2 * G);
+      [at[i], Math.max(0, at[i] - 1), Math.min(frames - 1, at[i] + 1)].forEach((t, k) => row.set(enc.subarray(t * DIM, (t + 1) * DIM), 2 * G + 4 + k * DIM));
+      cues.push(row);
+    }
+    return { at, cues, frames, score: cur[U - 1] };
+  }
+
+  // Dieselbe Frage wie compare(), aber nur im Fenster um eine Stelle: schnell genug für ganze Sätze.
+  // `options`: mögliche Fehler → [Vorsprung des richtigen Lauts vor jedem Fehler]
+  async function duel(enc, phones, at, i, options) {
+    const ids = phones.map((p) => ID.get(p)), n = ids.length, frames = enc.length / DIM, a = Math.max(0, i - 2), b = Math.min(n, i + 3);
+    let lo = a ? at[a - 1] + 1 : 0, hi = b === n ? frames : at[b];
+    if (hi - lo < b - a) { lo = Math.max(0, lo - 1); hi = Math.min(frames, hi + 2); }
+    const T = hi - lo, left = [0, 0, ...ids].slice(a, a + 2);
+    const run = async (seq) => {
+      const y = [...left, ...seq], U = seq.length + 1, pairs = new BigInt64Array(U * 2);
+      for (let u = 0; u < U; u++) { pairs[2 * u] = BigInt(y[u]); pairs[2 * u + 1] = BigInt(y[u + 1]); }
+      const dec = (await decoder.run({ y: new ort.Tensor("int64", pairs, [U, 2]) })).decoder_out.data;
+      const e = new Float32Array(T * U * DIM), d = new Float32Array(T * U * DIM);
+      for (let t = 0; t < T; t++) for (let u = 0; u < U; u++) { e.set(enc.subarray((lo + t) * DIM, (lo + t + 1) * DIM), (t * U + u) * DIM); d.set(dec.subarray(u * DIM, (u + 1) * DIM), (t * U + u) * DIM); }
+      const { data, dims } = await join(e, d, T * U), V = dims[1];
+      let cur = new Float64Array(U).fill(-1e9);
+      cur[0] = 0;
+      for (let t = 0; t < T; t++) {
+        const norm = [], next = new Float64Array(U);
+        for (let u = 0; u < U; u++) { let s = -Infinity; const o = (t * U + u) * V; for (let v = 0; v < V; v++) s = add(s, data[o + v]); norm.push(s); }
+        for (let u = 0; u < U; u++) next[u] = add(cur[u] + data[(t * U + u) * V] - norm[u], u ? cur[u - 1] + data[(t * U + u - 1) * V + seq[u - 1]] - norm[u - 1] : -1e9);
+        cur = next;
+      }
+      return cur[U - 1];
+    };
+    const right = await run(ids.slice(a, b)), out = [];
+    for (const o of options) out.push(right - (await run([...ids.slice(a, i), ...o.map((p) => ID.get(p)), ...ids.slice(i + 1, b)])));
+    return out;
+  }
+
   // Um wie viel besser passt der richtige Laut als der falsche? Je höher, desto klarer.
   async function compare(enc, right, wrongs) {
     const ok = await fit(enc, right), out = [];
@@ -87,5 +167,5 @@ export async function createModel(ort, files) {
     }
     return { said, score: total };
   }
-  return { listen, compare, hear };
+  return { listen, compare, hear, align, duel };
 }

@@ -2,6 +2,7 @@
 export const SOUND_HELP = {
   "th-s": ["Das th klang eher wie ein s.", "Leg die Zungenspitze leicht zwischen die Zähne und lass nur Luft hindurch."],
   "th-t": ["Das th klang eher wie ein t.", "Nicht anstoßen: Die Zungenspitze liegt locker zwischen den Zähnen, und die Luft fließt weiter."],
+  "th-f": ["Das th klang eher wie ein f.", "Die Zunge muss zwischen die Zähne, die Unterlippe bleibt weg."],
   "th-d": ["Das th klang eher wie ein d.", "Die Zungenspitze berührt nur die Zähne, dabei summst du. Es darf leicht kitzeln."],
   "th-z": ["Das th klang eher wie ein summendes s.", "Schieb die Zungenspitze weiter vor, bis zwischen die Zähne."],
   "w-v": ["Das w klang eher wie ein deutsches w.", "Mach die Lippen rund wie bei „u“. Die Zähne berühren die Lippe nicht."],

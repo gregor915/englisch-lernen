@@ -5,6 +5,7 @@ import { stepRows } from "./difficulty.js";
 import { exportBackup, importBackup, defaultState } from "../storage.js";
 import { confirmDialog } from "./modal.js";
 import { calendarLink } from "../dates.js";
+import { canCheckSounds } from "./sounds.js";
 
 const FILE_NOTE = "Sicherung eingespielt.";
 
@@ -43,6 +44,9 @@ export function renderSettings(view, ctx, _params, notice = "") {
     section("Stimme",
       segmented({ label: "Sprechtempo", options: [{ value: "slow", label: "langsam" }, { value: "normal", label: "normal" }], value: s.voiceRate,
         onChange: (v) => { s.voiceRate = v; ctx.save(); rerender(); } })),
+    canCheckSounds() && section("Aussprache",
+      toggle("Aussprache in den Übungen mitprüfen", s.sounds !== false, (on) => { s.sounds = on; ctx.save(); }),
+      h("p", { class: "muted small" }, "Lädt einmal rund 11 MB. Dein Ton bleibt auf dem Gerät.")),
     section("Gespräche",
       toggle("Mikrofon geht von selbst auf", s.autoMic !== false, (on) => { s.autoMic = on; ctx.save(); }),
       h("p", { class: "muted small" }, "In Gesprächen kannst du dann antworten, ohne zu tippen.")),
