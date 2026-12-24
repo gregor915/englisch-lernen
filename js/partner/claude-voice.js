@@ -1,5 +1,8 @@
 // Claude-Stimme für frei erfundene Sätze. Es gibt sie nur für das Konto, dem die Seite gehört; alle anderen hören ihr Handy.
-const VOICES = { lily: "airy", ben: "glassy", emily: "buttery", waitress: "airy", cashier: "rounded", doctor: "buttery", neighbor: "glassy" };
+// Nach einem Hörbericht: airy weiblich, nordamerikanisch · glassy weiblich, britisch · rounded weiblich, weich · buttery männlich, britisch.
+// Kinderstimmen gibt es nicht; eine helle Frauenstimme, etwas flotter, kommt am nächsten.
+const VOICES = { lily: "airy", ben: "airy", emily: "airy", waitress: "airy", cashier: "buttery", doctor: "airy", neighbor: "glassy" };
+const PACE = { lily: 1.08, ben: 1.08, neighbor: 0.95 };
 const PHONE = new Set(["unavailable", "rate_limited", "upstream_error", "invalid_argument"]); // dann springt das Handy ein
 
 let tts; // undefined: noch nicht geklärt, null: hier nicht
@@ -13,7 +16,7 @@ export const claudeVoice = {
     const length = 300 + (text.length * 62) / rate; // geschätzt, eine Gesamtlänge gibt es nicht
     let ms = -1;
     const off = tts.onPosition((e) => { const first = ms < 0; ms = e.ms; if (first) onStart(() => Math.min(0.999, ms / length)); });
-    try { await tts.speak(text, { voice: VOICES[who] ?? "buttery", rate, language: "en-US" }); return true; }
+    try { await tts.speak(text, { voice: VOICES[who] ?? "airy", rate: rate * (PACE[who] ?? 1), language: "en-US" }); return true; }
     catch (err) { return ms >= 0 || !PHONE.has(err?.code); } // abgeschaltet oder gestoppt: still bleiben
     finally { off(); }
   },

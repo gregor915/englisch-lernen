@@ -1,5 +1,6 @@
 // Spracherkennung (Web Speech API) und Vorlesen (Aufnahmen, sonst Handystimme).
 import { clipUrl } from "./clips.js";
+import { PERSONAS } from "../data/personas.js";
 
 export class SpeechError extends Error {
   constructor(code) { super(code); this.name = "SpeechError"; this.code = code; }
@@ -100,9 +101,14 @@ export function abortListening() {
 // Die beste Stimme des Geräts: erst die Sprache, dann das Land, dann der Klang.
 const TINNY = /david|zira|mark|espeak|eloquence|speech\.synthesis\.voice|\b(albert|bad news|bahh|bells|boing|bubbles|cellos|eddy|flo|fred|good news|grandma|grandpa|jester|junior|kathy|organ|ralph|reed|rocko|sandy|shelley|superstar|trinoids|whisper|wobble|zarvox)\b/i; // Windows alt, Apple-Spaßstimmen
 const quality = (v) => { const id = `${v.name ?? ""} ${v.voiceURI ?? ""}`; return TINNY.test(id) ? 0 : /natural|neural|premium|enhanced|siri/i.test(id) ? 3 : /google|samantha|ava|allison|evan|nathan|joelle|zoe/i.test(id) ? 2 : 1; };
-export function bestVoice(voices, lang) {
+const LIKE = { // Namen, an denen man die Stimme erkennt
+  child: /\bana\b/i,
+  male: /\b(male|guy|andrew|brian|christopher|eric|roger|steffan|davis|tony|evan|nathan|aaron|tom)\b/i,
+  female: /\b(female|aria|jenny|michelle|emma|ava|samantha|allison|joelle|zoe|susan|google us english)\b/i,
+};
+export function bestVoice(voices, lang, like) {
   const code = (v) => (v.lang ?? "").replace("_", "-");
-  const score = (v) => (code(v) === lang ? 10 : 0) + quality(v);
+  const score = (v) => (code(v) === lang ? 10 : 0) + quality(v) + (quality(v) && LIKE[like]?.test(v.name ?? "") ? 4 : 0) - (like !== "child" && LIKE.child.test(v.name ?? "") ? 2 : 0);
   return voices.filter((v) => code(v).slice(0, 2) === lang.slice(0, 2)).sort((a, b) => score(b) - score(a))[0];
 }
 
@@ -129,7 +135,7 @@ export function speak(text, { rate = 1, lang = "en-US", who } = {}) {
   stopSpeaking();
   const url = lang === "en-US" && globalThis.Audio ? clipUrl(text, who) : null;
   const mine = ++turn;
-  const device = () => synthesize(text, { rate, lang });
+  const device = () => synthesize(text, { rate, lang, like: PERSONAS[who]?.voice });
   const better = async () => { const ok = await engine.say(text, { rate, who, onStart: (progress) => { if (mine === turn) announce(text, progress); } }); if (!ok && mine === turn) await device(); };
   const spoken = url ? playClip(text, url, rate).catch(device) : engine && lang === "en-US" ? better() : device();
   return spoken.finally(() => { if (mine === turn) silence(); });
@@ -160,11 +166,11 @@ function playClip(text, url, rate) {
   });
 }
 
-async function synthesize(text, { rate, lang }) {
+async function synthesize(text, { rate, lang, like }) {
   const mine = stops;
   await voicesLoaded();
   if (mine !== stops) return; // inzwischen gestoppt
-  const voices = deviceVoices(), chosen = bestVoice(voices, lang);
+  const voices = deviceVoices(), chosen = bestVoice(voices, lang, like);
   if (voices.length && !chosen) { voice.dispatchEvent(new Event("missing")); return; } // sonst läse eine deutsche Stimme Englisch vor
   await new Promise((resolve) => {
     const synth = globalThis.speechSynthesis;

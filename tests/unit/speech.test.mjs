@@ -42,6 +42,12 @@ test("Handystimme: nie Deutsch für Englisch, amerikanisch vor britisch, gute St
   assert.equal(bestVoice(all.slice(0, 1), "en-US"), undefined);
   assert.equal(bestVoice([v("Albert", "en-US"), v("Eddy (Englisch (USA))", "en-US"), v("Anna", "de-DE"), v("Samantha", "en-US")], "en-US").name, "Samantha");
 });
+test("Mann, Frau und Kind bekommen passende Stimmen, wo es sie gibt", () => {
+  const v = (name) => ({ name, lang: "en-US" }), all = ["Microsoft David", "Google US English", "Microsoft Ana Online (Natural)", "Microsoft Guy Online (Natural)", "Microsoft Aria Online (Natural)"].map(v);
+  const pick = (like, list = all) => bestVoice(list, "en-US", like).name;
+  assert.match(pick("child"), /Ana/); assert.match(pick("male"), /Guy/); assert.match(pick("female"), /Aria/); assert.doesNotMatch(pick(undefined), /Ana/);
+  assert.equal(pick("male", all.slice(0, 2)), "Google US English", "lieber eine gute Stimme als eine blecherne passende");
+});
 test("Die Stimmen laden erst nach: der erste Satz wartet darauf", async () => {
   const said = []; let voices = []; const bus = new EventTarget();
   globalThis.speechSynthesis = { cancel() {}, getVoices: () => voices, speak: (u) => { said.push(u.voice?.name); u.onend(); }, addEventListener: (...a) => bus.addEventListener(...a) };
